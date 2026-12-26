@@ -456,6 +456,8 @@ class Combat3D(Bataille):
             return
         if m!="bord" and e.amarre:
             e.amarre=False
+            # Il part d'où est le vaisseau maintenant : la coque a pu changer de repère depuis le branle-bas.
+            e.x,e.y,e.vx,e.vy=self.nous.x,self.nous.y,self.nous.vx,self.nous.vy
             self._noter(f"Drones{de} lancés depuis les hangars.")
         cible=self.cible()
         reserve=min(map(self._reserve,e.plans))

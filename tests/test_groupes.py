@@ -231,6 +231,14 @@ class ABord(unittest.TestCase):
         b.forcer("drones", {"repartir": {"A": [0]}})
         self.assertEqual(etat(b), [("A", 2, "bord")])
 
+    def test_il_part_d_ou_est_le_vaisseau(self):
+        b = self.combat()
+        for m in (b.nous, b.eux):                                   # en route, la coque compte ses kilomètres depuis le Soleil
+            m.x += 1.5e8
+        b.forcer("drones", {"drones": "interception"})
+        b._voler_drones()
+        self.assertLess(b.escadrille.distance(b.nous), 50)          # une seconde d'élan au plus, pas une unité astronomique
+
     def test_la_reserve_d_un_groupe_ne_rappelle_que_lui(self):
         b = self.combat()
         b.forcer("drones", {"repartir": {"B": [0]}, "drones": {"A": "interception", "B": "interception"}})
