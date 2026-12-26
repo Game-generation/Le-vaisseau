@@ -30,21 +30,26 @@ Sans choix de votre part, La Parole essaie la longue dérive, puis la demi-déri
 
 | Moteur | Poussée | Éjection | Durée | Allumage | Carburant |
 |---|---|---|---|---|---|
-| Fusion continue | 20 kN | 10 000 km/s | sans limite | 30 min | deutérium |
-| Plasma dense | 34 kN | 8 000 km/s | sans limite | 20 min | deutérium |
+| Fusion continue | 0,66 kN | 350 km/s | sans limite | 30 min | deutérium |
+| Plasma dense | 1,1 kN | 280 km/s | sans limite | 20 min | deutérium |
 | Poudre | 1 000 kN | 2,9 km/s | 3 min, une fois | 1 s | 14 t, dans la tuile |
 | Chimique liquide | 2 500 kN | 3,7 km/s | 30 min | 6 s | méthane et oxygène |
 | Nucléaire thermique | 250 kN | 8,5 km/s | 1 h | 20 min | hydrogène |
-| Effet Hall | 6,4 kN | 28 km/s | sans limite | 2 min | gaz rares |
-| Ionique | 1 kN | 200 km/s | sans limite | 5 min | gaz rares |
-| Magnétoplasma | 3 kN | 300 km/s | sans limite | 5 min | gaz rares |
+| Effet Hall | 0,039 kN | 28 km/s | sans limite | 2 min | gaz rares |
+| Ionique | 0,024 kN | 50 km/s | sans limite | 5 min | gaz rares |
+| Magnétoplasma | 0,054 kN | 100 km/s | sans limite | 5 min | gaz rares |
 | Fragments de fission | 6 kN | 15 000 km/s | sans limite | 1 h | 2 t, dans la tuile |
 | Voile solaire | 1 kN près de la Terre | | sans limite | 10 h | aucun ; faiblit loin du Soleil |
 | Voile laser | 25 kN | | sans limite | 2 h | aucun ; un laser à Terre, Lune, Vénus ou Mars |
-| Fusion pulsée | 130 kN | 5 000 km/s | sans limite | 45 min | deutérium |
+| Fusion pulsée | 4,3 kN | 175 km/s | sans limite | 45 min | deutérium |
 | Antimatière | 900 kN | 20 000 km/s | sans limite | 1 h | deutérium |
 
-**D'où viennent ces chiffres.** Les moteurs qui existent ont leur vraie vitesse d'éjection, donc leur vraie consommation : [Raptor à vide](https://en.wikipedia.org/wiki/SpaceX_Raptor) (380 s) pour le chimique, [NERVA](https://en.wikipedia.org/wiki/NERVA) (841 s, essayé au sol) pour le nucléaire thermique, les propulseurs AEPS (2 900 s) pour l'effet Hall, l'[essai DS4G](https://phys.org/news9786.html) (210 km/s, en laboratoire) pour l'ionique. Une tuile électrique vaut un groupe entier de propulseurs. La puissance des réacteurs du jeu reste une supposition : à masse égale, ils donnent bien plus que ce que l'on sait faire.
+**D'où viennent ces chiffres.** Les moteurs qui existent ont leur vraie vitesse d'éjection, donc leur vraie consommation : [Raptor à vide](https://en.wikipedia.org/wiki/SpaceX_Raptor) (380 s) pour le chimique, [NERVA](https://en.wikipedia.org/wiki/NERVA) (841 s, essayé au sol) pour le nucléaire thermique, les propulseurs AEPS (2 900 s) pour l'effet Hall, un peu mieux que le NEXT-C de la NASA (41 km/s) pour l'ionique. Une tuile électrique vaut un groupe entier de propulseurs.
+
+**La puissance par kilo** décide de tout le reste : un moteur économe qui en manque accélère à peine.
+
+- Fusion : aucun moteur n'existe. La fusion continue suit l'[étude de la NASA pour un voyage vers Jupiter](https://ntrs.nasa.gov/citations/20205007513), 8,62 kW par kilo, le plus favorable des chiffres publiés. Le [Direct Fusion Drive](https://arxiv.org/abs/2009.12621) en annonce autour de 1. Le plasma dense et la fusion pulsée gardent leur écart avec elle : ce sont des conventions de jeu.
+- Fission électrique : environ 50 W par kilo, réacteur, radiateurs et propulseurs compris, soit les [20 kg par kilowatt visés](https://www.nationalacademies.org/read/25977/chapter/5) pour un voyage vers Mars. Une unité d'énergie du bord vaut 50 kW, et 60 % de celle d'un moteur électrique finit dans son jet.
 
 D'autres, plus théoriques, n'arrivent qu'avec des technologies tardives. Tous ne sont pas découverts dans chaque partie.
 
@@ -74,7 +79,7 @@ Trois autres ne se montent pas sur votre vaisseau : la **voile à micro-ondes**,
 | Allure | Ce que l'on fait | Effet, comparé à la poussée continue |
 |---|---|---|
 | `continue` | accélérer la moitié du trajet, freiner l'autre | le plus rapide pour un moteur donné |
-| `rapide` | à puissance égale, jeter plus d'ergols moins vite | Terre-Mars en 12 jours au lieu de 21 pour un aviso, réservoirs presque vides |
+| `rapide` | à puissance égale, jeter plus d'ergols moins vite | Terre-Lune en 3 jours au lieu de 7 pour un aviso, avec sept fois plus de carburant |
 | `derive` | couper les moteurs la moitié du temps | 15 % plus long, 42 % de carburant en moins |
 | `longue_derive` | un élan, un long silence, un freinage | 2,3 fois plus long, 77 % de carburant en moins |
 | `reserves` | brûler 90 % du plein, dériver le reste | s'adapte aux réservoirs et à la durée du moteur |
@@ -84,7 +89,7 @@ Trois autres ne se montent pas sur votre vaisseau : la **voile à micro-ondes**,
 
 **Le plein débit.** La puissance d'un jet vaut poussée × éjection / 2. À puissance égale, un moteur électrique ou à fusion peut donc pousser k fois plus fort en éjectant k fois moins vite, et brûle alors k² fois plus par seconde. Le pilote cherche le débit le plus fort que paient les réservoirs. Champ `debit` de la fiche : le plus grand k permis.
 
-**Aux deux bouts**, il faut quitter l'orbite du port, puis se mettre en orbite à l'arrivée. Avec la fusion, cela prend une dizaine d'heures. Un moteur très faible sort en spirale pendant des semaines : l'ionique seul demande plus d'un mois pour quitter la Terre.
+**Aux deux bouts**, le port est une station haute, au bord du puits de la planète : on en part sans devoir s'en arracher, et il ne reste que quatre heures de manœuvres. Un moteur trop faible pour décoller, ou même pour monter d'une orbite basse, peut donc voyager. Les voiles et les vaisseaux lancés par un émetteur comptent encore des jours de sortie d'orbite.
 
 **La date du départ compte.** Les astres tournent vraiment. La Terre et Mars sont à 0,5 ua au plus près, à 2,5 ua au plus loin. `vol` donne la distance du jour et le prochain bon moment, quand attendre raccourcit nettement la route.
 
@@ -199,15 +204,15 @@ Certaines technologies permettent ce que la science actuelle ne sait pas faire :
 
 - En route, l'accélération arrache des éléments, mais seule une bataille peut disloquer tout le vaisseau.
 
-- Les moteurs connus suivent leurs vrais ordres de grandeur, sauf les électriques, plus généreux. Les théoriques sont des conventions de jeu.
+- Les moteurs connus suivent leurs vrais ordres de grandeur, électriques compris. Ceux à fusion suivent des études, jamais essayées. Les théoriques sont des conventions de jeu.
 - Les pleins sont toujours complets. On ne part pas encore avec des réservoirs à moitié vides pour alléger le vaisseau.
 - La distance d'un trajet est celle des deux ports à mi-parcours, car le vaisseau garde la vitesse du monde qu'il quitte et prend celle du monde qu'il rejoint. Cela ne sert plus qu'aux voiles, aux lanceurs restés au port et aux voyages en plusieurs parties. Les autres suivent la partie 4.
 - Un voyage à étape et une escorte ont encore une distance fixée par la mission, et leur durée en sort. Le vaisseau ne s'arrête pas vraiment à l'étape.
-- Quitter l'orbite d'un port et s'y remettre est un temps ajouté au plan, pas un vol calculé autour de la planète.
+- L'attraction des planètes n'agit pas sur le vol : seul le Soleil courbe la route. Les ports sont supposés au bord de leur puits.
 - Une escale en route tombe à un moment du voyage, pas à un endroit.
 - Les gyroscopes ne saturent jamais et leur courant n'est pas compté.
 - En texte, on ne change de vol qu'aux arrêts du récit. Le jeu en tuiles pourra le faire à tout moment.
-- Les quarante modèles sortent du chantier avec des moteurs à fusion ou à plasma. Les autres se montent.
+- Les quarante modèles sortent du chantier avec des moteurs à fusion ou à plasma, trop faibles pour esquiver un tir : ceux qui sont armés reçoivent aussi deux moteurs chimiques. Les autres se montent.
 - Les indemnités suivent encore une distance moyenne, quelle que soit la date.
 
 ## 9. Pour développer
