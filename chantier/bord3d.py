@@ -181,7 +181,15 @@ def marge_freinage(c):
     etat = _rendez_vous(c) if c.mission else None
     if etat is None or etat[1] < 100.0 or not c.bord3d.vol.propulseurs:
         return None
-    return elan_restant(c) / etat[1]
+    # D'une planète à l'autre, le Soleil change notre vitesse en route : la vitesse du moment ne dit pas ce qu'il faudra retirer.
+    solaire = c.vie.get("solaire") or {}
+    reste, t = etat[1], float(solaire.get("secondes") or 0.0)
+    a = PLEIN * acceleration_disponible(c)
+    if a > 0 and "passage" not in solaire and (solaire.get("arrivee") or 0.0) - t > 86400.0:
+        port, vport = _port(c, c.mission["contenu"]["vers"], float(solaire.get("jour0") or c.jour) + solaire["arrivee"] / 86400.0)
+        pousse = sum(TF.deux_poussees(tuple(solaire["position"]), tuple(solaire["vitesse"]), tuple(port), tuple(vport), solaire["arrivee"] - t, a)[:2])
+        reste = pousse * a if pousse < inf else reste
+    return elan_restant(c) / max(reste, 1.0)
 
 
 def _air_du_volume(sim):
@@ -375,6 +383,8 @@ def suivre_vol(c, secondes):
         place, vitesse = _port(c, c.mission["contenu"]["vers"], float(solaire.get("jour0") or c.jour) + solaire["secondes"] / 86400.0)
         sim.vol.position = tuple(place)
         sim.vol._vitesse(tuple(vitesse))
+    elif solaire.get("entraine"):
+        _entrainer(c, solaire, sim.vol, float(secondes))
     solaire["position"] = list(sim.vol.position)
     solaire["vitesse"] = list(sim.vol.vitesse)
     solaire["jour"] = c.jour
@@ -388,6 +398,7 @@ def suivre_vol(c, secondes):
 
 
 MARGE_CAP = 0.97     # part de la poussée employée en ligne droite
+PUITS = 6.6e7        # m : plus près de la Lune, une approche manquée se finit sur place, la Terre entraînant le vaisseau avec elle
 PLEIN = 0.94         # part de la poussée sur laquelle un transfert compte : le reste corrige
 
 
@@ -440,6 +451,8 @@ def _transfert(c, solaire, vers, a):
         solaire["arrivee"] = choix[1]
     if "passage" not in solaire:
         _menager(c, solaire, t, a, essai)
+        if solaire.get("entraine"):
+            return _approche(solaire, t, a, pos, vit, *map(tuple, but(t)))
     for _ in range(200):
         reste = solaire["arrivee"] - t
         if reste >= 60.0:
@@ -463,10 +476,43 @@ def _transfert(c, solaire, vers, a):
                 voulue = sub(mul(sub(tuple(port), p), 6 / reste ** 2), mul(sub(tuple(vport), v), 2 / reste))
                 if norme(voulue) <= a / PLEIN:
                     return ("transfert", voulue) if norme(voulue) > 1e-9 else None
+                if "passage" not in solaire and norme(sub(tuple(but(t)[0]), pos)) < PUITS and _entrainement(c, vers, jour0 + t / 86400.0):
+                    solaire["entraine"] = True   # tout près de la Lune : refaire une route entière ferait attendre son prochain tour
+                    return _approche(solaire, t, a, pos, vit, *map(tuple, but(t)))
                 solaire.pop("finit")   # le moteur n'y suffit plus : on refait une route entière, qui arrive un peu plus tard
         solaire["arrivee"] += max(60.0, 0.01 * max(reste, 0.0))
     ecart = sub(tuple(but(t)[1]), vit)
     return ("transfert", mul(unit(ecart), a)) if norme(ecart) > 1e-6 else None
+
+
+def _entrainer(c, solaire, vol, dt):
+    """La gravité de la Terre sur le vaisseau, près de la Lune où il va."""
+    vers = (c.mission.get("contenu") or {}).get("vers")
+    jour = float(solaire.get("jour0") or c.jour) + (solaire["secondes"] - dt / 2) / 86400.0
+    if vers and (g := _entrainement(c, vers, jour)):
+        vol.position = add(vol.position, mul(g, dt * dt / 2))
+        vol._vitesse(add(vol.vitesse, mul(g, dt)))
+
+
+def _entrainement(c, vers, jour):
+    """m/s² que la planète donne à la fois à sa lune et au vaisseau qui s'en approche, en plus du Soleil. Nul pour un port qui tourne seul."""
+    avant, apres = (_port(c, vers, jour + h / 86400.0)[1] for h in (-60.0, 60.0))
+    r = sub(mul(sub(tuple(apres), tuple(avant)), 1 / 120.0), TF.soleil().acceleration(tuple(_port(c, vers, jour)[0])))
+    return r if norme(r) > 1e-4 else None
+
+
+def _approche(solaire, t, a, pos, vit, port, vport):
+    """Près d'une lune, la planète entraîne les deux : on finit dans le repère du port, par une poussée linéaire dans le temps.
+    S'il faut plus que le moteur ne donne, on prend plus de temps. Il en existe toujours un qui suffit."""
+    loin, ecart, reste = sub(port, pos), sub(vport, vit), max(60.0, solaire["arrivee"] - t)
+    while True:
+        debut = add(mul(loin, 6 / reste ** 2), mul(ecart, 4 / reste))
+        fin = add(mul(loin, 6 / reste ** 2), mul(ecart, 2 / reste))
+        if max(norme(debut), norme(fin)) <= a:
+            break
+        reste *= 1.02
+    solaire["arrivee"], solaire["finit"] = t + reste, True
+    return ("transfert", debut) if norme(debut) > 1e-9 else None
 
 
 def _elan_du_pilote(c):
