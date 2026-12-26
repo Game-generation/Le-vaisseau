@@ -7,7 +7,7 @@ Le plafond d'une pièce est le pont de l'étage du dessus. Une salle n'a pas de 
 from functools import lru_cache
 from pathlib import Path
 
-from fiches.fiche import Fiche, lire, traverser
+from fiches.fiche import Fiche, facteur, lire, traverser
 
 from . import contenu as C
 
@@ -71,7 +71,21 @@ def fiche(type_, materiau=None):
 def exemplaire(tuile):
     """La pièce qui est à bord : son modèle, changé par son histoire. Son usure reste dans `etat`."""
     f = fiche(tuile["type"], tuile["materiau"])
-    return f.modifiee(tuile["modifs"]) if tuile.get("modifs") else f
+    if not tuile.get("modifs"):
+        return f
+    return f.modifiee([{**m, "effets": {_nommer(tuile["type"], k): n for k, n in m["effets"].items()}} for m in tuile["modifs"]])
+
+
+def _nommer(type_, champ):
+    """Le nom, dans la fiche, d'une grandeur de TUILES. L'histoire d'une pièce s'écrit avec les mots des technologies."""
+    if champ == "tonnes":
+        return f"ergols:{C.TUILES[type_].get('carburant')}"
+    return {"energie": "electricite", "energie_moteurs": "electricite", "nourrit": "rations", "debit_eau": "eau"}.get(champ, champ)
+
+
+def part(tuile, champ):
+    """Par quoi l'histoire de cette tuile multiplie une grandeur de TUILES."""
+    return facteur(tuile["modifs"], champ) if tuile.get("modifs") else 1.0
 
 
 def version(tuile):
@@ -105,7 +119,7 @@ def couches(tuile, resistance):
         r.append((resistance(b["materiau"]), b["mm"] / 1000 / EPAISSEUR_COQUE))
     t = C.TUILES[tuile["type"]]
     # Seule une paroi arrête un choc par son épaisseur ; une machine encaisse comme elle peut.
-    r.append((resistance(tuile["materiau"]), t["volume"] / FACE / EPAISSEUR_COQUE if t["couche"] == "structure" else 1.0))
+    r.append((resistance(tuile["materiau"]) * part(tuile, "resistance"), t["volume"] / FACE / EPAISSEUR_COQUE if t["couche"] == "structure" else 1.0))
     return r
 
 

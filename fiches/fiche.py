@@ -67,13 +67,9 @@ class Fiche:
 
     def modifiee(self, modifs):
         """La fiche de l'exemplaire : le modèle, et ce que ses modifications changent, en pour cent."""
-        total = {}
-        for m in modifs:
-            for k, n in m["effets"].items():
-                total[k] = total.get(k, 0) + n
         change, propre = {}, dict(self.propre)
-        for k, n in total.items():
-            part = max(0.05, 1 + n / 100)
+        for k in dict.fromkeys(k for m in modifs for k in m["effets"]):
+            part = facteur(modifs, k)
             if k in NOMBRES:
                 change[k] = getattr(self, k) * part
             elif isinstance(propre.get(k), (int, float)):
@@ -88,12 +84,17 @@ class Fiche:
 NOMBRES = ("masse", "volume", "electricite", "accumule", "chaleur", "au_local", "evacue", "resistance", "transmission", "tenue")
 
 
+def facteur(modifs, champ):
+    """Par quoi l'histoire d'un exemplaire multiplie cette caractéristique : 1 si rien ne l'a touchée."""
+    return max(0.05, 1 + sum(m["effets"].get(champ, 0) for m in modifs) / 100)
+
+
 def modification(voie, effets, par="", jour=0, **plus):
     """Une ligne de l'histoire d'un exemplaire. `effets` : {caractéristique: %}."""
     if voie not in VOIES:
         raise ValueError(f"Voie inconnue : {voie}.")
-    if not effets or not all(isinstance(k, str) and isinstance(n, (int, float)) for k, n in effets.items()):
-        raise ValueError("Une modification change au moins une caractéristique.")
+    if not (effets or plus) or not all(isinstance(k, str) and isinstance(n, (int, float)) for k, n in effets.items()):
+        raise ValueError("Une modification change une caractéristique, ou dit ce qu'elle est.")
     return {"voie": voie, "effets": dict(effets), "par": par, "jour": jour, **plus}
 
 
