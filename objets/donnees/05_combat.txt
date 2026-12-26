@@ -1,6 +1,7 @@
 # Combat : armes, défenses, guerre électronique, drones, équipe rouge, abordage
 X | tuile:arme | Tourelle | tir_rapproche, +munitions_atelier, +controle_vibrations |
 X | tuile:lance_missiles | Lance-missiles | guidage_autonome, +salve_coordonnee, +munitions_atelier |
+X | tuile:affut_missiles | Lanceur orientable | monture_tourelle, +controle_vibrations, +salve_coordonnee |
 X | tuile:antimissile | Antimissiles | antimissile, +detection_precoce |
 X | tuile:bouclier | Bouclier magnétique | bouclier, +magnetosphere_artificielle, +bouclier_module, +controle_plasma, +aimants_terres_rares |
 X | tuile:hangar | Hangar à drones | baie_drones, +drone_escorte, +drone_ravitailleur |

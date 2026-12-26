@@ -43,6 +43,7 @@ RAYON = 0.4              # km : ce qu'un missile rattrape en arrivant
 SILENCE = 600             # secondes : ce que tient un ordre de silence, si rien ne le rompt
 CADENCE_LUI = 2           # il tire deux fois moins vite que l'arme ne le permet : lui aussi a chaud
 LARGAGE = 8              # s : le temps de s'écarter du bord avant d'allumer
+TUBES_AFFUT = 2          # tubes d'un lanceur orientable : lui se tourne vers la cible, quelle que soit la proue
 AXE = 20                 # degrés : un tube fixe ne tire droit que ce qui passe devant la proue
 FROID_VU = 5000          # km : là où l'autre peut remarquer un missile éteint, s'il n'est pas furtif
 ATTENTE = 600            # s : ce qu'un missile éteint attend un ordre, la liaison coupée
@@ -52,7 +53,7 @@ GARDE = 60               # secondes pendant lesquelles un ordre forcé du capita
 REGIMES = {
     "sprint": {"nom": "sprint", "part": 95, "texte": "tout brûler d'un coup : vite sur place, mais plus rien pour corriger. De loin, il se laisse éviter."},
     "croisiere": {"nom": "croisière", "part": 55, "texte": "brûler la moitié, courir sur l'élan, garder le reste pour l'arrivée."},
-    "direct": {"nom": "tir direct", "part": 55, "texte": "chauffer dans le tube et partir droit devant, sans largage ni demi-tour. Il faut que la proue le regarde."},
+    "direct": {"nom": "tir direct", "part": 55, "texte": "chauffer dans le tube et partir droit devant, sans largage ni demi-tour. Il faut que la proue le regarde, ou un lanceur orientable."},
     "froid": {"nom": "à froid", "part": 0, "texte": "sortir sans allumer, dériver sans se montrer, et partir sur ordre ou avec la salve suivante."},
 }
 EMPLOIS = {"attaque": "sur lui", "defense": "contre les missiles", "cesse": "cesse le feu"}
@@ -116,15 +117,16 @@ def armes_du_bord(d, titres=()):
     lanceurs, tourelles = n.get("lance_missiles", 0), n.get("arme", 0)
     # Sans soute à munitions, un ancien vaisseau garde deux tubes dans sa coque.
     tubes = 3 * lanceurs + (0 if any(t["type"] == "magasin_munitions" for t in v["tuiles"]) else 2)
+    affuts = TUBES_AFFUT * n.get("affut_missiles", 0)
     if tir_muet(v["tuiles"]):
-        tubes = tourelles = 0
+        tubes = tourelles = affuts = 0
     voulu = armement(d)
     note = (d.get("vie") or {}).get("munitions") or {}
     soute = MU.charge(d.get("vie"), int(note.get("missiles", 0))) or voulu["soute"]
     masse = sum(1 for _ in v["tuiles"])
     siens = MI.propres(d, sues, titres)
     poussee = 20 * n.get("moteur", 0) + 34 * n.get("moteur_plasma", 0)
-    return {"tubes": tubes, "montures": choisir_tourelles(tourelles, sues, titres, voulu["tourelles"]), "soute": soute, "sues": sorted(sues), "titres": sorted(titres), "canaux": 2 + 2 * n.get("antimissile", 0) + n.get("capteur", 0) // 2,
+    return {"tubes": tubes + affuts, "orientables": affuts, "montures": choisir_tourelles(tourelles, sues, titres, voulu["tourelles"]), "soute": soute, "sues": sorted(sues), "titres": sorted(titres), "canaux": 2 + 2 * n.get("antimissile", 0) + n.get("capteur", 0) // 2,
             "rapprochee": n.get("antimissile", 0), "charges": [k for k in MISSILES if permis(k, sues, titres) or k in siens],
             "acc": d.get("acceleration") or poussee / max(1, 5 * masse), "vision": equipement(sues, n.get("capteur", 0)), "tolere": d.get("tolere", 34), "translation": d.get("translation", 0),
             "demi_tour": d.get("demi_tour", 0), "proue": d.get("proue", 0), "pesee": d.get("pesee")}
@@ -315,6 +317,7 @@ class Bataille(Regards, Escadrille, Combat):
         self.posture = "batteries"
         self.soute = charger(self.stocks["missiles"], bord["charges"], bord.get("soute"))
         self.tubes = [0] * bord["tubes"]             # seconde où chaque tube sera prêt
+        self.orientables = min(len(self.tubes), bord.get("orientables", 0))      # les derniers de la liste : ils se pointent sans tourner le vaisseau
         self.tubes_lui = [self._de("tube", i) % 60 for i in range(self.f["tubes"])]
         self.recharge = 90
         self.canaux, self.rapprochee = bord["canaux"], bord["rapprochee"]
@@ -562,8 +565,12 @@ class Bataille(Regards, Escadrille, Combat):
         nb, prets = sum(charge.values()), [i for i, t in enumerate(self.tubes) if t <= self.t]
         if nb > len(prets):
             raise OrdreInvalide(f"{len(prets)} tubes prêts sur {len(self.tubes)}.")
-        if regime == "direct" and self._hors_axe() > AXE:
-            raise OrdreInvalide(f"Les tubes sont fixes, et il est à {self._hors_axe():.0f} degrés de la proue. Tournez le vaisseau, ou larguez.")
+        pointe = regime == "direct" and self._hors_axe() > AXE
+        if pointe:                                  # seuls les lanceurs orientables voient la cible
+            prets = [i for i in prets if i >= len(self.tubes) - self.orientables]
+            if nb > len(prets):
+                raise OrdreInvalide(f"Il est à {self._hors_axe():.0f} degrés de la proue : "
+                                    + (f"seuls {self.orientables} tubes orientables le voient, dont {len(prets)} prêts." if self.orientables else "nos tubes sont fixes.") + " Tournez le vaisseau, ou larguez.")
         for i in prets[:nb]:
             self.tubes[i] = self.t + self.recharge
         for k, n in charge.items():
@@ -572,7 +579,7 @@ class Bataille(Regards, Escadrille, Combat):
         self._tirees += 1
         self.tirs += 1
         self.chaleur = clamp(self.chaleur + (40 if regime == "direct" else 25) * nb)      # chauffé dans le tube, il nous en laisse une part
-        s = Salve(f"V{self._tirees}", "nous", self.nous, charge, regime, self.chances()["missile"], self._guides(), self.nez)
+        s = Salve(f"V{self._tirees}", "nous", self.nous, charge, regime, self.chances()["missile"], self._guides(), None if pointe else self.nez)
         self.salves.append(s)
         self._noter(f"Salve {s.id} : {nb} missile{'s' if nb > 1 else ''}, {REGIMES[regime]['nom']}.")
         if regime != "froid":
@@ -1318,7 +1325,7 @@ class Bataille(Regards, Escadrille, Combat):
             "distance": round(d), "vitesse": round(hypot(vx, vy), 1), "cap_lui": round(degrees(atan2(dy, dx))) % 360, "retard": round(d / LUMIERE, 2), "croisement": {"dans": round(t), "distance": round(passe)},
             "salves": salves, "regards": self.vue_regards(), "drones": {"g": round(self.g_drones, 1), "liste": self.vue_drones(), "nombre": self.drones, "mission": self.ordres["drones"], "coupee": self.coupee, "conduite": {**self.conduite_ia, "texte": CO.dire(self.conduite_ia)}, "x": self.escadrille.x, "y": self.escadrille.y},
             "soute": [{"cle": k, "nom": MISSILES[k]["nom"], "nombre": n, "texte": MISSILES[k]["texte"], **{c: MISSILES[k][c] for c in ("acc", "dv", "eclate", "degats", "tetes")}} for k, n in self.soute.items()],
-            "tubes": [max(0, x - self.t) for x in self.tubes], "guides": self._guides(), "delai": self.conduite_ia["delai"], "hors_axe": round(self._hors_axe()), "axe": AXE,
+            "tubes": [max(0, x - self.t) for x in self.tubes], "guides": self._guides(), "delai": self.conduite_ia["delai"], "hors_axe": round(self._hors_axe()), "axe": AXE, "orientables": sum(x <= self.t for x in self.tubes[len(self.tubes) - self.orientables:]),
             "montures": [{**x, "nom": a["nom"], "texte": a["texte"], "vise": a["vise"], "attend": max(0, x["pret"] - self.t),
                           "chance": self._toucher(a, d, self.acc_lui, self.aisance("tir")) * self.pointage // ECHELLE if d < a["portee"] else 0, "chaleur": round(a["chaleur"]),
                           **{c: a[c] for c in ("portee", "cadence", "degats")}} for x in self.montures for a in [self.arme(x)]], "conduite": A.MEDIATIONS[self.conduite()]["nom"], "pointage": self.pointage, "guidage": self.guidage,
@@ -1343,7 +1350,12 @@ def _arrivent(vrais):
 
 
 def _dire(charge):
-    return " et ".join(f"{n} {MISSILES[k]['nom'].lower()}{'s' if n > 1 and not MISSILES[k]['nom'].startswith('À') else ''}" for k, n in charge.items() if n) or "rien"
+    def nom(k, n):
+        x = MISSILES[k]["nom"].lower()
+        if n < 2 or x.startswith("à"):
+            return x
+        return x.replace("missile", "missiles", 1) if x.startswith("missile") else x if x.endswith("s") else x + "s"
+    return " et ".join(f"{n} {nom(k, n)}" for k, n in charge.items() if n) or "rien"
 
 
 def choix():
