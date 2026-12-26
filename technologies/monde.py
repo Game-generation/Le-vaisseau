@@ -33,7 +33,7 @@ ATOUTS_DEPART = ("bouclier_poussiere", "fusion_d_he3", "fusion_compacte", "conve
 # On ne lance pas de nef à 50 % de la lumière avant de savoir comment la première est arrivée.
 ATTEND_ARRIVEE = ("nef_demi_lumiere",)
 # Encore théoriques en 2026, et pour longtemps : aucun budget n'y mène plus tôt.
-PAS_AVANT = {"magnetovoile_poussee": 2180, "poussee_projectiles": 2185, "collecteur_interstellaire": 2215, "fusee_photonique": 2230, "moteur_trou_noir": 2250}
+PAS_AVANT = {"magnetovoile_poussee": 2180, "poussee_projectiles": 2185, "antimatiere_plasma": 2205, "collecteur_interstellaire": 2215, "jet_pions": 2225, "fusee_photonique": 2230, "moteur_trou_noir": 2250}
 CONSTRUCTION = (5, 9)       # années de chantier d'une nef
 
 

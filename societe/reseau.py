@@ -24,6 +24,7 @@ from . import marches as M
 from . import navires as N
 from . import ondes as O
 from . import politiques as P
+from . import programmes as PG
 from . import servitude as SV
 from . import populations as G
 from . import querelles as Q
@@ -156,6 +157,7 @@ def nouveau(m, monde=None):
     G.nouveau(s, m)
     G.poser(s, m)
     E.mesurer(s, m)
+    s["programmes"] = PG.former(s)
     Q.nouveau(s, m, r, monde)
     W.nouveau(s, m, r)
     for _ in range(30):  # assez de voyages passés pour que des témoins existent
@@ -360,6 +362,9 @@ def _inventer(s, id_, lieu):
     candidats = [o for o in au(s, lieu) if GENRES[org(s, o).genre].savoir]
     poids = [GENRES[org(s, o).genre].savoir * (6 if TECHNOS[id_].domaine in org(s, o).domaines else 1) for o in candidats]
     auteur = s["inventeurs"].get(id_, (0, 0, None))[2]
+    p = PG.attribuer(s, id_, lieu, auteur if auteur in s["orgs"] else None)
+    if p and auteur not in s["orgs"]:
+        auteur = p["porteur"]
     s["savoirs"][id_] = {auteur if auteur in s["orgs"] else r.choices(candidats, poids)[0]: 100}
 
 
@@ -390,10 +395,11 @@ def _decouvertes(s, m, r, monde):
             _inventer(s, id_, lieu)
             Q.ouvrir(s, m, r, id_, next(iter(s["savoirs"][id_])))
             E.recolter(s, m, id_, next(iter(s["savoirs"][id_])))
+            PG.recolter(s, m, id_)
             if TECHNOS[id_].palier >= 3 and not TECHNOS[id_].generique:
                 o = next(iter(s["savoirs"][id_]))
                 qui = s["inventeurs"][id_][1] if id_ in s["inventeurs"] else org(s, o).nom
-                _publier(s, m, H.maj(f"{qui} {verbe(s, o, 'annonce', 'annoncent') if id_ not in s['inventeurs'] else 'annonce'} une découverte : {TECHNOS[id_].nom[0].lower() + TECHNOS[id_].nom[1:]}."), [o], None, "technique", lieu=lieu, techno=id_)
+                _publier(s, m, H.maj(f"{qui} {verbe(s, o, 'annonce', 'annoncent') if id_ not in s['inventeurs'] else 'annonce'} une découverte : {TECHNOS[id_].nom[0].lower() + TECHNOS[id_].nom[1:]}.") + (f" Derrière elle, {PG.raconter(s, voie)}." if (voie := s.get("voies", {}).get(id_)) and voie["suite"] else ""), [o], None, "technique", lieu=lieu, techno=id_)
     for id_ in list(s["savoirs"]):
         if monde.connues[id_][0] < monde.mois and {org(s, o).lieu for o in maitres(s, id_)} >= set(PORTS):
             del s["savoirs"][id_]  # devenue banale
@@ -585,6 +591,7 @@ def avancer(s, m, monde=None, lieu=None):
         _decouvertes(s, m, r, monde)
         E.appris(s, monde)
     E.mesurer(s, m)
+    PG.avancer(s)
     from . import enjeux as J  # lit ce module
     J.avancer(s, m)
     return _a_bord(s, m, lieu)

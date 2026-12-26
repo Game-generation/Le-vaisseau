@@ -37,6 +37,7 @@ from . import flotte as F
 from . import gravite as G
 from . import histoire as H
 from . import machines as MA
+from . import objets_bord as OB
 from . import occasions as OC
 from . import personnel as P
 from . import passes as PAS
@@ -134,7 +135,9 @@ class Carriere:
         return max(self.grade["effectif"], F.equipage_minimal(self) if self.propriete == "attribue" else 0)
 
     def charge(self):
-        return sum(self.stock.values()) + CO.tonnage(self) + EAU.tonnes(self)
+        """Tonnes qui ne sont ni la coque ni les ergols. Vivres et matériel au quintal près : on ne repèse pas la coque à chaque repas."""
+        materiel = round(OB.poids(self), 1) if "objets" in self.vie.get("quarts", {}) else 0
+        return sum(self.stock.values()) + CO.tonnage(self) + EAU.tonnes(self) + materiel
 
     def prevu(self):
         """Le vaisseau une fois tous les travaux finis."""

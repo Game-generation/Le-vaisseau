@@ -30,7 +30,7 @@ La colère se voit avant d'éclater, dans `evenements` : un vaisseau peut encore
 
 ## 2. Les deux arbres de politiques
 
-45 politiques publiques et 24 politiques d'entreprise. `politique` montre les deux arbres, `politique NOM` une fiche, `politiques LIEU` ce qui est en place.
+46 politiques publiques et 24 politiques d'entreprise. `politique` montre les deux arbres, `politique NOM` une fiche, `politiques LIEU` ce qui est en place.
 
 - Une politique peut en supposer une autre : la police prédictive suppose l'identité vérifiée partout.
 - Certaines s'excluent : on ne protège pas la presse en la censurant.

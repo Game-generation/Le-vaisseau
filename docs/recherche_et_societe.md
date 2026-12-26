@@ -25,7 +25,26 @@ Ce que l'on donne à un domaine, on le prend aux autres. Pour une même techniqu
 - **Lois** : cinq politiques n'existent qu'une fois la technique trouvée.
 - **Époque** : les effets lents (santé, inégalités, surveillance) continuent de passer par l'arbre.
 
-La commande `recherche` montre l'allure, ses causes, les domaines les plus poussés et les plus freinés, et où l'on trouve.
+## Les programmes de propulsion
+
+Chaque mois, tout organisme qui travaille sur les moteurs ou les nefs compte ce qu'il peut réunir autour de lui. Il faut au moins deux apports, dont un venu d'ailleurs. Rien n'est écrit d'avance : chaque apport existe parce qu'une loi, une caisse ou une entente existe ce mois-là.
+
+| Apport | Vient de | Pousse surtout | Ce que la découverte laisse |
+|---|---|---|---|
+| recherche publique | une loi, chez soi ou chez un allié | la théorie | de l'espoir dans la région |
+| école gratuite | une loi | les techniques proches | de l'espoir dans la région |
+| écoles payantes | une loi | la théorie | des inégalités, et des techniciens |
+| argent | une banque, une corporation ou un État riche et ami | ce qui se vend | un remboursement au prêteur |
+| accord d'une agence de l'ONU | une bonne entente | ce qui n'est pas une arme | les plans, pour chaque partenaire |
+| bancs d'essai militaires | un allié armé | les fortes poussées et ce qui est dangereux | des voisins plus hostiles |
+| plans ouverts | des licences, ou des militants | les techniques proches | les plans, pour tous les laboratoires |
+| laboratoire, apprentis, ateliers | la maison, ou un industriel ami | selon le cas | rien de particulier |
+
+Chaque apport qui convient ajoute 25 % à la chance de trouver, jusqu'au double. Un apport qui ne convient pas ne sert à rien. Les prérequis restent obligatoires. Quand plusieurs apports ont compté, un seul, tiré au sort, décide de la suite. Un inventeur étranger au programme ne lui doit rien. Chaque membre verse 0,25 de caisse par mois.
+
+La loi « écoles payantes » exclut l'école gratuite. Sur quatre parties de vingt ans, le monde trouve de 10 à 22 % de techniques en plus qu'avec les mêmes lois sans programmes. Ces valeurs sont des réglages de jeu. Code : `societe/programmes.py`.
+
+La commande `recherche` montre les alliances, par quelle voie chaque découverte est venue, l'allure, ses causes, les domaines les plus poussés et les plus freinés, et où l'on trouve.
 
 ## 3. Pour le code
 
