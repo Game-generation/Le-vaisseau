@@ -201,15 +201,16 @@ class Veille:
         if not any(OBJETS[x["objet"]].details["canal"] == "thermique" for x in self.appareils if self._sert(x)):
             from .regards import OEIL_DE_SERIE, VIEILLE_OPTIQUE
             r.append(self._un_oeil(OEIL_DE_SERIE, sig, d, (), 0, VIEILLE_OPTIQUE))
-        dehors = [] if self.ordres["drones"] == "bord" or not self.liaison() else self.yeux_drones()
-        if not dehors:
-            return r, 0.0
-        de = self.escadrille.distance(self.eux)
-        vues = [self._un_oeil(x, sig, de, sues, gene, 1.0) for x in dehors]
-        ax, ay, _, _ = self.nous.vers(self.eux)
-        bx, by, _, _ = self.escadrille.vers(self.eux)
-        angle = abs(ax * by - ay * bx) / ((hypot(ax, ay) * hypot(bx, by)) or 1)
-        return r + vues, angle / BASE_UTILE * max(v[0] for v in vues)
+        parallaxe = 0.0
+        for g in self.groupes_dehors() if self.liaison() else ():
+            vues = [self._un_oeil(x, sig, g.distance(self.eux), sues, gene, 1.0) for x in self.yeux_drones(g)]
+            if vues:
+                ax, ay, _, _ = self.nous.vers(self.eux)
+                bx, by, _, _ = g.vers(self.eux)
+                angle = abs(ax * by - ay * bx) / ((hypot(ax, ay) * hypot(bx, by)) or 1)
+                r += vues
+                parallaxe = max(parallaxe, angle / BASE_UTILE * max(v[0] for v in vues))
+        return r, parallaxe
 
     @staticmethod
     def _un_oeil(objet, sig, d, sues, gene, part):

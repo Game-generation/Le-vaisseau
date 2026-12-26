@@ -25,7 +25,8 @@ from . import scenario as S
 from . import missiles as MI
 from .arsenal import DEGATS, EJECTION, JET, MISSILE, MISSILES, SERIE, TOURNER, arme, charger, choisir_tourelles, conduite, elan_missile, elan_obus, monture, permis
 from .combat import BROUILLE, CYBERS, IAS, MISSIONS, PIRATAGES, Combat
-from .escadrille import Escadrille
+from .escadrille import GROUPES, Escadrille
+from .mobile import Mobile
 from .moteur import ECHELLE, OrdreInvalide, clamp, pct
 from .regards import GENRES_LEURRES, Regards, equipement
 from .sauvegarde import TUILE_DU_MODULE, est_du_module, tir_muet
@@ -132,26 +133,6 @@ def armes_du_bord(d, titres=()):
             "rapprochee": n.get("antimissile", 0), "charges": [k for k in MISSILES if permis(k, sues, titres) or k in siens],
             "acc": d.get("acceleration") or poussee / max(1, 5 * masse), "vision": equipement(sues, n.get("capteur", 0)), "tolere": d.get("tolere", 34), "translation": d.get("translation", 0),
             "demi_tour": d.get("demi_tour", 0), "proue": d.get("proue", 0), "jet": d.get("jet"), "capteurs": n.get("capteur", 0), "pesee": d.get("pesee")}
-
-
-class Mobile:
-    """Ce qui a une position et un élan. Rien d'autre ne le fait changer que sa propre poussée."""
-
-    def __init__(self, x, y, vx, vy):
-        self.x, self.y, self.vx, self.vy = x, y, vx, vy
-
-    def avancer(self, ax=0.0, ay=0.0, dt=1):
-        self.x += self.vx * dt + ax * dt * dt / 2
-        self.y += self.vy * dt + ay * dt * dt / 2
-        self.vx += ax * dt
-        self.vy += ay * dt
-
-    def vers(self, autre):
-        """(dx, dy, dvx, dvy) de l'autre par rapport à soi."""
-        return autre.x - self.x, autre.y - self.y, autre.vx - self.vx, autre.vy - self.vy
-
-    def distance(self, autre):
-        return hypot(autre.x - self.x, autre.y - self.y)
 
 
 def croisement(a, b):
@@ -336,7 +317,6 @@ class Bataille(Veille, Regards, Escadrille, Combat):
         self.leurres_jusqu = -1
         self.pret_contre = self.pret_lui = self.pret_proche = 0
         self.brouiller = False                       # les capteurs, actifs et passifs, sont dans veille.py
-        self.escadrille = Mobile(0.0, 0.0, v * .5, 0.0)
         self.eclaire = False
         self._ouvrir_les_yeux(bord)
         self._monter_capteurs(bord)
@@ -435,6 +415,7 @@ class Bataille(Veille, Regards, Escadrille, Combat):
         self._appliquer(pupitre, ordre)
         self.force[pupitre] = self.t + (SILENCE if "silence" in ordre else GARDE)
         self.propositions = [p for p in self.propositions if p["pupitre"] != pupitre]
+        self.repartis_a_la_main |= "repartir" in ordre
 
     def valider(self, id_):
         p = self._trouver(id_)
@@ -471,7 +452,7 @@ class Bataille(Veille, Regards, Escadrille, Combat):
             return v
         permis = {"manoeuvre": {"mode", "poussee", "angle", "posture", "flanc"}, "tir": {"charge", "regime", "monture", "emploi", "allumer", "salve", "ecarter", "delai", "suivi"},
                   "defense": {"par_missile", "engage", "leurres", "reserve", "monture", "emploi"}, "electronique": {"actif", "brouiller", "piratage", "brouillage", "capteur", "marche", "servant"},
-                  "machines": {"radiateurs", "bouclier", "reparer", "silence"}, "drones": {"drones"}}[pupitre]
+                  "machines": {"radiateurs", "bouclier", "reparer", "silence"}, "drones": {"drones", "repartir"}}[pupitre]
         if set(o) - permis:
             raise OrdreInvalide("Ce pupitre ne commande pas cela.")
         if pupitre == "manoeuvre":
@@ -552,9 +533,7 @@ class Bataille(Veille, Regards, Escadrille, Combat):
             if orienter:
                 self.ordres["radiateurs"] = "orientes"
         else:
-            if (self.coupee or o["drones"] != "bord") and not self.liaison():
-                raise OrdreInvalide("La liaison est coupée : les drones ne vous entendent plus.")
-            self.ordonner("drones", o["drones"])
+            self._commander_drones(o)
 
     def _faire_silence(self):
         """Tout ce qui nous trahit, coupé d'un seul mot. La chaleur, elle, reste à bord."""
@@ -749,12 +728,7 @@ class Bataille(Veille, Regards, Escadrille, Combat):
                 return None
             texte = f"radiateurs {'rentrés' if v['radiateurs'] == 'rentres' else 'sortis'}" + (", bouclier levé" if v["bouclier"] else "") + (f", réparer {S.MODULES[abime].lower()}" if v["reparer"] else "")
             return v, texte, "Un impact les arracherait." if v["radiateurs"] == "rentres" else f"{S.MODULES[abime]} à {pct(self.p.modules[abime])}." if v["reparer"] else "Il faut évacuer."
-        mission = "bord" if not self.drones or self.intrusion > 700 else "interception" if proche < 500 else "eclairage" if d > 25_000 else "attaque"
-        if self._construite and mission != "bord":  # de vrais tireurs : on ne les sort que pour s'en servir
-            mission = "attaque" if any(self._armes) and d < 14_000 else "eclairage" if d > 25_000 and not any(self._armes) else mission if mission == "interception" else "bord"
-        if mission == self.ordres["drones"]:
-            return None
-        return {"drones": mission}, f"drones : {MISSIONS[mission]['nom']}", {"bord": ("Leur liaison cède." if self.intrusion > 700 else "Il est trop loin pour eux.") if self.drones else "Il n'y en a plus.", "interception": "Des missiles arrivent.", "eclairage": "Allons voir de plus près.", "attaque": "Occupons sa défense."}[mission]
+        return self._conseiller_drones(proche, d)
 
     def _reflechir(self):
         for k in PUPITRES:
@@ -988,25 +962,6 @@ class Bataille(Veille, Regards, Escadrille, Combat):
         dx, dy, vx, vy = s.vers(cible)
         return d <= max(s.eclate, hypot(vx, vy)) or (d > avant and not s.allumee() and dx * vx + dy * vy > 0)
 
-    def _voler_drones(self):
-        e, m = self.escadrille, self.ordres["drones"]
-        if m == "bord" or not self.drones:
-            e.x, e.y, e.vx, e.vy = self.nous.x, self.nous.y, self.nous.vx, self.nous.vy
-            self.eclaire = False
-            self._secouer_drones(0)
-            return
-        k = {"eclairage": .6, "attaque": 1.0}.get(m, .04)
-        bx, by = self.nous.x + (self.eux.x - self.nous.x) * k, self.nous.y + (self.eux.y - self.nous.y) * k
-        bvx, bvy = self.nous.vx + (self.eux.vx - self.nous.vx) * k, self.nous.vy + (self.eux.vy - self.nous.vy) * k
-        dx, dy = bx - e.x, by - e.y
-        d, a = hypot(dx, dy) or 1, self.poussee_drones()
-        v = sqrt(a * d)                       # s'arrêter à temps : la moitié de la course pour freiner
-        wx, wy = bvx + dx / d * v - e.vx, bvy + dy / d * v - e.vy
-        w = hypot(wx, wy) or 1
-        e.avancer(wx / w * min(a, w), wy / w * min(a, w))
-        self._secouer_drones(min(a, w) * 1000 / 9.81)
-        self.eclaire = m == "eclairage" and bool(self.yeux_drones()) and e.distance(self.eux) < 30_000
-
     # --- Défense, des deux côtés ---------------------------------------------------------------------------------
     def _defendre(self):
         t = self.t
@@ -1034,11 +989,8 @@ class Bataille(Veille, Regards, Escadrille, Combat):
             for i in range(self.rapprochee):
                 self._abattre(menaces[0][1], min(800, 250 + aise // 3) * self.pointage // ECHELLE, "proche", i)
             self.pret_proche = t + 4
-        if menaces and self.ordres["drones"] == "interception" and self.drones and t % 20 == 0:
-            s = min((s for _, s in menaces), key=lambda s: s.distance(self.escadrille))
-            if s.distance(self.escadrille) < 4000:
-                for i in range(self.drones):
-                    self._abattre(s, self.chasse(), "drone", i)
+        if menaces and t % 20 == 0:
+            self._drones_interceptent([s for _, s in menaces])
         # Lui, avec les mêmes règles.
         for d, s in sorted(((s.distance(self.eux), s) for s in self.salves if s.camp == "nous" and (s.regime != "froid" or s.reperee)), key=lambda e: e[0]):
             if self.pret_lui <= t and d < CONTRE["portee"] and self.f["contre"] > 0:
@@ -1305,8 +1257,7 @@ class Bataille(Veille, Regards, Escadrille, Combat):
     def _toutes_les_deux_minutes(self):
         self._jouer_drones(self.ordres)
         self._jouer_piratage(*self.bilan_piratage())
-        if self.ordres["drones"] == "attaque" and self.drones and not self._construite and self.escadrille.distance(self.eux) < 1500:
-            self._coup_porte(12 * self.drones * self.profil["attaque"] // 500 * (ECHELLE if self.coupee else self.guidage) // ECHELLE)
+        self._harceler()
         uid, module = self.postes.get("machines"), self.ordres["reparer"]
         if module and uid:
             gain = self.p.efficacite(uid, "technique") * 80 // ECHELLE
@@ -1373,7 +1324,7 @@ class Bataille(Veille, Regards, Escadrille, Combat):
             "lui": {"x": lui.x, "y": lui.y, "vx": lui.vx, "vy": lui.vy, "flou": flou, "etat": "perdu de vue" if self.piste_lui else self._etat_lui(), "perdu": bool(self.piste_lui), "controle": self.controle,
                     "portee": max((self.arme_lui(x)["portee"] for x in self.montures_lui), default=None) if niveau > 1 else None, "defense": self.defense() if niveau > 1 else None, "texte": self.lui["texte"]},
             "distance": round(d), "vitesse": round(hypot(vx, vy), 1), "cap_lui": round(degrees(atan2(dy, dx))) % 360, "retard": round(d / LUMIERE, 2), "croisement": {"dans": round(t), "distance": round(passe)},
-            "salves": salves, "capteurs": self.vue_capteurs(), "regards": self.vue_regards(), "drones": {"g": round(self.g_drones, 1), "liste": self.vue_drones(), "nombre": self.drones, "mission": self.ordres["drones"], "coupee": self.coupee, "conduite": {**self.conduite_ia, "texte": CO.dire(self.conduite_ia)}, "x": self.escadrille.x, "y": self.escadrille.y},
+            "salves": salves, "capteurs": self.vue_capteurs(), "regards": self.vue_regards(), "drones": {"g": round(self.g_drones, 1), "liste": self.vue_drones(), "groupes": self.vue_groupes(), "nombre": self.drones, "mission": self.ordres["drones"], "coupee": self.coupee, "conduite": {**self.conduite_ia, "texte": CO.dire(self.conduite_ia)}, "x": self.escadrille.x, "y": self.escadrille.y},
             "soute": [{"cle": k, "nom": MISSILES[k]["nom"], "nombre": n, "texte": MISSILES[k]["texte"], **{c: MISSILES[k][c] for c in ("acc", "dv", "eclate", "degats", "tetes")}} for k, n in self.soute.items()],
             "tubes": [max(0, x - self.t) for x in self.tubes], "guides": self._guides(), "delai": self.conduite_ia["delai"], "hors_axe": round(self._hors_axe()), "axe": AXE, "orientables": sum(x <= self.t for x in self.tubes[len(self.tubes) - self.orientables:]),
             "montures": [{**x, "nom": a["nom"], "texte": a["texte"], "vise": a["vise"], "attend": max(0, x["pret"] - self.t),
@@ -1413,7 +1364,7 @@ def choix():
     def textes(t):
         return {k: {"nom": v["nom"], "texte": v.get("texte", "")} for k, v in t.items()}
     return {"caps": textes(CAPS), "postures": textes(POSTURES), "regimes": textes(REGIMES), "emplois": EMPLOIS, "modes": MODES, "modules": S.MODULES,
-            "drones": {k: m["nom"] for k, m in MISSIONS.items()}, "piratages": PIRATAGES, "leurres": textes(GENRES_LEURRES)}
+            "drones": {k: m["nom"] for k, m in MISSIONS.items()}, "groupes": list(GROUPES), "piratages": PIRATAGES, "leurres": textes(GENRES_LEURRES)}
 
 
 def derouler(b, limite=LIMITE + 600):
