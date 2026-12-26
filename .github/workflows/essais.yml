@@ -40,7 +40,8 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libfontconfig1 libdbus-1-3 libxkbcommon0 libxkbcommon-x11-0 libxcb-cursor0
       - run: python -m pip install -r requirements-desktop.txt
       - run: python -m compileall -q fiches chantier vaisseau societe technologies objets tests
-      - run: python -m unittest $(ls tests/test_*.py | awk "NR % 6 == ${{ matrix.partie }}")
+      # un processus par fichier, les plus gros d'abord : l'essai le plus long n'attend plus les autres
+      - run: ls tests/test_*.py | awk "NR % 6 == ${{ matrix.partie }}" | xargs ls -S | xargs -n 1 -P "$(nproc)" python -m unittest
   essais:
     if: always() && github.event_name != 'push'
     needs: parties
