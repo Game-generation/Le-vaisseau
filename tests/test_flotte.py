@@ -15,7 +15,7 @@ from societe import catalogue as O
 from societe import habitats as B
 from technologies.catalogue import TECHNOS
 
-from .aide import ancien_vaisseau
+from .aide import ancien_vaisseau, moteur_vif
 
 
 def riche(modele, **etat):
@@ -136,6 +136,7 @@ class Missions(unittest.TestCase):
         self.assertNotIn("noms_de_pallas", [m["type"] for m in T.offres(c)])
 
     def test_des_missions_passent_par_les_habitats(self):
+        moteur_vif(self)   # à la puissance des études publiées, les Confins sont à deux ans, au-delà des vivres : on ne les propose pas
         vus, confins = 0, 0
         for graine in range(12):
             c = Carriere(graine)
@@ -149,7 +150,7 @@ class Missions(unittest.TestCase):
                     h = habitats[m["etape"]["id"]]
                     vus += 1
                     self.assertIsNone(c.plan(m)["refus"])
-                    self.assertLessEqual(c.trajet(m), T.DETOUR + 1)
+                    self.assertLessEqual(c.trajet(m), c.autonomie(m))
                     confins += h["region"] == "Confins"
                     self.assertIn(m["vers"], C.LIEUX)  # on finit toujours dans un port
                     self.assertIn(h["region"], (m["vers"], "Confins", m["de"]))

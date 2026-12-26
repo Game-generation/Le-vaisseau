@@ -421,7 +421,7 @@ def _transferts(c, mission, a, y, m, vivres, tolere, ici=None, debit=1, lance=(0
             brule = m * exp(-coup / lance[1]) * (1 - exp(-(un + deux) * force / ejection))
         return {"elan": coup, "jours": d, "jours_bord": d, "carburant": brule, "derive": 1 - (un + deux) / JOUR / d, "acceleration": min(a * k, tenue), "vitesse": max(un, deux) * force / LUMIERE, "poussee": max(un, deux) / 3600, "pousse": un / JOUR, "freine": deux / JOUR, "debit": k}
 
-    delais = [0.2 * 1.06 ** i for i in range(int(log(DELAI_MAX / 0.2) / log(1.06)) + 1)]
+    delais = [0.2 * 1.06 ** i for i in range(int(log(max(DELAI_MAX, 1.1 * vivres) / 0.2) / log(1.06)) + 1)]
     def payable(d, k):
         """Faux si même un moteur sans limite viderait les réservoirs à ce débit : inutile de chercher la route."""
         return m * (1 - exp(-max(0.0, 0.7 * besoin(d) - lance[0]) * k / (y["ejection"] * 1000))) <= MARGE * y["tonnes"]
@@ -460,7 +460,7 @@ def _retenir(cle, choix):
 
 
 _DEJA = {}          # trajets au départ d'un port, déjà calculés
-DELAI_MAX = 800    # jours : au-delà, on ne cherche plus
+DELAI_MAX = 800    # jours : on cherche au moins jusque-là, et aussi loin que vont les vivres
 
 
 def plans(c, mission, appoint=None):
@@ -545,7 +545,6 @@ def appoints(c):
     return [k for k in moteurs(c.vaisseau) if PROPULSIONS[k].get("appoint") and ("titre" not in PROPULSIONS[k] or AR.titre(c.societe, "Parole", PROPULSIONS[k]["titre"]))]
 
 
-PATIENCE = 60     # jours : au-delà, on n'économise plus, on se dépêche
 
 
 def plan(c, mission):
@@ -557,9 +556,9 @@ def plan(c, mission):
     route = next((k for k in ("fusion", "ionique") if k in {p["moteur"] for p in tous}), None)
     economes = ("longue_derive", "derive", "continue") if route == "fusion" else ("longue_derive", "reserves", "derive", "rapide", "continue")
     habitude = economes if c.modele == F.ORIGINE else ("continue",)  # La Parole économise d'abord
-    # Avec un moteur faible, épargner le gaz peut coûter des mois et la fenêtre du voyage suivant.
+    # Épargner le gaz vaut un trajet plus long, tant qu'il ne triple pas et laisse la moitié des vivres pour la suite.
     vite = min((p["jours"] for p in tous if p["moteur"] == route and not p["refus"]), default=inf)
-    trop = PATIENCE if route == "fusion" else min(PATIENCE, 3 * vite)
+    trop = min(c.autonomie(mission) / 2, 3 * vite)
     simple = [p for q in habitude for p in tous if (p["moteur"], p["allure"]) == (route, q) and (q in ("continue", "rapide") or p["jours"] <= trop)]
     p = next(iter([*(p for p in [*voulu, *simple, *tous] if not p["refus"]), *voulu, *(p for p in tous if p["moteur"] == route), *tous]), None)
     if p and appoint in appoints(c) and appoint != p["moteur"] and not p["orbite"]:

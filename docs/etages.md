@@ -32,16 +32,25 @@ Le plancher de chaque étage est du côté de l'étage inférieur. La pesanteur 
 | Niveau | Ce qu'on y trouve |
 |---|---|
 | 0, moteurs | dehors : 32 moteurs ioniques, un moteur chimique d'appoint |
-| 1, machines | 6 réacteurs à fission, 750 t de gaz rares, 120 t de méthane et d'oxygène, 2 ateliers, 12 radiateurs |
-| 2, soute | 14 places de soute, armurerie, vestiaire des tenues, sas, 2 recycleurs d'air, réserve d'oxygène, 3 réserves d'eau, recycleur d'eau, soute à munitions, et un hangar pour 2 drones qui dépasse de la coque |
-| 3, habitation | couchettes, mess, salle de repos, sanitaires, infirmerie, cabine de passager ; dehors : 2 blocs de 3 tubes lance-missiles |
-| 4, passerelle | pilote, commandant, transmissions, chambre du commandant, archive, et un centre de tir : 2 postes de tir et le poste des drones ; dehors : une tourelle à canon et un lance-leurres |
+| 1, machines | 6 réacteurs à fission, 650 t de gaz rares, 60 t de méthane et d'oxygène, 2 ateliers, 14 radiateurs, 10 places de soute |
+| 2, soute | 14 places de soute, armurerie, vestiaire des tenues, sas, 2 recycleurs d'air, réserve d'oxygène, 3 réserves d'eau, 2 recycleurs d'eau, soute à munitions, et un hangar pour 2 drones qui dépasse de la coque |
+| 3, habitation | couchettes, mess, salle de repos, sanitaires, infirmerie, cabine de passager, 4 places de soute ; dehors : 2 blocs de 3 tubes lance-missiles |
+| 4, passerelle | pilote, commandant, transmissions, chambre du commandant, archive, et un centre de tir : 2 postes de tir et le poste des drones ; dehors : une tourelle à canon et 2 lance-leurres |
 
-Quelques chiffres, à vide de tout dégât : environ 3 300 t chargée, 720 d'énergie produite dont 137 pour le bord, 11 couchages, 224 jours de vivres.
+Quelques chiffres, à vide de tout dégât : 2 083 t chargée, dont 710 t d'ergols, 720 d'énergie produite dont 144 pour le bord, 11 couchages, 448 jours de vivres.
 
-- **Le moteur est le plus ancien qui tienne le trajet.** En chimique, il faudrait 7 600 à 10 500 t d'ergols pour Mars ; en nucléaire thermique, 1 900 à 2 400 t. Les moteurs ioniques, alimentés par les réacteurs, s'en sortent avec quelques centaines de tonnes et peuvent changer de cap. Ils prennent le courant que le bord laisse.
-- **On flotte.** La poussée est d'environ un millième de g : trop peu pour marcher.
-- **L'eau** (`chantier/eau.py`) : 18 000 L, 250 L demandés par jour à dix, 200 L recyclés par jour au plus, dont 92 % reviennent. Le recycleur seul ne suffit donc pas. La réserve tient environ 270 jours, ou 72 s'il tombe en panne. La commande `eau` montre l'état et règle la consigne.
+- **Le moteur est le plus ancien qui tienne le trajet.** Une fission sert de plusieurs façons, et le calcul de vol les départage. Ergols qu'il faut à ce vaisseau, de la Lune à Mars, en partant au jour 95 :
+
+  | Usage de l'énergie | 180 jours | 210 jours | 240 jours |
+  |---|---|---|---|
+  | chimique, sans fission | plus de 8 000 t | 5 000 t | 4 140 t |
+  | nucléaire thermique : le réacteur chauffe de l'hydrogène | 1 940 t | 1 380 t | 1 200 t |
+  | nucléaire électrique : il alimente des moteurs ioniques | poussée trop faible | poussée trop faible | 542 t, en 231 jours |
+
+  La fission thermique va donc plus vite, mais demande deux à trois fois le poids des ergols embarqués, en hydrogène, vingt fois plus encombrant. L'électrique tient dans la coque et peut corriger son cap tout du long. Un vaisseau plus gros ou plus pressé ferait l'autre choix : le moteur nucléaire thermique est au chantier.
+- **Coque et ponts sont en aluminium** (`contenu.ACIER_DEPART` garde les exceptions). C'est plus de mille tonnes de moins, sans quoi Mars reste hors d'atteinte. En échange, une paroi résiste deux fois moins qu'en acier, et des bottes magnétiques n'y tiendraient pas : changer un pont se fait au chantier.
+- **On flotte.** La poussée va de trois cent-millièmes à un dix-millième de g : bien trop peu pour marcher.
+- **L'eau** (`chantier/eau.py`) : 18 000 L, 250 L demandés par jour à dix. Deux recycleurs en traitent 400 L par jour au plus, dont 92 % reviennent : la réserve tient environ 900 jours. Avec un seul en marche, elle baisse vite ; sans aucun, elle dure 72 jours. La commande `eau` montre l'état et règle la consigne.
 - **Les conduites** (`chantier/conduites.py`) passent dans les murs, entre la paroi et le blindage. Une paroi rompue peut priver une pièce d'eau et d'oxygène, et perd de l'oxygène chaque jour.
 - **L'équipage de départ suffit tout juste.** C'est le même réglage qu'avant : une grande tournée se fait plus vite, case pour case, qu'une petite. L'intendance est la première à manquer de bras.
 

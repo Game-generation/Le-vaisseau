@@ -340,7 +340,6 @@ def force(c, niveau, onu):
     return min(3, niveau, *([0 if c.personnes() < 15 else 1 if c.personnes() < 40 else 2 if c.personnes() < 80 else 3] if onu else []))
 
 
-DETOUR = 300     # jours : au-delà, personne ne confie un travail ordinaire. Mars en demande autant à La Parole
 
 
 def _a_portee(c):
@@ -359,7 +358,7 @@ def _offre(c, type_, client, d=None, ports=None):
     h = next((h for h in B.escales(c.societe) if h["id"] == d["habitat"]), None) if d and d["habitat"] else _habitat(c, type_, client, vers, cadre)
     troncons = [max(0.003, B.trajet(c.societe, a, b, c.monde["mois"])) for a, b in ((c.lieu, h["id"]), (h["id"], vers))] if h else None
     vol = _vol(c, {"de": c.lieu, "vers": vers, "troncons": troncons, "etape": {"id": h["id"]}, **{k: t[k] for k in ("passagers",) if k in t}}) if h else None
-    if h and (not vol or vol["refus"] or vol["jours"] > DETOUR):
+    if h and (not vol or vol["refus"]):
         h = None  # trop loin pour ce vaisseau : on ne lui propose pas ce détour
     credits_, influence = gains(type_, rang, vers, c.lieu, sum(troncons) if h else None)
     nom, f = O.org(c.societe, client).nom, force(c, rang, onu)

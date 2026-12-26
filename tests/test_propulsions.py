@@ -164,7 +164,7 @@ class Voyages(unittest.TestCase):
     def test_le_capitaine_choisit_et_le_pilote_rattrape(self):
         c = Carriere(3)
         long = c.plan(MARS)
-        self.assertEqual(long["allure"], "longue_derive")  # la plus économe que les vivres permettent
+        self.assertEqual(long["allure"], "continue")  # dériver mangerait presque tous les vivres
         self.assertLess(long["jours_bord"], c.autonomie(MARS))
         self.assertEqual(c.plan(c.mission_suivante())["allure"], "longue_derive")  # vers la Lune, elle passe
         c.modele = "cargo"
