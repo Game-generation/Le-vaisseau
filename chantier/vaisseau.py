@@ -346,8 +346,8 @@ class Vaisseau:
 
     def masse_tuile(self, t):
         """Tonnes de cette tuile. Son histoire peut l'alléger ; le blindage pèse toujours son poids."""
-        piece = CF.masse(recette(t["type"], t["materiau"])[0], t.get("config", "fixe")) * (1 + self.effets.get(f"{t['materiau']}.densite", 0) / 100) + C.TUILES[t["type"]]["composants"] * 0.5
-        return piece * PI.part(t, "masse") + PI.tonnes_blindage(t)
+        brute = CF.masse(recette(t["type"], t["materiau"])[0], t.get("config", "fixe")) * (1 + self.effets.get(f"{t['materiau']}.densite", 0) / 100) + C.TUILES[t["type"]]["composants"] * 0.5
+        return brute * (1 + self.effets.get(f"{t['type']}.masse", 0) / 100) * PI.part(t, "masse") + PI.tonnes_blindage(t)   # « reacteur_fission.masse-12 » : une version allégée de cette pièce
 
     def bilan(self, charge=0.0, personnes=10):
         actifs = [t for _, t in self.tuiles() if t["etat"] >= SEUIL_MARCHE]

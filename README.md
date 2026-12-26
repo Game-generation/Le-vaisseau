@@ -13,6 +13,7 @@ Le vaisseau : 2155-2255
 - [Système solaire, personnalités et habitats](docs/systeme_et_volontes.md)
 - [Évolution](docs/evolution.md)
 - [Arbre des technologies](docs/technologies.md)
+- [Filière de propulsion](docs/filiere-propulsion.md) : de quel moteur vient chaque moteur, et d'où viennent les chiffres
 - [Objets et drones](docs/objets.md) : ce que les technologies permettent, `python3 -m objets`
 - [Annexe : ce que nimGen_pyGen peut apporter](docs/annexe_nimgen.md)
 - [Jouer à bord, avec pause active](vaisseau/README.md) : `python3 -m vaisseau --jouer partie.json`

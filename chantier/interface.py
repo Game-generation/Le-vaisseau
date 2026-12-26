@@ -8,6 +8,7 @@ from societe import ecrans as E
 from societe import reseau as SO
 from societe.catalogue import FACTION, OU, org
 from objets import configurations as CF
+from technologies import filiere as FI
 from technologies.catalogue import DOMAINES, INSTALLATIONS, TECHNOS, libelle_effet, MONDE
 
 from . import eau as EAU
@@ -47,6 +48,7 @@ from . import fautes as FA
 from . import occasions as OC
 from . import travaux as T
 from . import vie as V
+from . import vivres as VI
 from .carriere import Carriere
 from .vaisseau import FACES, Interdit, etage, lire_case, recette
 from .vaisseau import case as en_case
@@ -76,6 +78,7 @@ BÂTIR     poser TUILE X,Y [X,Y] [materiau]   ex. : poser coque 3,2 8,2 titane
           munitions missiles 6               racheter tant de missiles (ou antimissiles, leurres)
           liaison                            ce que font drones et missiles quand la liaison est coupée
           repas | repas collectif|personnel | repas matin oui|non
+          vivres [ordinaire|seche|barres|pate]   ce que l'on embarque, ce que cela pèse et ce qu'on en pense
           repas attribuer NOM N               service, faim et rations supplémentaires
 COMMANDER capitaine | verser N                vous, votre épargne, et ce que vous en donnez au vaisseau
           camp | rallier CAMP                 pour qui l'on navigue : onu, service, corsaire ou pirate
@@ -104,6 +107,7 @@ MONDE     carte                               où sont les ports, notre vaisseau
           port                                ce que l'on peut acquérir ici, aujourd'hui
           technos | technos CHAMP | techno NOM
           acquerir NOM | etudier NOM | installer NOM
+          filiere                             de quel moteur vient chaque moteur, et ce que l'on en a vraiment vu
           contrats | contrat NOM              signe ou résilie ; certains livrent des mises à jour
 SERVIR    missions | accepter N | renoncer    ce que ce port propose, au lieu de l'ordre en cours
           regulariser                         paie le propriétaire d'une coque volée
@@ -667,6 +671,10 @@ def executer(c, ligne):
                 raise Interdit(str(e)) from None
         if cmd == "eau":
             return c, EAU.commande(c, args), True
+        if cmd == "vivres":
+            return c, VI.commande(c, args), True
+        if cmd == "filiere":
+            return c, FI.ecran(c.bord.arbre, c.bord.monde.connues), True
         if cmd == "repas":
             return c, INT.commande(c, args), True
         if cmd == "technos" and args:
