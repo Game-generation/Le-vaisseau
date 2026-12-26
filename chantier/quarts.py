@@ -17,6 +17,7 @@ from . import acceleration as AC
 from . import detours as DT
 from . import eau as EAU
 from . import besoins as B
+from . import climat as CLI
 from . import commandement as COM
 from . import infirmerie as INF
 from . import presence as PC
@@ -126,7 +127,7 @@ class Plan:
         if getattr(self.c, "bord3d", None) is not None:
             # Import tardif : bord3d lit les quarts.
             from . import bord3d as B3
-            pas = B3.pas_volume(self.c, case)
+            pas = B3.pas_volume(self.c, case, getattr(self, "marcheur", None))
             return pas if pas is not None else []
         return self.vaisseau.voisines(case)
 
@@ -180,7 +181,7 @@ class Plan:
         depart = B3.case_volume(self.c, de)
         if depart is None or depart not in sim.gaz:
             return None
-        urgence = not sim.respirable(depart)
+        urgence = not sim.respirable(depart) or nom in sim.en_tenue
         meilleur = None
         inverse = getattr(self.c, "cases_chantier", {})
         from . import pesanteur as PS
@@ -1181,6 +1182,7 @@ def avancer(c, minutes=1, pas=1):
         SA.avancer(c, int(dt))
         g_bord = pesee(c)
         evenements += _avertir(c) + _palier(c, g_bord)
+        evenements += [_evenement("climat", texte, qui, q["gens"].get(qui), pause=grave) for texte, qui, grave in CLI.rapporter(c)]
         if _constater_deces(c):
             plan = Plan(c)
             _accorder(c, plan)
