@@ -421,7 +421,7 @@ def _transferts(c, mission, a, y, m, vivres, tolere, ici=None, debit=1, lance=(0
         for _ in range(3):   # le vaisseau s'allège : on compte la poussée à la masse de mi-parcours
             reste = m * exp(-coup / lance[1])   # l'appoint a brûlé le sien
             force = min(PLEIN * a * k * m / (reste - min(brule, 0.8 * reste) / 2), tenue)
-            un, deux, _dv, coup = TF.lancer(tuple(p), tuple(v), tuple(port), tuple(vport), d * JOUR, force, lance[0])
+            un, deux, _dv, coup, _ = TF.lancer(tuple(p), tuple(v), tuple(port), tuple(vport), d * JOUR, force, lance[0])
             if un + deux > 0.95 * d * JOUR or max(un, deux) > y["duree"] * 3600:
                 return None
             brule = m * exp(-coup / lance[1]) * (1 - exp(-(un + deux) * force / ejection))

@@ -110,12 +110,17 @@ def joindre(p, q, dt, sens):
     return mul(sub(q, mul(p, f)), 1 / g), mul(sub(mul(q, gp), p), 1 / g)
 
 
-@lru_cache(256)   # le pilote pose plusieurs fois la même question dans un même pas
 def deux_poussees(p, v, port, vport, reste, a):
     """(poussée au départ, poussée à l'arrivée, sa direction au départ), les deux premières en secondes.
 
     Chaque poussée dure ; on la remplace par un élan donné en son milieu. inf si aucun trajet ne convient.
     """
+    return _deux(p, v, port, vport, reste, a)[:3]
+
+
+@lru_cache(256)   # le pilote pose plusieurs fois la même question dans un même pas
+def _deux(p, v, port, vport, reste, a):
+    """deux_poussees, avec en plus l'écart de vitesse à annuler à l'arrivée."""
     sens = cross(p, v)
     r = _resoudre(p, v, port, vport, reste, a, None)
     # Le port est derrière nous, ou presque en face : faire le tour avec les planètes peut coûter bien moins que d'aller à contresens.
@@ -124,20 +129,26 @@ def deux_poussees(p, v, port, vport, reste, a):
     return r
 
 
-def lancer(p, v, port, vport, reste, a, elan):
-    """Comme deux_poussees, avec d'abord un élan bref, d'au plus `elan` m/s, donné par un moteur d'appoint.
-    (poussée au départ, poussée à l'arrivée, élan total à donner au départ, élan demandé à l'appoint)."""
-    un, deux, dv = deux_poussees(p, v, port, vport, reste, a)
-    if elan <= 0 or norme(dv) < 1.0:
-        return un, deux, dv, 0.0
-    for _ in range(3):   # le même sens pour l'appoint et pour le moteur de route
-        coup = min(elan, norme(dv))
-        jet = mul(dv, coup / norme(dv))
-        un, deux, suite = deux_poussees(p, add(v, jet), port, vport, reste, a)
-        dv = add(jet, suite)
-        if norme(dv) < 1.0:
-            break
-    return un, deux, dv, coup
+BREF = 10.0   # m/s² : une poussée si forte que sa durée ne compte plus à l'échelle du voyage
+
+
+def lancer(p, v, port, vport, reste, a, elan, frein=0.0):
+    """Comme deux_poussees, avec un régime fort et bref aux deux bouts : au plus `elan` m/s au départ, `frein` m/s à l'arrivée.
+    (poussée au départ, poussée à l'arrivée, élan total à donner au départ, élan bref du départ, élan bref de l'arrivée)."""
+    if elan <= 0 and frein <= 0:
+        return *_deux(p, v, port, vport, reste, a)[:3], 0.0, 0.0
+    coup = retenue = 0.0
+    # D'abord comme si tout était bref : le régime de la route, seul, n'aurait peut-être pas de réponse.
+    un, deux, dv, fin = _deux(p, v, port, vport, reste, BREF)
+    if un < inf and (elan > 0 and norme(dv) >= 1.0 or frein > 0 and norme(fin) >= 1.0):
+        for _ in range(3):   # le même sens pour le régime bref et pour celui de la route
+            coup, retenue = min(max(elan, 0.0), norme(dv)), min(max(frein, 0.0), norme(fin))
+            jet, choc = mul(dv, coup / (norme(dv) or 1.0)), mul(fin, retenue / (norme(fin) or 1.0))
+            # Le frein bref finit le voyage : le régime de la route n'a qu'à amener le vaisseau à cette vitesse-là.
+            un, deux, suite, reliquat = _deux(p, add(v, jet), port, sub(vport, choc), reste, a)
+            dv, fin = add(jet, suite), add(choc, reliquat)
+        return un, deux, dv, coup, retenue
+    return *_deux(p, v, port, vport, reste, a)[:3], 0.0, 0.0
 
 
 def prevoir(p, v, port, vport, reste, a, n=12):
@@ -184,7 +195,7 @@ def _dans_le_plan(p, v, but):
 def _resoudre(p, v, port, vport, reste, a, sens):
     """sens : normale du plan de vol, ou None pour prendre toujours l'arc le plus court."""
     un = deux = 0.0
-    dv = (0.0, 0.0, 0.0)
+    dv = fin = (0.0, 0.0, 0.0)
     trop = 0   # tours de suite où la poussée ne suffit pas
     for _ in range(40):
         vol = reste - (un + deux) / 2
@@ -193,11 +204,11 @@ def _resoudre(p, v, port, vport, reste, a, sens):
         but, penche = _dans_le_plan(p1, v1, p2)
         x = joindre(p1, but, vol, sens or cross(p1, but))
         if x is None:
-            return inf, inf, dv
+            return inf, inf, dv, fin
         dv, fin = sub(x[0], v1), sub(v2, x[1])
         u, d = norme(dv) / a, (norme(fin) + penche * norme(x[1])) / a
         if abs(u - un) + abs(d - deux) < 1.0 + 1e-4 * (u + d):
-            return (u, d, dv) if u + d <= reste else (inf, inf, dv)
+            return (u, d, dv, fin) if u + d <= reste else (inf, inf, dv, fin)
         # Pousser plus longtemps raccourcit l'erre, donc change la vitesse qu'il faut prendre. En ligne droite, on sait de
         # combien : méthode de Newton. Deux poussées opposées se gênent (c = -1), deux poussées de même sens s'épargnent.
         c = dot(dv, fin) / (norme(dv) * norme(fin) or 1.0)
@@ -206,7 +217,7 @@ def _resoudre(p, v, port, vport, reste, a, sens):
         if det <= 0.0:
             trop += 1
             if trop > 3:
-                return inf, inf, dv
+                return inf, inf, dv, fin
             un, deux = u, d
         else:
             trop = 0
@@ -215,4 +226,4 @@ def _resoudre(p, v, port, vport, reste, a, sens):
         un, deux = max(0.0, un), max(0.0, deux)
         if un + deux > reste:   # jamais plus que le temps qu'on a
             un, deux = un * reste / (un + deux), deux * reste / (un + deux)
-    return inf, inf, dv
+    return inf, inf, dv, fin
