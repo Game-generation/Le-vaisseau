@@ -18,8 +18,8 @@ class Bord(unittest.TestCase):
         j.agir({"type": "homme", "action": "accepter"})
         e = j.agir({"type": "ligne", "ligne": "partir"})
         self.assertTrue(e["en_route"])
-        for _ in range(400):
-            e = j.agir({"type": "temps", "n": 60})
+        for _ in range(e["mission"]["duree"] + 10):
+            e = j.agir({"type": "temps", "n": 1440})
             if e.get("decision"):
                 break
         self.assertTrue(e["decision"]["choix"])
