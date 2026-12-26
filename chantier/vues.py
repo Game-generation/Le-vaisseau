@@ -41,7 +41,7 @@ def _electrique(c, v):
     produit = moteurs = consomme = reglable = garde = 0.0
     for case, t in plan.tuiles():
         fiche, f = C.TUILES[t["type"]], PI.exemplaire(t)
-        n = f.electricite * (plan.facteur(t["type"], "energie") if f.electricite > 0 else 1 + plan.effets.get(f"{t['type']}.energie", 0) / 100)
+        n = f.electricite * (plan.serie(t["type"], "energie") if f.electricite > 0 else 1 + plan.effets.get(f"{t['type']}.energie", 0) / 100)
         if not n and not f.accumule:
             continue
         marche = t["etat"] >= SEUIL_MARCHE

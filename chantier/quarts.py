@@ -18,6 +18,7 @@ from . import detours as DT
 from . import eau as EAU
 from . import besoins as B
 from . import climat as CLI
+from . import interventions as IV
 from . import commandement as COM
 from . import infirmerie as INF
 from . import presence as PC
@@ -49,9 +50,9 @@ REPARER = 90             # état rendu par heure de travail, pour quelqu'un de p
 REPAS = 30
 SOMMEIL = 8 * HEURE
 QUARTS = {"matin": 6 * HEURE, "soir": 14 * HEURE, "nuit": 22 * HEURE, "midi": 12 * HEURE, "veille": 18 * HEURE}   # heure du lever ; les deux dernières servent aux équipes de 6 et de 12 heures
-ORDRES = ("aller", "tache", "reparer", "soigner", "etudier", "repos", "parler", "porter", "ranger", "eteindre")
-OUTILS = {"reparer": "outils", "soigner": "medicaments", "eteindre": "extincteur"}   # ce que l'on va prendre avant de commencer
-DUREES = {"aller": 30, "soigner": 60, "etudier": 120, "repos": SOMMEIL, "parler": 15}
+ORDRES = ("aller", "tache", "reparer", "soigner", "etudier", "repos", "parler", "porter", "ranger", "eteindre", "bidouiller", "inspecter")
+OUTILS = {"reparer": "outils", "bidouiller": "outils", "soigner": "medicaments", "eteindre": "extincteur"}   # ce que l'on va prendre avant de commencer
+DUREES = {"aller": 30, "soigner": 60, "etudier": 120, "repos": SOMMEIL, "parler": 15, "bidouiller": 180, "inspecter": 120}
 # Où se fait ce qui n'est attaché à aucune tuile.
 LIEUX = {
     "eau": ("recycleur_eau", "recycleur"), "pilotage": ("pilotage",), "trajectoire": ("pilotage",), "radio": ("transmissions",), "visites": ("medical",),
@@ -366,7 +367,7 @@ def _verifier(c, nom, ordre, plan):
     if quoi not in ORDRES:
         raise Interdit("Ordres : " + ", ".join(ORDRES) + ".")
     o = {"quoi": quoi, "reste": DUREES.get(quoi)}
-    if quoi in ("aller", "reparer"):
+    if quoi in ("aller", "reparer", "bidouiller", "inspecter"):
         try:
             case = lire_case(ordre["case"])
         except (KeyError, TypeError, ValueError):
@@ -375,6 +376,9 @@ def _verifier(c, nom, ordre, plan):
         if quoi == "aller":
             if case not in plan.sol:
                 raise Interdit("On ne peut pas se tenir là.")
+        elif quoi != "reparer":
+            if raison := IV.refus(c, nom, quoi, case):
+                raise Interdit(raison)
         else:
             t = c.vaisseau.dessus(case)
             if not t:
@@ -763,6 +767,17 @@ def _executer(c, plan, nom, g, evenements):
             evenements.append(_evenement("fait", f"{nom} a remis en état : {TUILES[t['type']]['nom'].lower()}, {limite // 10} %.", nom, g))
             return True
         return False
+    elif quoi in ("bidouiller", "inspecter"):
+        case = tuple(o["case"])
+        if raison := IV.refus(c, nom, quoi, case):
+            evenements.append(_evenement("bloque", f"{nom} s'arrête. {raison}", nom, g))
+            return True
+        if quoi == "bidouiller" and not _prendre(c, plan, g, o):
+            return False
+        if not _aller(plan, g, set(plan.pres(case))):
+            g["fait"] = "va " + quoi
+            return not g["chemin"]
+        g["fait"] = ("bidouille : " if quoi == "bidouiller" else "inspecte : ") + TUILES[c.vaisseau.cases[case]["equipement"]["type"]]["nom"].lower()
     elif quoi == "porter":
         return _porter(c, plan, nom, g, o)
     elif quoi == "ranger":
@@ -796,7 +811,9 @@ def _executer(c, plan, nom, g, evenements):
     o["reste"] -= plan.dt
     if o["reste"] > 0:
         return False
-    if quoi == "etudier":
+    if quoi in ("bidouiller", "inspecter"):
+        evenements.append(_evenement("fait", IV.finir(c, nom, quoi, tuple(o["case"])), nom, g, pause=True))
+    elif quoi == "etudier":
         c._rechercher(1)
     elif quoi == "soigner" and INF.malade(c, o["cible"]):
         medecin = _fiche(c, nom)["specialite"] == "medecine"
@@ -1188,6 +1205,7 @@ def avancer(c, minutes=1, pas=1):
         g_bord = pesee(c)
         evenements += _avertir(c) + _palier(c, g_bord)
         evenements += [_evenement("climat", texte, qui, q["gens"].get(qui), pause=grave) for texte, qui, grave in CLI.rapporter(c)]
+        evenements += [_evenement("genie", texte, qui, q["gens"].get(qui), pause=True) for texte, qui in IV.reveler(c)]
         if _constater_deces(c):
             plan = Plan(c)
             _accorder(c, plan)

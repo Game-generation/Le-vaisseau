@@ -133,7 +133,7 @@ def _machines(c, lieux):
 
 
 def _chaleur(c, t):
-    return PI.exemplaire(t).chaleur * max(0.05, c.vaisseau.facteur(t["type"], "chaleur"))
+    return PI.exemplaire(t).chaleur * max(0.05, c.vaisseau.serie(t["type"], "chaleur"))
 
 
 def _bilan(c, lieux):
@@ -321,7 +321,7 @@ def vue(c, v=None):
         for case, tuile in v.tuiles():
             f = PI.exemplaire(tuile)
             if f.chaleur and tuile["etat"] >= SEUIL_MARCHE:
-                k, w = lieux.ou.get(case), f.chaleur * max(0.05, v.facteur(tuile["type"], "chaleur")) * 1000
+                k, w = lieux.ou.get(case), f.chaleur * max(0.05, v.serie(tuile["type"], "chaleur")) * 1000
                 reserve += w * (1 - f.au_local) if f.electricite > 0 else 0.0
                 if k:
                     apports[k] = apports.get(k, 0.0) + w * f.au_local

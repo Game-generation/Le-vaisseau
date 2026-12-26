@@ -432,6 +432,7 @@ class Objet:
     uid: str=""
     materiau: str="acier"
     capacites: dict=field(default_factory=dict)
+    modifs: list=field(default_factory=list)   # l'histoire de l'exemplaire, voir pieces.py
     def __post_init__(self):
         self.face=tuple(self.face)
         if self.face not in AXES or self.variante not in VARIANTES or self.prix_base<0 or self.masse<0 or not 0<=self.etat<=1000: raise ValueError("Objet invalide")

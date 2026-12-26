@@ -61,6 +61,7 @@ MISSIONS = {
     "interception": {"nom": "interception", "perte": 80},
     "attaque": {"nom": "attaque", "perte": 200},
     "brouillage": {"nom": "brouillage", "perte": 60},
+    "leurre": {"nom": "leurre", "perte": 60},
 }
 PIRATAGES = {"rien": "rien", "proteger": "protéger", "attaquer": "attaquer"}
 TECHNOS = {
@@ -240,7 +241,8 @@ class Combat:
 
     def leurrage(self):
         """Chance, sur 1000, qu'un missile suive un leurre."""
-        return min(900, 200 * min(2, self.ordres["leurres"]) * self._part("leurres") // ECHELLE)
+        drones = 60 * self.drones if self.ordres["drones"] == "leurre" else 0
+        return min(900, 200 * min(2, self.ordres["leurres"]) * self._part("leurres") // ECHELLE + drones)
 
     def surchauffe(self):
         return self.chaleur >= ECHELLE
@@ -424,7 +426,8 @@ class Combat:
                     "eclairage": f"{k} drones partent voir de près : mesures plus précises dès le prochain pas.",
                     "interception": f"{k} drones visent chacun un missile et l'abattent à {pct(self.chasse())}.",
                     "brouillage": f"{k} drones détournent les missiles : {pct(min(400, k * self.profil['brouillage'] // 10))} de chances en moins de vous toucher.",
-                    "attaque": f"{k} drones harcèlent sa défense : elle engage {k * self.profil['attaque'] // 1000} missiles de moins par salve. "
+                    "leurre": f"{k} drones se font passer pour le vaisseau : chacun peut prendre un missile à votre place, et y rester.",
+            "attaque": f"{k} drones harcèlent sa défense : elle engage {k * self.profil['attaque'] // 1000} missiles de moins par salve. "
                                f"Chacun risque d'être perdu à {pct(self.risque(n))}."}[n] + (
                         "" if n == "bord" else f" Leur liaison peut être piratée : intrusion à {pct(self.intrusion)}.")
         if cle == "piratage":

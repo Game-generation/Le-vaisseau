@@ -19,7 +19,22 @@ Une **pièce**, ici, est tout ce qui se pose : machines et meubles, mais aussi c
 
 `TUILES` (`chantier/contenu.py`) garde les grandeurs du jeu. `chantier/pieces.txt` ajoute le reste, une ligne par pièce. Un essai refuse une tuile sans ligne. Le paquet `fiches/` contient les règles générales et n'importe rien du jeu.
 
-**Modèle et exemplaire.** Le catalogue décrit un modèle. La pièce à bord est un exemplaire : son état, son blindage, et la liste de ses modifications, qui font sa version. Une modification passe par une mise à jour, un remplacement ou un bidouillage. La structure est là ; les actions qui créent ces modifications viendront ensuite.
+**Modèle et exemplaire.** Le catalogue décrit un modèle. La pièce à bord est un exemplaire : son état, son blindage, et la liste de ses modifications, qui font sa version. Découvrir une technique ne change rien seul. Une technologie installée (`installer`) vaut pour toutes les pièces du type ; un bidouillage ne vaut que pour une machine.
+
+## Changer une pièce
+
+| Voie | Commande | Ce qu'elle fait |
+|---|---|---|
+| mise à jour | `installer NOM` | un logiciel sous licence, sûr |
+| copie | `copie NOM`, puis `installer NOM` | le même logiciel au quart du prix, sans grade ni reçu |
+| bidouillage | `bidouiller X,Y,ÉTAGE [NOM]` | trois heures, avec des outils, sur une seule machine |
+| remplacement | `remplacer X,Y,ÉTAGE [MATÉRIAU]` | à quai : la même pièce, neuve, sans son histoire |
+
+**Bidouiller.** L'équipage applique d'abord une technique qu'il comprend sans l'avoir installée, et en tire la moitié. Sinon, il pousse la machine : 6 à 10 % de mieux, mais elle chauffe et s'use davantage. La réussite dépend de la personne et de ce que la pièce a déjà subi. Un échec l'abîme et la laisse fragile aux chocs, aux surtensions et à l'usure : la réparer n'y change rien, il faut la remplacer. Trois essais au plus par machine. Installer ensuite la vraie technologie efface le bricolage qui l'imitait.
+
+**Copies.** Près d'une copie sur deux laisse une porte ouverte. Personne ne le dit : la fiche ne montre que l'origine douteuse. En combat, chaque porte retire 25 % de résistance au piratage, 50 au plus. En route, quelqu'un peut s'en servir et abîmer la machine. `inspecter X,Y,ÉTAGE [NOM]` la trouve et la ferme, selon le niveau en informatique.
+
+**Un génie à bord.** Une personne sur cinquante, et rien ne l'annonce. En route, si plus aucune machine ne recycle l'air, ne fait de courant, ne refroidit le bord ou ne le pousse, elle vient vous trouver. Avec votre accord, elle relève une machine morte à 50 %, sans pièce de rechange, et lui donne un peu d'avance sur la technique que le bord connaît. L'équipage n'apprend rien : le montage ne vaut que pour cette machine, et se dérègle si cette personne quitte le bord.
 
 ## La chaleur
 

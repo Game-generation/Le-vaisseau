@@ -25,6 +25,7 @@ from .moteur import ECHELLE, OrdreInvalide
 
 PLACES_HANGAR = 2          # places de drone par tuile de hangar
 DEGATS_DRONE = .12         # millièmes de vaisseau par point : un drone vise bien, mais n'a pas l'énergie d'un vaisseau
+LEURRE_PRES = 3000         # km : au-delà, un drone ne passe plus pour nous
 TIR_LUI = 10               # secondes entre deux tirs de sa défense sur nos drones
 ZONE = 2500                # km autour de lui où nos drones risquent sa défense
 
@@ -169,6 +170,31 @@ class Escadrille:
         """Quelqu'un à bord peut-il encore parler aux drones ?"""
         return self.p.modules["com"] >= 200 and self.guidage > 0 and self.intrusion < 900 and bool(self.p.vivants() or self.ia_active())
 
+    def yeux_drones(self):
+        """Ce que nos drones regardent pour nous. Les drones de série n'ont des yeux qu'en éclairage."""
+        if not self.drones:
+            return []
+        if not self._construite:
+            return ["yeux_optiques"] if self.ordres["drones"] == "eclairage" else []
+        return sorted({x["id"] for p in self.flotte for x in p.actives if "canal" in OBJETS[x["id"]].details})
+
+    def _drone_leurre(self, *adresse):
+        """Vrai si un drone qui joue le vaisseau prend ce missile pour lui. Il y laisse souvent des pièces."""
+        if self.ordres["drones"] != "leurre" or not self.drones or self.escadrille.distance(self.nous) > LEURRE_PRES:
+            return False
+        lots = [p.drone().total["leurres"] for p in self.flotte] if self._construite else [0] * self.drones
+        if not self._reussit(min(600, sum(60 + 120 * n for n in lots)), "drone leurre", *adresse):
+            return False
+        i = self._de("lequel leurre", *adresse) % len(lots)
+        if self._construite:
+            self._frapper_drone(self.flotte[i], 800, "leurre", *adresse)
+        elif self._reussit(500, "drone pris", *adresse):
+            self.drones -= 1
+            self._noter(f"Un drone prend un missile à notre place, il en reste {self.drones}.")
+            if not self.drones:
+                self.ordres["drones"] = "bord"
+        return True
+
     def _suivre_liaison(self):
         if not self.drones or self.ordres["drones"] == "bord":
             self.coupee = False
@@ -263,7 +289,7 @@ class Escadrille:
         for i, p in enumerate(list(self.flotte)):
             if o["drones"] not in ("bord", "attaque") and self._reussit(self.risque(o["drones"]) * 2, "drone", self.pas, i):
                 self._frapper_drone(p, 700, self.pas, i)
-        self.eclaire = o["drones"] == "eclairage" and self.drones > 0
+        self.eclaire = o["drones"] == "eclairage" and bool(self.yeux_drones())
 
     def _jouer_piratage(self, gain, variation):
         """Seul un drone qui obéit à une liaison peut changer de camp. Celui qui pense seul n'écoute personne, nous compris.

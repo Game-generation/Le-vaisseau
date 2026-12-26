@@ -1177,13 +1177,20 @@ class Fenetre(QMainWindow):
         self._label(l,"Défense et machines",True)
         self._bouton(l,"Contre-missiles par écho",lambda:self.entier("Nombre",lambda n:self.forcer("defense",par_missile=n),1,3,1))
         self._bouton(l,"Distance d'engagement",select("defense","engage",{8000:"8 000 km",5000:"5 000 km",2500:"2 500 km"}))
-        self._bouton(l,"Larguer des leurres",lambda:self.forcer("defense",leurres=True))
+        self._bouton(l,"Larguer des leurres",select("defense","leurres",c["leurres"]))
         self._bouton(l,"Radiateurs",select("machines","radiateurs",b["regards"]["radiateurs"]))
         self._bouton(l,"Réparer",select("machines","reparer",{"rien":"rien",**c["modules"]},lambda k:None if k=="rien" else k))
         self._bouton(l,"Faire silence",lambda:self.forcer("machines",silence=True))
         self._bouton(l,"Bouclier",lambda:self.forcer("machines",bouclier=not b["machines"].get("bouclier")),b["machines"].get("a_bouclier"))
         self._bouton(l,"Capteurs actifs / passifs",lambda:self.forcer("electronique",actif=not b["electronique"]["actif"]))
-        self._bouton(l,"Brouillage marche / arrêt",lambda:self.forcer("electronique",brouiller=not b["electronique"]["brouiller"]))
+        v=b["capteurs"]
+        self._label(l,f"Solution de tir {v['solution']//10} % · {v['kw']} kW"+(f" · batterie {v['batterie']} %" if v["secours"] else ""))
+        for x in v["appareils"]:
+            self._label(l,f"{x['nom']} · {'allumé' if x['marche'] else 'éteint'} · {x['portee']} km · lu par {x['lecteur'] or 'personne'}")
+            self._rang(l,[("Éteindre" if x["marche"] else "Allumer",lambda x=x:self.forcer("electronique",capteur=x["id"],marche=not x["marche"])),
+                          ("Qui le lit",lambda x=x:self.choix("Lecteur",[(None,"personne")]+([("ia","l'IA")] if b["ia"]["competence"] and not b["ia"]["muette"] else [])+[(g["uid"],g["nom"]) for g in b["gens"] if g["valide"]],lambda k:self.forcer("electronique",capteur=x["id"],servant=k)))])
+        self._bouton(l,"Suivi des armes",select("tir","suivi",v["suivis"]))
+        self._bouton(l,"Brouillage",lambda:self.choix("Brouillage",[("non","coupé")]+[(k,x["nom"]) for k,x in v["brouillages"].items()],lambda k:self.forcer("electronique",brouiller=False) if k=="non" else self.forcer("electronique",brouiller=True,brouillage=k)))
         self._bouton(l,"Piratage",select("electronique","piratage",c["piratages"]),b["electronique"]["possible"])
         self._bouton(l,"Mission des drones",select("drones","drones",c["drones"]))
         for d in b.get("drones", {}).get("liste", []):

@@ -42,6 +42,7 @@ from . import occasions as OC
 from . import personnel as P
 from . import passes as PAS
 from . import personnes as PE
+from . import interventions as IV
 from . import pieces as PI
 from . import psyche as PSY
 from . import plis as PL
@@ -245,6 +246,7 @@ class Carriere:
         proposition = OC.jour(self)
         if proposition:
             self.noter(proposition)
+        IV.journee(self)
 
     def dossier(self, nom=""):
         """Ce que le capitaine peut lire sur quelqu'un : jamais sa confiance ni ses liens."""
@@ -357,12 +359,12 @@ class Carriere:
         if niveau < requis:
             raise Interdit(f"Chantier de niveau {requis} nécessaire ; {self.lieu} est au niveau {niveau}.")
 
-    def poser(self, type_, cases, materiau=None, config="fixe", face="sol"):
-        """Commande une ou plusieurs tuiles : tout est accepté, ou rien ne change. Ce qui a été arraché se remet sans rien demander."""
+    def poser(self, type_, cases, materiau=None, config="fixe", face="sol", remplace=False):
+        """Commande une ou plusieurs tuiles : tout est accepté, ou rien ne change. Ce qui a été arraché se remet sans rien demander. remplace : la même pièce, neuve."""
         self._a_quai()
         perdues = self.vie.get("perdues", [])
         neuves = [c for c in dict.fromkeys(map(tuple, cases)) if [*c, type_] not in perdues]
-        if neuves and (refus := COM.droit(self, "chantier")):
+        if neuves and not remplace and (refus := COM.droit(self, "chantier")):
             raise Interdit(refus)
         if type_ not in C.TUILES:
             raise Interdit(f"Tuile inconnue : {type_}.")
@@ -381,7 +383,8 @@ class Carriere:
             attente, refus = [], None
             for c in reste:
                 try:
-                    v.verifier_pose(c, type_, materiau)
+                    if not remplace:
+                        v.verifier_pose(c, type_, materiau)
                 except Interdit as e:
                     refus = refus or e
                     attente.append(c)
@@ -409,6 +412,17 @@ class Carriere:
         self.travaux += taches
         self.vie["perdues"] = [p for p in perdues if p[-1] != type_ or tuple(p[:-1]) not in {de_tuile(t) for t in taches}]
         return {"tuiles": len(taches), "tonnes": round(tonnes, 1), "cout": cout, "influence": influence, "heures": sum(t["reste"] for t in taches)}
+
+    def remplacer(self, c, materiau=None):
+        """Commande une pièce neuve à la place de l'ancienne : même modèle, sans usure ni histoire. Le plan ne change pas : aucun grade n'est demandé."""
+        t = self.prevu().dessus(c)
+        if not t:
+            raise Interdit("Il n'y a rien ici.")
+        if materiau and materiau not in C.TUILES[t["type"]]["materiaux"]:
+            raise Interdit(f"{C.TUILES[t['type']]['nom']} : matériaux possibles, {', '.join(C.TUILES[t['type']]['materiaux'])}.")
+        if any(x["action"] == "poser" and de_tuile(x) == tuple(c) and x["type"] == t["type"] for x in self.travaux):
+            raise Interdit("Une pièce neuve est déjà commandée ici.")
+        return {**self.poser(t["type"], [tuple(c)], materiau or t["materiau"], t.get("config", "fixe"), t.get("face", "sol"), remplace=True), "nom": C.TUILES[t["type"]]["nom"]}
 
     def influence_pieces(self, type_, nombre):
         """Ce que l'ONU demande, en crédits relationnels, pour tant de pièces neuves. Ailleurs, l'argent suffit."""
@@ -628,6 +642,7 @@ class Carriere:
             if not any(u["action"] == "installer" and u["techno"] == t["techno"] for u in self.travaux):
                 if self.bord:  # absent d'une simple estimation
                     self.bord.installees.add(t["techno"])
+                    IV.installee(self, t["techno"])
                     self._actualiser()
                     self.noter(f"Installé à bord : {TECHNOS[t['techno']].nom}.")
             return

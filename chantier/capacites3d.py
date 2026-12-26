@@ -6,6 +6,7 @@ n'est exécuté. Les services non connus ne sont jamais simulés par magie.
 """
 from math import isfinite
 
+from fiches.fiche import facteur
 from objets.catalogue import OBJETS
 from objets.physique import physique
 
@@ -104,6 +105,9 @@ def fiche(o,effets=None):
     # Les fiches personnalisées priment, y compris lorsqu'une capacité vaut 0.
     # `payee` est un état d'instance, pas une capacité.
     r.update(valider({k: v for k, v in o.capacites.items() if k != "payee"}))
+    for k in {k for m in o.modifs for k in m["effets"]}:   # ce que l'on a changé à cette machine-là
+        if k in NOMBRES and k in r:r[k]*=facteur(o.modifs,k)
+        elif k=="nourrit" and "rations" in r.get("production",{}):r["production"]={"rations":r["production"]["rations"]*facteur(o.modifs,k)}
     if effets:
         for k in ("energie","energie_moteurs","chaleur","evacue","air","commande","poussee","jet","lateral","ejection","effort","tonnes"):
             if k not in r:continue
