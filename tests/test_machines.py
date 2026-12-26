@@ -37,8 +37,8 @@ class Machines(unittest.TestCase):
                 self.assertIn(t["source"], M.SOURCES, k)
                 self.assertLessEqual({"servants", "angle", "resistance", "usure", "rayonnement"}, t.keys(), k)
                 self.assertEqual("chambre" in t, t["source"] == "chambre", k)
-            if t.get("source") == "reseau" and "jet" in t:  # la puissance du jet vient bien du réacteur
-                self.assertAlmostEqual(t["jet"] * t["ejection"] / 2 / M.MW, -t["energie"], delta=1, msg=k)
+            if t.get("source") == "reseau" and "jet" in t:  # la puissance du jet vient bien du réacteur, au rendement près
+                self.assertAlmostEqual(t["jet"] * t["ejection"] / 2 / M.MW / -t["energie"], 0.6, delta=0.05, msg=k)
         for k in ("moteur_chimique", "propulseur_solide"):
             self.assertEqual(C.TUILES[k]["servants"], 0)
 

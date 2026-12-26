@@ -263,7 +263,7 @@ def position(c):
     guide = B3._guidage(c) if pilote else None
     solaire.clear()
     solaire.update(avant)   # regarder ne change rien au vol
-    pousse = guide and norme(guide[1]) / 9.80665 >= B3.POUSSEE_MINI
+    pousse = guide and norme(guide[1]) / 9.80665 >= B3.poussee_mini(c)
     _, vport = B3._port(c, c.mission["contenu"]["vers"], jour0 + t / JOUR)
     r["phase"] = "moteurs coupés" if float(solaire.get("coupe") or 0.0) > t else "sur l'erre" if not pousse else "freinage" if dot(guide[1], sub(v, tuple(vport))) < 0 else "accélération"
     if pilote:

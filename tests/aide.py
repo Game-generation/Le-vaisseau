@@ -24,11 +24,23 @@ def officiers(c, **postes):
     return c
 
 
+def moteur_vif(cas):
+    """Le temps d'un essai, la fusion donne un trajet d'un jour ou deux.
+
+    Pour les essais qui portent sur les règles du vol ou sur la vie à bord, pas sur les durées :
+    les vrais chiffres du moteur ont leurs propres essais, dans test_trajets.
+    """
+    quoi = patch.dict(C.TUILES["moteur"], {"poussee": 20, "ejection": 10000, "debit": 10})
+    quoi.start()
+    cas.addCleanup(quoi.stop)
+
+
 def ancien_vaisseau(cas):
     """Le temps d'un essai, La Parole est celle d'avant : un étage couché, à fusion, tel qu'une ancienne partie le garde.
 
     Les essais qui frappent ou percent une case précise le font sur ce plan-là ; l'essai vaut pour tout vaisseau.
     """
+    moteur_vif(cas)
     quoi = patch.object(Vaisseau, "depart", classmethod(lambda cls: cls.importer(json.loads(ANCIEN))))
     quoi.start()
     cas.addCleanup(quoi.stop)

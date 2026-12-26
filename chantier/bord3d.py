@@ -425,7 +425,8 @@ def _transfert(c, solaire, vers, a):
     if "arrivee" not in solaire:
         prevu = max(float(c.mission.get("duree") or 0) * 86400.0, t + 3600.0)
         droit = 2 * sqrt(norme(sub(tuple(but(t)[0]), pos)) / a)   # tout près du port, on ne passe pas des jours à dériver
-        prevu = min(prevu, t + max(3600.0, 4 * droit))
+        if droit < 86400.0:   # un moteur faible, lui, met des jours même de près : la date du plan décide
+            prevu = min(prevu, t + max(3600.0, 4 * droit))
         permis = 0.97 * _elan_du_pilote(c) / a
         tenables = [(x[0] + x[1], h) for i in range(1, 41) if (h := t + (prevu - t) * i / 40) and (x := essai(h))[0] + x[1] <= 0.98 * (h - t)]
         tenables = [x for x in tenables if x[0] <= permis] or tenables
@@ -572,7 +573,7 @@ def _cap_a_prendre(c):
         return 0.0
     with c.bord3d.fige():
         direction = direction_poussee(c)
-        if direction is None or consigne_poussee(c) < POUSSEE_MINI:
+        if direction is None or consigne_poussee(c) < poussee_mini(c):
             return 0.0
         return _angle_poussee(c, direction)
 
@@ -1350,7 +1351,12 @@ def consigne_poussee(c):
     return min(limite, norme(guide[1]) / G)
 
 
-POUSSEE_MINI = 5e-5   # g : sous ce seuil, le moteur s'arrête. Un moteur ionique ne donne qu'un millième de g, mais pendant des semaines.
+POUSSEE_MINI = 5e-5   # g : sous ce seuil, le moteur s'arrête
+
+
+def poussee_mini(c):
+    """g : la plus petite poussée qui vaut la peine d'allumer. Un moteur ionique ne donne qu'un cinquante millième de g, mais pendant des mois."""
+    return min(POUSSEE_MINI, 0.1 * acceleration_disponible(c) / G)
 
 
 def _consigne(c, pas=1.0):
@@ -1371,7 +1377,7 @@ def _commander(c, pas):
         return
     _garder_appoint(c)   # avant de choisir l'heure d'arrivée : l'appoint fausserait la poussée dont on dispose
     g = consigne_poussee(c)
-    if g < POUSSEE_MINI:
+    if g < poussee_mini(c):
         if (c.vie.get("solaire") or {}).get("arrivee") is not None and norme(sim.vol.omega) > 2e-4:
             sim.tenir((0.0, 0.0, 0.0), (0.0, 0.0, 0.0), pas)   # avant de filer sur l'erre, on arrête de tourner
         else:

@@ -482,7 +482,8 @@ def plans(c, mission, appoint=None):
                 continue  # rien à brûler, ou assez pour pousser tout le long : c'est la poussée continue
             manque = [_refus(c, mission, x, allure, max(z["vitesse"] for z in vols))]
             pousse = max(vols[0]["acceleration"], fusion["poussee"] / m)  # on quitte le port avec le plus fort des deux
-            sortie, entree = manoeuvre(mission.get("de", c.lieu), pousse), manoeuvre(mission.get("vers", c.lieu), pousse)
+            # Une vraie orbite part d'une station haute, au bord du puits de la planète, et y arrive : c'est ce que le vol fait. Il ne reste que l'accostage.
+            sortie, entree = (ACCOSTAGE / 24, ACCOSTAGE / 24) if vrai else (manoeuvre(mission.get("de", c.lieu), pousse), manoeuvre(mission.get("vers", c.lieu), pousse))
             # Un bon navigateur gagne un peu sur la route, mais pas sur la date où le port sera là.
             jours, bord = (max(1, round(sum(z[q] for z in vols) * (1 if vrai else pilote) + sortie + entree)) * fois for q in ("jours", "jours_bord"))
             brule = sum(z["carburant"] for z in vols) * fois / fourni

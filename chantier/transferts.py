@@ -6,7 +6,7 @@ Longueurs en m, temps en s, origine au centre du Soleil. L'année du jeu compte 
 """
 
 from functools import lru_cache
-from math import cos, cosh, inf, pi, sin, sinh, sqrt
+from math import copysign, cos, cosh, inf, isfinite, log, pi, sin, sinh, sqrt
 
 from .spatial3d import ChampCentral, add, cross, dot, mul, norme, sub
 
@@ -37,13 +37,21 @@ def propager(p, v, dt):
     alpha = 2 / r0 - dot(v, v) / MU
     rm = sqrt(MU)
     x = rm * abs(alpha) * dt if abs(alpha) * r0 > 1e-3 else rm * dt / r0
-    for _ in range(60):   # Newton sur l'anomalie universelle
+    if alpha < 0:   # trop vite pour rester en orbite : l'anomalie ne croît plus qu'en logarithme du temps
+        q = sqrt(-1 / alpha)
+        x = copysign(q * log(1 + abs(dt) * rm / q ** 3), dt)
+    bas, haut = -inf, inf   # le temps croît toujours avec x : on sait de quel côté est la réponse
+    for _ in range(200):   # Newton sur l'anomalie universelle, ramené entre ces bornes quand il s'emballe
         z = alpha * x * x
         c, s = _stumpff(z)
         f = r0 * vr / rm * x * x * c + (1 - alpha * r0) * x ** 3 * s + r0 * x - rm * dt
         d = r0 * vr / rm * x * (1 - z * s) + (1 - alpha * r0) * x * x * c + r0
-        pas = f / d
-        x -= pas
+        bas, haut = (x, haut) if f < 0 else (bas, x)
+        suivant = x - f / d
+        if not bas < suivant < haut and f:
+            suivant = (bas + haut) / 2 if isfinite(bas + haut) else suivant
+        pas = x - suivant
+        x = suivant
         if abs(pas) < 1e-11 * abs(x):
             break
     z = alpha * x * x
