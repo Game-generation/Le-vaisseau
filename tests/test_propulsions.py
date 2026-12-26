@@ -137,14 +137,15 @@ class Voyages(unittest.TestCase):
             self.assertLessEqual(set(x["allures"]), set(PR.ALLURES))
 
     def test_chacune_a_ses_limites(self):
-        v = par(equiper(Carriere(3), "moteur_chimique", "voile_solaire", "voile_laser", "moteur_ionique", "moteur_pulse"))
+        v = par(equiper(Carriere(3), "moteur_chimique", "voile_solaire", "voile_laser", "moteur_ionique", "moteur_pulse", "miroir_photons"))
         self.assertIsNone(v["fusion", "continue"]["refus"])
         self.assertIsNone(v["fusion", "derive"]["refus"])
         self.assertIn("ergols", v["chimique", "continue"]["refus"])
         self.assertIn("d'affilée", v["chimique", "continue"]["refus"])
         self.assertIn("vivres", v["voile_solaire", "continue"]["refus"])
         self.assertEqual(v["voile_laser", "continue"]["tonnes"], {})
-        self.assertIsNone(v["voile_laser", "relais"]["refus"])
+        self.assertIn("vivres", v["voile_laser", "relais"]["refus"])   # 100 GW de lumière ne font que 0,7 kN : F = 2P/c
+        self.assertIsNone(v["photons", "relais"]["refus"])              # la même lumière, renvoyée soixante fois
         self.assertIn("voile magnétique", v["voile_laser", "voile_frein"]["refus"])
         self.assertFalse(any(allure == "survol" for _, allure in v))
         for k, (techno, a, allures, _) in PR.SANS_PORT.items():

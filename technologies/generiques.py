@@ -81,6 +81,7 @@ CHAMPS_MOTEUR = {
     "allumage": ("de temps d'allumage et de coupure", -1), "lateral": ("de poussée latérale", 1), "tonnes": ("de carburant contenu", 1),
     "angle": ("de débattement du jet", 1), "usure": ("d'usure en poussée", -1), "servants": ("de personnes nécessaires", -1), "rayonnement": ("de distance de sécurité", -1),
     "energie_moteurs": ("de courant pour les moteurs", 1),
+    "procede": ("une autre version", 1),   # la même pièce, une autre façon de pousser : chantier/procedes.py
 }
 # ce qu'une technologie change à n'importe quelle tuile. « coque.masse-6 » : six pour cent de poids en moins, lus par Vaisseau.masse_tuile.
 CHAMPS_PIECE = {**CHAMPS_MOTEUR, "masse": ("de masse", -1), "resistance": ("de résistance", 1), "energie": ("d'énergie", 1), "chaleur": ("de chaleur", -1), "evacue": ("de chaleur évacuée", 1)}

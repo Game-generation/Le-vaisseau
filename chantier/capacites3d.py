@@ -112,6 +112,8 @@ def fiche(o,effets=None):
         for k in ("energie","energie_moteurs","chaleur","evacue","air","commande","poussee","jet","lateral","ejection","effort","tonnes"):
             if k not in r:continue
             cles=(k,o.type+"."+k)
+            if k=="jet":   # les technologies parlent de « poussee », quel que soit le moteur
+                cles=("poussee",o.type+".poussee")
             if k=="tonnes":
                 cles=("autonomie_ergols",o.type+".tonnes")
                 if r.get("carburant") and r.get("tonnes"):

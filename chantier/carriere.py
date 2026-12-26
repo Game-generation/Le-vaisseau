@@ -46,6 +46,7 @@ from . import interventions as IV
 from . import pieces as PI
 from . import psyche as PSY
 from . import plis as PL
+from . import procedes as PCD
 from . import propulsions as PR
 from . import relations as R
 from . import savoir as S
@@ -568,7 +569,7 @@ class Carriere:
                 self.prochain_champ = self.jour + C.DELAI_CHAMP
 
     def _actualiser(self):
-        self.vaisseau.effets = AME.tous_effets(self)
+        self.vaisseau.effets = PCD.appliquer(self.vaisseau, AME.tous_effets(self))
         self.vaisseau.servent = AME.actifs(self.vaisseau)
 
     def sortir(self):
@@ -651,6 +652,8 @@ class Carriere:
                 F.restaurees(self, t)
             return
         ancienne = self._appliquer(self.vaisseau, t)
+        if self.bord and {t.get("type"), (ancienne or {}).get("type")} & set(PCD.MM.PROCEDES):   # un moteur plus gros, ou plus petit, ne vaut plus la même chose par pièce
+            self._actualiser()
         if self.bord and getattr(self, "bord3d", None) is not None:
             B3.actualiser(self)
         if ancienne:  # on récupère la moitié du matériau

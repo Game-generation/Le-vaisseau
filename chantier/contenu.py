@@ -10,6 +10,8 @@ euros d'aujourd'hui.
 # d'un radiateur ; prix : crédits par tonne ; niveau : chantier minimal.
 from technologies.catalogue import TECHNOS
 
+from . import modeles_moteurs as MM
+
 MATERIAUX = {
     "acier": {"nom": "Acier", "densite": 7.85, "resistance": 500, "conduction": 0.6, "prix": 10, "niveau": 1, "techno": None},
     "aluminium": {"nom": "Aluminium", "densite": 2.7, "resistance": 250, "conduction": 1.0, "prix": 30, "niveau": 1, "techno": None},
@@ -95,34 +97,34 @@ TUILES = {
 
     "capteur": {"symbole": "o", "nom": "Capteurs", "lieu": "exterieur", "volume": 0.2, "composants": 4, "heures": 16, "niveau": 2, "energie": -5, "chaleur": 0, "detection": 1, "materiaux": METAUX},
     "radiateur": {"symbole": "r", "nom": "Radiateur", "lieu": "exterieur", "volume": 0.4, "heures": 10, "niveau": 1, "evacue": 50, "materiaux": ("acier", "aluminium", "composite")},
-    "moteur": {"symbole": "M", "nom": "Moteur à fusion", "lieu": "exterieur", "volume": 1.2, "composants": 8, "heures": 60, "niveau": 3, "energie": -15, "chaleur": 10, "poussee": 0.66, "ejection": 350, "duree": 100000, "allumage": 30, "carburant": "fusion", "regime": 30, "debit": 4, "materiaux": ("acier", "titane")},
-    "moteur_plasma": {"symbole": "W", "nom": "Moteur à plasma dense", "lieu": "exterieur", "volume": 1.2, "composants": 14, "heures": 90, "niveau": 3, "energie": -25, "chaleur": 25, "poussee": 1.1, "techno": "plasma", "ejection": 280, "duree": 100000, "allumage": 20, "carburant": "fusion", "regime": 30, "debit": 4, "materiaux": ("titane",)},
+    "moteur": {"symbole": "M", "nom": "Moteur à fusion", "lieu": "exterieur", "volume": 1.2, "composants": 8, "heures": 60, "niveau": 3, "energie": -15, "chaleur": 10, "carburant": "fusion", "regime": 30, "debit": 4, "materiaux": ("acier", "titane")},
+    "moteur_plasma": {"symbole": "W", "nom": "Moteur à plasma dense", "lieu": "exterieur", "volume": 1.2, "composants": 14, "heures": 90, "niveau": 3, "energie": -25, "chaleur": 25, "techno": "plasma", "carburant": "fusion", "regime": 30, "debit": 4, "materiaux": ("titane",)},
     # « debit » : à puissance égale, on peut jeter plus d'ergols moins vite. Au plus : poussée × debit, éjection / debit.
-    # « jet » : poussée en kN des autres propulsions, qui ne s'ajoute pas à celle de la fusion. Voir propulsions.py.
-    "moteur_chimique": {"symbole": "^", "nom": "Moteur chimique", "lieu": "exterieur", "volume": 0.8, "composants": 4, "heures": 30, "niveau": 2, "energie": 0, "chaleur": 0, "jet": 2500, "techno": "propergols", "ejection": 3.7, "duree": 0.5, "allumage": 0.1, "carburant": "liquide", "materiaux": ("acier", "titane")},
-    "moteur_nucleaire": {"symbole": "&", "nom": "Moteur nucléaire thermique", "lieu": "exterieur", "volume": 1.0, "composants": 10, "heures": 50, "niveau": 3, "energie": 0, "chaleur": 5, "jet": 250, "techno": "nucleaire_thermique", "ejection": 8.5, "duree": 1, "allumage": 20, "carburant": "hydrogene", "materiaux": ("acier", "titane")},
-    "moteur_ionique": {"symbole": "~", "nom": "Moteurs ioniques", "lieu": "exterieur", "volume": 0.4, "composants": 8, "heures": 30, "niveau": 2, "energie": -20, "chaleur": 4, "jet": 0.024, "techno": "propulsion_ionique", "ejection": 50, "duree": 100000, "allumage": 5, "carburant": "gaz", "debit": 4, "materiaux": METAUX, "entretien": 0.04},
-    "moteur_hall": {"symbole": "9", "nom": "Moteurs à effet Hall", "lieu": "exterieur", "volume": 0.3, "composants": 6, "heures": 24, "niveau": 2, "energie": -18, "chaleur": 4, "techno": "propulsion_hall", "jet": 0.039, "ejection": 28, "duree": 100000, "allumage": 2, "carburant": "gaz", "materiaux": METAUX},
-    "moteur_magnetoplasma": {"symbole": "|", "nom": "Moteur à magnétoplasma", "lieu": "exterieur", "volume": 0.6, "composants": 14, "heures": 50, "niveau": 3, "energie": -90, "chaleur": 20, "techno": "magnetoplasma", "jet": 0.054, "ejection": 100, "duree": 100000, "allumage": 5, "carburant": "gaz", "debit": 4, "materiaux": METAUX},
-    "propulseur_solide": {"symbole": "!", "nom": "Propulseurs à poudre", "lieu": "exterieur", "volume": 0.6, "composants": 2, "heures": 16, "niveau": 1, "energie": 0, "chaleur": 0, "techno": "propergol_solide", "jet": 1000, "ejection": 2.9, "duree": 0.05, "allumage": 0.02, "carburant": "propulseur_solide", "tonnes": 14, "materiaux": METAUX},
+    # « jet » : poussée en kN des autres propulsions, qui ne s'ajoute pas à celle de la fusion. Poussée, éjection, durée et allumage sont calculés plus bas.
+    "moteur_chimique": {"symbole": "^", "nom": "Moteur chimique", "lieu": "exterieur", "volume": 0.8, "composants": 4, "heures": 30, "niveau": 2, "energie": 0, "chaleur": 0, "techno": "propergols", "carburant": "liquide", "materiaux": ("acier", "titane")},
+    "moteur_nucleaire": {"symbole": "&", "nom": "Moteur nucléaire thermique", "lieu": "exterieur", "volume": 1.0, "composants": 10, "heures": 50, "niveau": 3, "energie": 0, "chaleur": 5, "techno": "nucleaire_thermique", "carburant": "hydrogene", "materiaux": ("acier", "titane")},
+    "moteur_ionique": {"symbole": "~", "nom": "Moteurs ioniques", "lieu": "exterieur", "volume": 0.4, "composants": 8, "heures": 30, "niveau": 2, "energie": -20, "chaleur": 4, "techno": "propulsion_ionique", "carburant": "gaz", "debit": 4, "materiaux": METAUX, "entretien": 0.04},
+    "moteur_hall": {"symbole": "9", "nom": "Moteurs à effet Hall", "lieu": "exterieur", "volume": 0.3, "composants": 6, "heures": 24, "niveau": 2, "energie": -18, "chaleur": 4, "techno": "propulsion_hall", "carburant": "gaz", "materiaux": METAUX},
+    "moteur_magnetoplasma": {"symbole": "|", "nom": "Moteur à magnétoplasma", "lieu": "exterieur", "volume": 0.6, "composants": 14, "heures": 50, "niveau": 3, "energie": -90, "chaleur": 20, "techno": "magnetoplasma", "carburant": "gaz", "debit": 4, "materiaux": METAUX},
+    "propulseur_solide": {"symbole": "!", "nom": "Propulseurs à poudre", "lieu": "exterieur", "volume": 0.6, "composants": 2, "heures": 16, "niveau": 1, "energie": 0, "chaleur": 0, "techno": "propergol_solide", "carburant": "propulseur_solide", "tonnes": 14, "materiaux": METAUX},
     # « lateral » : poussée en kN pour glisser de côté, tourner et accoster.
     "tuyeres_froides": {"symbole": "<", "nom": "Tuyères à gaz froid", "lieu": "exterieur", "volume": 0.1, "composants": 1, "heures": 8, "niveau": 1, "energie": 0, "chaleur": 0, "techno": "propulseurs_gaz_froid", "lateral": 40, "materiaux": METAUX},
     "tuyeres_liquides": {"symbole": ">", "nom": "Tuyères de translation liquides", "lieu": "exterieur", "volume": 0.2, "composants": 3, "heures": 14, "niveau": 2, "energie": 0, "chaleur": 0, "techno": "tuyeres_liquides", "lateral": 110, "materiaux": METAUX},
     "tuyeres_electriques": {"symbole": "/", "nom": "Tuyères de translation électriques", "lieu": "exterieur", "volume": 0.1, "composants": 4, "heures": 12, "niveau": 2, "energie": -8, "chaleur": 1, "techno": "electronebulisation", "lateral": 15, "materiaux": METAUX},
-    "moteur_fragments": {"symbole": "=", "nom": "Moteur à fragments de fission", "lieu": "exterieur", "volume": 1.4, "composants": 18, "heures": 90, "niveau": 3, "energie": 0, "chaleur": 15, "jet": 6, "techno": "moteur_plasma_poussiereux", "ejection": 15000, "duree": 100000, "allumage": 60, "carburant": "moteur_fragments", "tonnes": 2, "debit": 16, "materiaux": ("titane",)},
-    "voile_solaire": {"symbole": "(", "nom": "Voile solaire", "lieu": "exterieur", "volume": 0.2, "composants": 4, "heures": 40, "niveau": 2, "energie": 0, "chaleur": 0, "jet": 1, "techno": "voile_solaire", "duree": 100000, "allumage": 600, "materiaux": METAUX},
-    "voile_laser": {"symbole": ")", "nom": "Voile laser", "lieu": "exterieur", "volume": 0.2, "composants": 8, "heures": 50, "niveau": 3, "energie": -2, "chaleur": 0, "jet": 25, "techno": "voile_laser", "duree": 100000, "allumage": 120, "materiaux": METAUX},
+    "moteur_fragments": {"symbole": "=", "nom": "Moteur à fragments de fission", "lieu": "exterieur", "volume": 1.4, "composants": 18, "heures": 90, "niveau": 3, "energie": 0, "chaleur": 15, "techno": "moteur_plasma_poussiereux", "carburant": "moteur_fragments", "tonnes": 2, "materiaux": ("titane",)},
+    "voile_solaire": {"symbole": "(", "nom": "Voile solaire", "lieu": "exterieur", "volume": 0.2, "composants": 4, "heures": 40, "niveau": 2, "energie": 0, "chaleur": 0, "techno": "voile_solaire", "materiaux": METAUX},
+    "voile_laser": {"symbole": ")", "nom": "Voile laser", "lieu": "exterieur", "volume": 0.2, "composants": 8, "heures": 50, "niveau": 3, "energie": -2, "chaleur": 0, "techno": "voile_laser", "materiaux": METAUX},
     "voile_magnetique": {"symbole": "*", "nom": "Voile magnétique", "lieu": "exterieur", "volume": 0.3, "composants": 10, "heures": 50, "niveau": 3, "energie": -10, "chaleur": 4, "techno": "voile_magnetique", "materiaux": METAUX},
-    "moteur_pulse": {"symbole": "$", "nom": "Moteur à fusion pulsée", "lieu": "exterieur", "volume": 1.6, "composants": 24, "heures": 120, "niveau": 3, "energie": -20, "chaleur": 40, "jet": 4.3, "techno": "fusion_pulsee", "ejection": 175, "duree": 100000, "allumage": 45, "carburant": "fusion", "debit": 4, "materiaux": ("titane",)},
-    "moteur_antimatiere": {"symbole": "@", "nom": "Moteur à antimatière", "lieu": "exterieur", "volume": 1.6, "composants": 40, "heures": 160, "niveau": 3, "energie": -25, "chaleur": 50, "jet": 900, "techno": "propulsion_antimatiere", "ejection": 20000, "duree": 100000, "allumage": 60, "carburant": "fusion", "debit": 10, "materiaux": ("titane",)},
-    "moteur_sel": {"symbole": "1", "nom": "Moteur à eau salée nucléaire", "lieu": "exterieur", "volume": 1.4, "composants": 16, "heures": 80, "niveau": 3, "energie": 0, "chaleur": 20, "jet": 160, "techno": "fusee_sel_nucleaire", "ejection": 1500, "duree": 240, "allumage": 10, "carburant": "moteur_sel", "tonnes": 30, "debit": 20, "materiaux": ("titane",)},
-    "plateau_impulsion": {"symbole": "2", "nom": "Plateau à explosions", "lieu": "exterieur", "volume": 3.0, "composants": 20, "heures": 120, "niveau": 3, "energie": 0, "chaleur": 10, "jet": 200, "techno": "impulsion_externe", "ejection": 2000, "duree": 240, "allumage": 5, "carburant": "plateau_impulsion", "tonnes": 40, "materiaux": ("acier", "titane")},
-    "voile_fragments": {"symbole": "3", "nom": "Voile à fragments de fission", "lieu": "exterieur", "volume": 0.2, "composants": 16, "heures": 60, "niveau": 3, "energie": -2, "chaleur": 2, "jet": 2, "techno": "voile_fragments", "ejection": 9000, "duree": 100000, "allumage": 30, "carburant": "voile_fragments", "tonnes": 1, "materiaux": METAUX},
-    "miroir_photons": {"symbole": "4", "nom": "Miroir à photons recyclés", "lieu": "exterieur", "volume": 0.3, "composants": 20, "heures": 70, "niveau": 3, "energie": -4, "chaleur": 4, "jet": 40, "techno": "photons_recycles", "duree": 100000, "allumage": 120, "materiaux": METAUX},
-    "magnetovoile": {"symbole": "5", "nom": "Voile magnétique poussée", "lieu": "exterieur", "volume": 0.4, "composants": 18, "heures": 70, "niveau": 3, "energie": -12, "chaleur": 5, "jet": 30, "techno": "magnetovoile_poussee", "duree": 100000, "allumage": 240, "materiaux": METAUX},
-    "anneau_projectiles": {"symbole": "6", "nom": "Anneau à projectiles", "lieu": "exterieur", "volume": 0.8, "composants": 18, "heures": 80, "niveau": 3, "energie": -15, "chaleur": 10, "jet": 40, "techno": "poussee_projectiles", "duree": 100000, "allumage": 240, "materiaux": ("titane",)},
-    "ramasseur": {"symbole": "7", "nom": "Ramasseur d'ergols", "lieu": "exterieur", "volume": 0.8, "composants": 16, "heures": 70, "niveau": 3, "energie": -10, "chaleur": 10, "jet": 20, "techno": "piste_ergols", "duree": 100000, "allumage": 30, "materiaux": ("titane",)},
-    "miroir_annihilation": {"symbole": "8", "nom": "Miroir d'annihilation", "lieu": "exterieur", "volume": 1.6, "composants": 60, "heures": 200, "niveau": 3, "energie": -25, "chaleur": 50, "jet": 20, "techno": "fusee_photonique", "ejection": 299792, "duree": 100000, "allumage": 60, "carburant": "miroir_annihilation", "tonnes": 0.5, "materiaux": ("titane",)},
+    "moteur_pulse": {"symbole": "$", "nom": "Moteur à fusion pulsée", "lieu": "exterieur", "volume": 1.6, "composants": 24, "heures": 120, "niveau": 3, "energie": -20, "chaleur": 40, "techno": "fusion_pulsee", "carburant": "fusion", "debit": 4, "materiaux": ("titane",)},
+    "moteur_antimatiere": {"symbole": "@", "nom": "Moteur à antimatière", "lieu": "exterieur", "volume": 1.6, "composants": 40, "heures": 160, "niveau": 3, "energie": -25, "chaleur": 50, "techno": "propulsion_antimatiere", "carburant": "fusion", "debit": 4, "materiaux": ("titane",)},
+    "moteur_sel": {"symbole": "1", "nom": "Moteur à eau salée nucléaire", "lieu": "exterieur", "volume": 1.4, "composants": 16, "heures": 80, "niveau": 3, "energie": 0, "chaleur": 20, "techno": "fusee_sel_nucleaire", "carburant": "moteur_sel", "tonnes": 30, "materiaux": ("titane",)},
+    "plateau_impulsion": {"symbole": "2", "nom": "Plateau à explosions", "lieu": "exterieur", "volume": 3.0, "composants": 20, "heures": 120, "niveau": 3, "energie": 0, "chaleur": 10, "techno": "impulsion_externe", "carburant": "plateau_impulsion", "tonnes": 40, "materiaux": ("acier", "titane")},
+    "voile_fragments": {"symbole": "3", "nom": "Voile à fragments de fission", "lieu": "exterieur", "volume": 0.2, "composants": 16, "heures": 60, "niveau": 3, "energie": -2, "chaleur": 2, "techno": "voile_fragments", "carburant": "voile_fragments", "tonnes": 1, "materiaux": METAUX},
+    "miroir_photons": {"symbole": "4", "nom": "Miroir à photons recyclés", "lieu": "exterieur", "volume": 0.3, "composants": 20, "heures": 70, "niveau": 3, "energie": -4, "chaleur": 4, "techno": "photons_recycles", "materiaux": METAUX},
+    "magnetovoile": {"symbole": "5", "nom": "Voile magnétique poussée", "lieu": "exterieur", "volume": 0.4, "composants": 18, "heures": 70, "niveau": 3, "energie": -12, "chaleur": 5, "techno": "magnetovoile_poussee", "materiaux": METAUX},
+    "anneau_projectiles": {"symbole": "6", "nom": "Anneau à projectiles", "lieu": "exterieur", "volume": 0.8, "composants": 18, "heures": 80, "niveau": 3, "energie": -15, "chaleur": 10, "techno": "poussee_projectiles", "materiaux": ("titane",)},
+    "ramasseur": {"symbole": "7", "nom": "Ramasseur d'ergols", "lieu": "exterieur", "volume": 0.8, "composants": 16, "heures": 70, "niveau": 3, "energie": -10, "chaleur": 10, "techno": "piste_ergols", "materiaux": ("titane",)},
+    "miroir_annihilation": {"symbole": "8", "nom": "Miroir d'annihilation", "lieu": "exterieur", "volume": 1.6, "composants": 60, "heures": 200, "niveau": 3, "energie": -25, "chaleur": 50, "techno": "fusee_photonique", "carburant": "miroir_annihilation", "tonnes": 0.5, "materiaux": ("titane",)},
     "arme": {"symbole": "t", "nom": "Tourelle", "lieu": "exterieur", "volume": 0.6, "composants": 8, "heures": 36, "niveau": 3, "energie": -8, "chaleur": 4, "techno": "tir_rapproche", "arme": 1, "materiaux": METAUX},
     "lance_missiles": {"entretien": 0.4, "rang": 1, "symbole": "m", "nom": "Tubes lance-missiles (3 tubes, 12 missiles)", "lieu": "exterieur", "volume": 0.8, "composants": 10, "heures": 40, "niveau": 3, "energie": -4, "chaleur": 2, "missiles": 12, "materiaux": METAUX},
     "affut_missiles": {"entretien": 0.5, "rang": 1, "symbole": ":", "nom": "Lanceur orientable (2 tubes, 4 missiles)", "lieu": "exterieur", "volume": 0.8, "composants": 14, "heures": 52, "niveau": 3, "energie": -6, "chaleur": 2, "techno": "monture_tourelle", "missiles": 4, "materiaux": METAUX},
@@ -133,6 +135,18 @@ for _t in TUILES.values():
     _t.setdefault("couche", "equipement")
     _t.setdefault("lieu", "interieur")
     _t.setdefault("composants", 0)
+
+
+def masse_de_serie(type_):
+    """Tonnes d'une pièce en titane, sans rien d'autre : la taille que lisent les modèles de moteurs."""
+    return TUILES[type_]["volume"] * MATERIAUX["titane"]["densite"] + TUILES[type_]["composants"] * 0.5
+
+
+# Aucun moteur n'a sa poussée écrite ici : elle sort de son procédé et de sa masse. Voir modeles_moteurs.py.
+for _k in MM.PROCEDES:
+    _r, _kn = MM.fiche(_k, masse_de_serie(_k))
+    TUILES[_k].update({"poussee" if _k in ("moteur", "moteur_plasma") else "jet": float(f"{_kn:.4g}"), "duree": _r.duree, "allumage": _r.allumage},
+                      **({"ejection": float(f"{_r.ejection:.6g}")} if _r.ejection else {}))
 
 # États d'une technologie, comme dans docs/evolution.md.
 INCONNU, UTILISE, COMPRIS, MAITRISE = range(4)
