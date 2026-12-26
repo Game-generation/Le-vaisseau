@@ -5,6 +5,7 @@ qu'elle craint viennent de objets/physique.py. L'état tient dans q["objets"] = 
 [x, y, force], ou [x, y, étage, force] ; la force va de 0 à 1000.
 """
 
+from dataclasses import replace
 from types import SimpleNamespace
 
 from objets.physique import abime, physique
@@ -33,6 +34,15 @@ def fiche(id_):
     return p
 
 
+def charge_de(c, objet):
+    """(kg, litres) d'une unité à bord. Une ration pèse et tient selon ce que l'on a choisi d'embarquer."""
+    f = fiche(objet)
+    if objet != "rations":
+        return f.masse, f.litres
+    from . import vivres as VI  # il a besoin de ce fichier
+    return VI.kilos(c, f.masse), VI.litres(c, f.litres)
+
+
 def etat(c):
     return c.vie["quarts"].setdefault("objets", {"suite": 1, "piles": [], "feux": []})
 
@@ -50,7 +60,7 @@ def nombre(c, objet):
 
 def poids(c):
     """Tonnes de choses à bord."""
-    return round(sum(p["nombre"] * fiche(p["objet"]).masse for p in etat(c)["piles"]) / 1000, 2)
+    return round(sum(p["nombre"] * charge_de(c, p["objet"])[0] for p in etat(c)["piles"]) / 1000, 2)
 
 
 # --- Ranger -----------------------------------------------------------------------------------
@@ -88,7 +98,8 @@ def peut_ranger(vaisseau, objet, case, kg=0, litres=0):
 def libre(c, case, objet):
     """Unités de cet objet qui tiennent encore sur cette case, en poids et en volume."""
     f, case = fiche(objet), tuple(case)
-    la = [(p["nombre"], fiche(p["objet"]), p["objet"]) for p in etat(c)["piles"] if tuple(p["case"]) == case]
+    f = replace(f, masse=charge_de(c, objet)[0], litres=charge_de(c, objet)[1])
+    la = [(p["nombre"], replace(fiche(p["objet"]), **dict(zip(("masse", "litres"), charge_de(c, p["objet"])))), p["objet"]) for p in etat(c)["piles"] if tuple(p["case"]) == case]
     type_ = ((c.vaisseau.cases.get(case) or {}).get("equipement") or {}).get("type")
     if type_ in specialises.LOCAUX:
         return specialises.capacite(c.vaisseau, f, case, type_, [(n, g) for n, g, _ in la])
@@ -348,6 +359,6 @@ def vue(c, plan):
     piles = []
     for p in o["piles"]:
         f = fiche(p["objet"])
-        piles.append({"id": p["id"], "objet": p["objet"], "nom": f.nom, "case": p["case"], "nombre": p["nombre"], "kg": round(p["nombre"] * f.masse, 1), "litres": round(p["nombre"] * f.litres), "etat": p["etat"],
+        piles.append({"id": p["id"], "objet": p["objet"], "nom": f.nom, "case": p["case"], "nombre": p["nombre"], "kg": round(p["nombre"] * charge_de(c, p["objet"])[0], 1), "litres": round(p["nombre"] * charge_de(c, p["objet"])[1]), "etat": p["etat"],
                       "inflammable": f.inflammable, "danger": f.danger, "range": range_(c, p)})
     return {"piles": piles, "feux": o["feux"], "tonnes": poids(c), "jours": nombre(c, "rations") // max(1, len(c.equipage) + 1 - c.vaisseau.somme("nourrit")), "litres": R.SUPPORTS["rack_arrimage"].volume_l, "charge": R.SUPPORTS["rack_arrimage"].charge_kg}

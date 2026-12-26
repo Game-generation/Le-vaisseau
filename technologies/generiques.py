@@ -82,6 +82,15 @@ CHAMPS_MOTEUR = {
     "angle": ("de débattement du jet", 1), "usure": ("d'usure en poussée", -1), "servants": ("de personnes nécessaires", -1), "rayonnement": ("de distance de sécurité", -1),
     "energie_moteurs": ("de courant pour les moteurs", 1),
 }
+# ce qu'une technologie change à n'importe quelle tuile. « coque.masse-6 » : six pour cent de poids en moins, lus par Vaisseau.masse_tuile.
+CHAMPS_PIECE = {**CHAMPS_MOTEUR, "masse": ("de masse", -1), "resistance": ("de résistance", 1), "energie": ("d'énergie", 1), "chaleur": ("de chaleur", -1), "evacue": ("de chaleur évacuée", 1)}
+PIECES = {
+    "coque": "de la coque", "pont": "des ponts", "cloison": "des cloisons", "porte": "des portes", "reacteur_fission": "du réacteur à fission", "radiateur": "des radiateurs",
+    "couchette": "des couchettes", "dortoir": "des dortoirs", "alcove": "des alcôves", "cabine": "des cabines", "chambre_commandant": "de la chambre du commandant", "carre": "du carré", "salle_repos": "de la salle de repos",
+    "capteur": "des capteurs", "transmissions": "des transmissions", "pilotage": "du poste de pilotage", "commandement": "du poste de commandement", "archive": "des archives", "atelier": "de l'atelier",
+    "arme": "des canons", "lance_missiles": "des lance-missiles", "poste_tir": "des postes de tir", "poste_drones": "du poste des drones", "antimissile": "des antimissiles",
+    "recycleur": "des recycleurs d'air", "recycleur_eau": "des recycleurs d'eau", "sanitaires": "des sanitaires", "vivres": "des vivres",
+}
 # ce qu'une avancée théorique autorise, lu par chantier/propulsions.py : « agencement.inversion » vaut 1 ou rien
 AGENCEMENTS = {
     "relais_direct": "passer d'un moteur à l'autre sans délai", "inversion": "freiner sans se retourner", "orientable": "pousser de côté avec le moteur principal",
@@ -121,7 +130,7 @@ def _champ(cle):
     if objet in TUILES and champ in TUILES[objet][3]:
         complement, champs = TUILES[objet][0], TUILES[objet][3]
     else:
-        complement, champs = MOTEURS[objet][0], CHAMPS_MOTEUR
+        complement, champs = MOTEURS[objet][0] if objet in MOTEURS else PIECES[objet], CHAMPS_PIECE
     return f"{champs[champ][0]} {complement}", champs[champ][1]
 
 

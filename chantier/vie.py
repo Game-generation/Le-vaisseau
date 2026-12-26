@@ -187,8 +187,9 @@ def journee(c):
     if plus := SE.surcroit(c):  # un service à court d'hommes fait des heures que personne n'a demandées
         v["fatigue"] = min(100, max(0, round(v["fatigue"] + plus, 1)))
     if c.jour % 10 == 0:  # les faveurs et les rancœurs s'estompent
+        from . import vivres as VI  # il a besoin de ce fichier
         for p in c.equipage.values():
-            p["confiance"] += round((min(900, 500 * (1 + c.effet("moral"))) - p["confiance"]) / 40)
+            p["confiance"] += round((min(900, 500 * (1 + c.effet("moral") - VI.lassitude(c))) - p["confiance"]) / 40)
     fetes = {}
     travail = travail_effectif(c)
     exercice, fait = travail["exercice"]

@@ -24,6 +24,18 @@ SOUPCON = -14                                  # celui qui s'est servi réagit c
 MEMOIRE = 60                                   # jours où un vol laisse mal à l'aise
 
 
+# Ce que l'on embarque pour une personne et un jour : (nom, technologie, part du poids, part du volume, dégoût à la longue, repas sautés sur cent, ce qu'on en dit).
+# Serrer davantage fait gagner beaucoup de place et peu de poids : un corps demande toujours autant de sucres, de graisses et de protéines,
+# et l'on n'enlève que l'eau, l'air et l'emballage. Les repas sautés et l'humeur suivent les essais de barres de la NASA (docs/vivres-et-equite.md).
+TYPES = {
+    "ordinaire": ("rations ordinaires", None, 1.0, 1.0, 0.0, 0, "Un plat, du pain, un dessert. Personne n'en parle."),
+    "seche": ("repas lyophilisés", "lyophilisation", 0.85, 0.7, 0.03, 3, "On ajoute l'eau du bord. Le goût ne revient pas tout à fait."),
+    "barres": ("barres complètes", "barres_completes", 0.74, 0.5, 0.12, 14, "Une journée dans une poche. On s'en lasse vite."),
+    "pate": ("pâte nutritive", "pate_nutritive", 0.65, 0.42, 0.22, 26, "Un tube gris par repas, le même chaque jour."),
+}
+LASSITUDE = 20                                 # jours de route pour s'en dégoûter tout à fait
+
+
 def _lire(c):
     return c.vie.get("vivres") or {}
 
@@ -34,7 +46,7 @@ def _etat(c):
 
 def reel(c):
     from . import objets_bord as OB
-    return OB.nombre(c, "rations")
+    return OB.nombre(c, "rations") if "objets" in c.vie.get("quarts", {}) else 0    # rien n'est chargé avant la mise en service
 
 
 def compte(c):
@@ -44,6 +56,82 @@ def compte(c):
 
 def bouches(c, mission=None):
     return max(0, c.personnes(mission) - c.vaisseau.somme("nourrit"))
+
+
+# --- Choisir ce que l'on mange ----------------------------------------------------------------
+def type_(c):
+    return _lire(c).get("type", "ordinaire")
+
+
+def kilos(c, masse):
+    """Poids d'une ration à bord, emballage compris."""
+    return masse * TYPES[type_(c)][2] * (1 + c.vaisseau.effets.get("vivres.masse", 0) / 100)
+
+
+def litres(c, volume):
+    return volume * TYPES[type_(c)][3]
+
+
+def effets(c):
+    """Des vivres plus serrés tiennent plus nombreux dans la même soute."""
+    n = round(100 * (1 / TYPES[type_(c)][3] - 1))
+    return {"soute.rations": n} if n else {}
+
+
+def _las(c):
+    """De 0, le jour du départ, à 1. Ce que la serre donne de frais se partage, et console d'autant."""
+    if not c.mission:
+        return 0.0                 # au port, on mange en ville
+    return min(1.0, c.mission["jours"] / LASSITUDE) * bouches(c) / max(1, c.personnes())
+
+
+def lassitude(c):
+    """Ce que la confiance perd à la longue, en part. Lu par vie.journee."""
+    return TYPES[type_(c)][4] * _las(c)
+
+
+def saute(c, nom, jour, creneau):
+    """Vrai si cette personne laisse son repas dans l'emballage. Elle aura plus faim au suivant."""
+    chance = TYPES[type_(c)][5] * _las(c)
+    return bool(chance) and tirage(c.graine, "degout", nom, jour, creneau) % 100 < chance
+
+
+def refus_type(c, quoi):
+    """Pourquoi l'on ne peut pas embarquer cela ici, ou None."""
+    techno = TYPES[quoi][1]
+    if techno and not (c.bord.etats.get(techno) or c.bord.monde.disponible(techno, c.lieu)):
+        return "Personne n'en vend à ce port."
+    return "Cela se décide à quai." if c.mission else None
+
+
+def choisir_type(c, quoi):
+    """Le port reprend ce qui reste et charge l'autre sorte à la place."""
+    if quoi not in TYPES:
+        raise Interdit("Vivres attendus : " + ", ".join(TYPES) + ".")
+    if quoi == type_(c):
+        return f"C'est déjà ce que vous embarquez : {TYPES[quoi][0]}."
+    if pourquoi := refus_type(c, quoi):
+        raise Interdit(pourquoi)
+    _etat(c)["type"] = quoi
+    c._actualiser()
+    if "objets" in c.vie.get("quarts", {}):
+        from . import objets_bord as OB
+        trop = reel(c) - voulu(c)
+        if trop > 0:
+            OB.consommer(c, "rations", trop)
+    c.noter(f"L'intendance embarque des {TYPES[quoi][0]}.")
+    return TYPES[quoi][6]
+
+
+def commande(c, args):
+    if args:
+        return choisir_type(c, args[0].lower())
+    v = vue(c)
+    lignes = [f"Vous embarquez des {TYPES[v['type']][0]} : {str(v['tonnes']).replace('.', ',')} t à bord."]
+    for k, t in v["types"].items():
+        poids, place = f"{t['kilos']:g}".replace(".", ","), round(100 * TYPES[k][3])
+        lignes.append(f"  {k} : {t['nom']}, {poids} kg par personne et par jour, {place} % de la place ordinaire. {t['dit']}" + (f" {t['refus']}" if t["refus"] and k != v["type"] else ""))
+    return "\n".join(lignes)
 
 
 # --- Charger ----------------------------------------------------------------------------------
@@ -261,4 +349,5 @@ def vue(c):
     e, n = _lire(c), compte(c)
     return {"compte": n, "jours": int(n / max(1, bouches(c))), "par": e.get("compte_par") or responsable(c), "jour": e.get("compte_jour"),
             "surveillant": surveillant(c), "candidats": sorted(n for n, f in c.equipage.items() if f["grade"] == C.SOUS_OFFICIER), "influence": INFLUENCE,
+            "type": type_(c), "types": {k: {"nom": x[0], "kilos": round(0.9 * x[2], 2), "dit": x[6], "refus": refus_type(c, k)} for k, x in TYPES.items()}, "tonnes": round(kilos(c, 0.9) * n / 1000, 2),
             "possible": e.get("recompte") != c.jour, "marge": marge(c), "chargement": None if c.mission else chargement(c)}
