@@ -73,6 +73,7 @@ affranchis | nul n'appartient à personne | | servitude marche_humain | e+5 b+3 
 # École
 ecole | école gratuite partout | | | c+10 e+3 g-2 | partage+0.9 temps+0.7 | une classe dans chaque quartier, même au fond d'une mine
 etudes | études payées | ecole | | c+9 t+4 e+2 | temps+0.8 essor+0.4 partage+0.5 | on est payé pour apprendre jusqu'à vingt-cinq ans
+ecole_payante | écoles payantes | | ecole | c+2 t+3 g+8 | partage-1.3 essor+0.5 temps+0.5 | les meilleures classes de sciences du système, et un droit d'entrée d'un an de paie
 manuel_unique | manuel unique | | | c-2 i-6 r+4 | liberte-1 verite-0.8 | l'histoire tient en un seul livre, et l'examen aussi
 # Machines et savoir
 recherche | recherche publique | | | t+8 e+4 | temps+0.8 essor+0.5 verite+0.4 | des laboratoires sans client

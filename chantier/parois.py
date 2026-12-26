@@ -418,7 +418,8 @@ def masse_seche_carriere_t(carriere):
     cache = getattr(carriere, "_masse_seche", None)
     mig = migrer_materiel(carriere, persister=False)
     cle = (mig["empreinte"], mig["parois_creees_kg"], mig["prises_kg"], mig["personnes_kg"],
-           None if not (carriere.vie or {}).get("reseaux") else (carriere.vie["reseaux"].get("suite"),))
+           None if not (carriere.vie or {}).get("reseaux") else (carriere.vie["reseaux"].get("suite"),),
+           tuple(sorted((k, n) for k, n in carriere.vaisseau.effets.items() if k.endswith(("masse", ".densite")))))   # une technologie posée allège sans changer une tuile
     if cache and cache[0] == cle:
         return cache[1]
     reseaux_kg = 0.0

@@ -10,6 +10,25 @@ Le code est dans `chantier/vivres.py` et `chantier/equite.py`. Les repas restent
 - Un inventaire négligé égare 2 % du stock.
 - Le capitaine peut compter lui-même. Le chiffre devient juste. Les travailleurs et les disciplinés apprécient, les indisciplinés et les indépendants non, et la passerelle perd 10 % d'efficacité pendant deux jours. Un voleur réagit comme un indépendant : c'est un indice, pas une preuve. Si l'intendance manque de bras, sa présence est vue comme une aide.
 
+## Des vivres plus serrés
+
+À quai, `vivres SORTE` ou la page choisit ce que l'on embarque. Il faut que ce port en vende.
+
+| Sorte | Poids | Place | Repas sautés à la longue | Confiance perdue à la longue |
+|---|---|---|---|---|
+| ordinaire | 100 % | 100 % | 0 % | 0 % |
+| lyophilisés | 85 % | 70 % | 3 % | 3 % |
+| barres complètes | 74 % | 50 % | 14 % | 12 % |
+| pâte nutritive | 65 % | 42 % | 26 % | 22 % |
+
+- La place baisse plus vite que le poids : un corps demande toujours autant de nourriture, on n'enlève que l'eau, l'air et l'emballage.
+- Le dégoût monte pendant vingt jours de route. Une serre l'atténue. Au port, on mange en ville.
+- Celui qui saute un repas a plus faim, donc plus envie de se servir : la suite passe par l'équité et le vol, comme pour toute faim.
+- **Le gain de poids est faible.** 188 rations pèsent 0,17 t, et des soutes pleines environ 2 t, pour un vaisseau de 2 400 t. Ce que l'on gagne vraiment est de la place : deux fois plus de jours de route dans la même soute, ou une soute en moins.
+- Limite : l'eau qui réhydrate les repas vient du circuit du bord et n'est pas comptée.
+
+Sources : la NASA compte [1,83 kg de nourriture emballée par personne et par jour](https://ntrs.nasa.gov/citations/20140002843). Dans ses essais, des barres au petit déjeuner économisaient au plus 10 % du poids des vivres ; les équipages mangeaient moins que leurs besoins et se disaient plus tendus et moins satisfaits (Sirmons et al., 2020, *Physiology & Behavior*). La densité visée était de [4,5 kcal par gramme](https://ntrs.nasa.gov/citations/20170004968). Les pourcentages du tableau sont des réglages de jeu inspirés de ces essais, pas des mesures.
+
 ## Équité
 
 Chacun compare ce qu'il endure à ce qu'endurent les autres. L'envie va de 0 à 100 et suit lentement cet écart.

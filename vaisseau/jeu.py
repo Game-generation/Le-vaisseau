@@ -392,6 +392,8 @@ class Jeu:
             self._ecrire(VI.compter(c))
         elif quoi == "marge":
             VI.regler_marge(c, d.get("sorte"), d.get("nombre"))
+        elif quoi == "vivres":
+            self._ecrire(VI.choisir_type(c, d.get("sorte")))
         elif quoi == "surveiller":
             self._ecrire(VI.surveiller(c, nom))
         elif quoi == "couches":

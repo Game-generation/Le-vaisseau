@@ -15,6 +15,7 @@ from technologies.principes import heurts
 from . import doctrines as DO
 from . import habitats as B
 from . import politiques as P
+from . import programmes as PG
 from . import querelles as Q
 from .catalogue import FACTION, GENRES, LIEUX, au, org
 
@@ -33,7 +34,7 @@ ORIENTE = {
     "fichage": "capteurs+1 cryptographie+1 calcul+1", "prediction": "ia+2 calcul+1", "etat_urgence": "capteurs+1 equipe_rouge+1 societe-2", "presse": "temoignage+2 transmissions+1", "garants": "temoignage+3", "registres": "temoignage+1 societe+1",
     "censure": "temoignage-3 cryptographie+1 transmissions-1", "version": "temoignage-2 ia+1", "impot": "societe+1 commerce-1", "revenu": "societe+1", "communs": "agronomie+1 survie+1 commerce-1", "marche": "commerce+2 fabrication+1 extraction+1 societe-1",
     "privatisation": "commerce+2 medecine-1", "air_payant": "commerce+1 survie-1", "recherche": "physique+3 geologie+2 interstellaire+1 materiaux+1", "ia_service": "ia+2 robotique+1", "ia_juge": "ia+2", "arret_ia": "ia-4 robotique-2 equipage+1",
-    "colonies": "colonies+3 propulsion+1 interstellaire+2 survie+1", "service_colonial": "colonies+2 eva+1", "moratoire": "colonies-3 extraction-2 agronomie+1", "garde_civile": "defense+1", "conscription": "armement+3 defense+2 drones+1 abordage+2",
+    "ecole_payante": "physique+1 calcul+1", "colonies": "colonies+3 propulsion+1 interstellaire+2 survie+1", "service_colonial": "colonies+2 eva+1", "moratoire": "colonies-3 extraction-2 agronomie+1", "garde_civile": "defense+1", "conscription": "armement+3 defense+2 drones+1 abordage+2",
     "desarmement": "armement-4 defense-1 drones-2 abordage-3 diplomatie+2", "planification": "ia+2 calcul+2 commerce-1", "notation": "capteurs+1 calcul+1", "prevision": "ia+2 calcul+2", "naissances": "genetique+3 medecine+1",
     "robots": "robotique+3 fabrication+1", "sans_humain": "robotique+3 ia+1 equipage-1", "main_humaine": "robotique-2 equipage+1", "surete": "eva+1 survie+1 structure+1", "recherche_maison": "materiaux+2 fabrication+1 energie+1",
     "extraction": "extraction+2 geologie+1", "depollution": "agronomie+1 chaleur+1", "ciblage": "ia+1 calcul+1", "voix_louees": "ia+1 temoignage-1", "milice": "armement+1 drones+1", "credit": "commerce+1", "usure": "commerce+1",
@@ -198,13 +199,13 @@ def idees(s, id_):
 def elan(s, id_):
     """Pour Monde.elan : le multiplicateur de la chance de découvrir. Les prérequis restent l'affaire de l'arbre."""
     x = s["recherche"]
-    return _borne(x["vitesse"] * x["domaines"][TECHNOS[id_].domaine]["part"] * idees(s, id_), BAS, HAUT)
+    return _borne(x["vitesse"] * x["domaines"][TECHNOS[id_].domaine]["part"] * idees(s, id_) * PG.elan(s, id_), BAS, HAUT)
 
 
 def berceau(s, id_, r):
     """Pour Monde.berceau : là où l'on cherche, où l'on est instruit, et où quelqu'un connaît déjà le domaine."""
     d = TECHNOS[id_].domaine
-    return r.choices(PORTS, chances(s, d))[0]
+    return r.choices(PORTS, [c * k for c, k in zip(chances(s, d), PG.poids(s, id_))])[0]
 
 
 def chances(s, d):

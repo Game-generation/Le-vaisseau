@@ -210,6 +210,9 @@ Certaines technologies permettent ce que la science actuelle ne sait pas faire :
 - Les quarante modèles sortent du chantier avec des moteurs à fusion ou à plasma. Les autres se montent.
 - Les indemnités suivent encore une distance moyenne, quelle que soit la date.
 
+- Une technologie qui allège une pièce ne donne aucune poussée. Elle retire des tonnes, et l'accélération monte d'autant dans le calcul du vol. La coque fait plus de la moitié du poids des tuiles : c'est là que l'on gagne le plus.
+- D'où vient chaque moteur, et ce que l'on en a vraiment vu : [la filière de propulsion](filiere-propulsion.md).
+
 ## 9. Pour développer
 
 - `chantier/contenu.py` : les caractéristiques de chaque tuile. Un effet de technologie s'écrit `tuile.champ`, en pourcentage : `poussee`, `ejection`, `duree`, `allumage`, `lateral`, ou `tonnes` pour un réservoir.

@@ -325,7 +325,8 @@ class Vaisseau:
         return sum(self.masse_tuile(t) for _, t in self.tuiles()) * self.facteur(None, "masse")
 
     def masse_tuile(self, t):
-        return CF.masse(recette(t["type"], t["materiau"])[0], t.get("config", "fixe")) * (1 + self.effets.get(f"{t['materiau']}.densite", 0) / 100) + C.TUILES[t["type"]]["composants"] * 0.5 + PI.tonnes_blindage(t)
+        brute = CF.masse(recette(t["type"], t["materiau"])[0], t.get("config", "fixe")) * (1 + self.effets.get(f"{t['materiau']}.densite", 0) / 100) + C.TUILES[t["type"]]["composants"] * 0.5
+        return brute * (1 + self.effets.get(f"{t['type']}.masse", 0) / 100) + PI.tonnes_blindage(t)   # « reacteur_fission.masse-12 » : une version allégée de cette pièce
 
     def bilan(self, charge=0.0, personnes=10):
         actifs = [t for _, t in self.tuiles() if t["etat"] >= SEUIL_MARCHE]
