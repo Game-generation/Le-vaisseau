@@ -143,7 +143,9 @@ class Voyages(unittest.TestCase):
         self.assertIsNone(v["fusion", "continue"]["refus"])
         self.assertIsNone(v["fusion", "derive"]["refus"])
         self.assertIn("ergols", v["chimique", "continue"]["refus"])
-        self.assertIn("d'affilée", v["chimique", "continue"]["refus"])
+        tard = equiper(Carriere(3), "moteur_chimique")
+        tard.jour = 200
+        self.assertIn("d'affilée", par(tard)["chimique", "continue"]["refus"])   # la route demande plus d'élan que n'en donnent trente minutes
         self.assertIn("vivres", v["voile_solaire", "continue"]["refus"])
         self.assertEqual(v["voile_laser", "continue"]["tonnes"], {})
         self.assertIsNone(v["voile_laser", "relais"]["refus"])

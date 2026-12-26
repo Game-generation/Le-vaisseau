@@ -127,7 +127,7 @@ class Carte(unittest.TestCase):
         self.s = self.c.societe
 
     def _navire(self, **plus):
-        n = {"id": "x", "nom": "X", "genre": "cargo", "proprio": next(iter(self.s["orgs"])), "de": "Mars", "vers": "Ceinture", "depart": 119.0, "arrivee": 122.0, "charge": None, "clandestin": False}
+        n = {"id": "x", "nom": "X", "genre": "cargo", "proprio": next(iter(self.s["orgs"])), "de": "Mars", "vers": "Ceinture", "depart": H.MOIS_DE_DEPART - 1.0, "arrivee": H.MOIS_DE_DEPART + 2.0, "charge": None, "clandestin": False}
         n |= plus
         n["trace"] = [list(p) for p in R.tracer(R.position(self.s, n["de"], n["depart"]), R.position(self.s, n["vers"], n["arrivee"]))[1]]
         n["elans"] = [R.vitesse(self.s, n["de"], n["depart"]), R.vitesse(self.s, n["vers"], n["arrivee"])]
