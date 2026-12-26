@@ -1,6 +1,6 @@
 # L'arbre des technologies
 
-1 400 technologies en 34 branches et 6 paliers : 1 014 écrites une par une, 386 génériques, dont 188 améliorations de moteurs et de réservoirs. Le code est dans [`technologies/`](../technologies), sans dépendance.
+1 400 technologies en 34 branches et 6 paliers : 1 085 écrites une par une, 315 génériques, dont 188 améliorations de moteurs et de réservoirs. Le code est dans [`technologies/`](../technologies), sans dépendance.
 
 ```
 python3 -m technologies 7                 # résumé de la partie n° 7
@@ -19,7 +19,7 @@ Les 34 branches sont les domaines que l'on finance. Elles se rangent en sept fil
 
 ## Les découvertes sous conditions
 
-45 technologies ne se découvrent que là où l'on a certaines ressources, des lois assez permissives en bioéthique, en technoéthique ou sur l'IA, ou plusieurs de ces choses à la fois : il y en a trois pour chacune des quinze combinaisons. Elles sont dans [`conditions.cfg`](../technologies/conditions.cfg). Une technologie déjà inventée n'exige plus rien. Les cadres de chaque lieu sont dans [`conditions.py`](../technologies/conditions.py) ; la société peut y mettre les siens avec `Monde.cadre(lieu)`.
+48 technologies ne se découvrent que là où l'on a certaines ressources, des lois assez permissives en bioéthique, en technoéthique ou sur l'IA, ou plusieurs de ces choses à la fois : il y en a trois ou davantage pour chacune des quinze combinaisons. Elles sont dans [`conditions.cfg`](../technologies/conditions.cfg). Une technologie déjà inventée n'exige plus rien. Les cadres de chaque lieu sont dans [`conditions.py`](../technologies/conditions.py) ; la société peut y mettre les siens avec `Monde.cadre(lieu)`.
 
 ## Ce qui est fixe, ce qui est tiré
 
@@ -136,6 +136,9 @@ L'installation vient de `installations.cfg`. Le total reste à 1 400 : une techn
 | `allumage` | temps pour allumer ou couper, à réduire |
 | `lateral` | poussée de côté, pour les tuyères de translation |
 | `tonnes` | carburant contenu dans un réservoir |
+| `masse` | poids de la pièce, quelle qu'elle soit : `coque.masse`, `radiateur.masse`… |
+
+**De quel moteur vient chaque moteur**, et d'où viennent les chiffres : [la filière de propulsion](filiere-propulsion.md).
 
 Quand une propulsion est une impasse dans la partie, ses améliorations le sont aussi.
 

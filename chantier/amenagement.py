@@ -121,7 +121,8 @@ def effets(c):
 def tous_effets(c):
     """Technologies et aménagements ensemble, dans les bornes du jeu."""
     r = S.effets(c.bord)
-    for k, n in effets(c).items():
+    from . import vivres as VI  # il a besoin du vaisseau, qui a besoin de ce fichier
+    for k, n in (*effets(c).items(), *VI.effets(c).items()):
         r[k] = max(S.BORNES[0], min(S.BORNES[1], round(r.get(k, 0) + n, 1)))
     return r
 

@@ -17,8 +17,11 @@ def opposant(c, veut="changer", moyens=("interception",), force=80, qui=None):
 
 def depart(genes=(), garant="", vrai=None):
     """Une dépêche en route, avec les opposants que l'on veut."""
-    c = Carriere()
-    c.garant = garant
+    for graine in range(12):        # un passager de plus mange les réserves : toutes les parties n'ont pas une dépêche à sa portée
+        c = Carriere(graine)
+        c.garant = garant
+        if PL.depeches(c):
+            break
     c.choisie = json.loads(json.dumps(PL.depeches(c)[0]))
     c.choisie["niveau"] = 2
     if vrai is not None:

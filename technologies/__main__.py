@@ -5,6 +5,7 @@ python3 -m technologies 7 fiche titane    une technologie : chemin, effets, inst
 python3 -m technologies 7 file crypto_quantique   ce qu'il faut étudier avant
 python3 -m technologies 7 depart          ce qui existe en 2155, où c'est né, et ce qui reste à découvrir
 python3 -m technologies 7 siecle          la chronique du monde de 2155 à 2255
+python3 -m technologies 7 filiere         les modes de propulsion, de quoi chacun dérive, et ce que l'on en sait
 python3 -m technologies page dossier      écrit la page pour parcourir l'arbre (index.html et donnees.js)
 """
 
@@ -13,6 +14,7 @@ import sys
 from .bord import Bord
 from .catalogue import DOMAINES, INSTALLATIONS, TECHNOS, libelle_effet
 from .conditions import CONDITIONS, libelle
+from .filiere import ecran
 from .monde import LIEUX, Monde
 from .partie import Arbre
 
@@ -69,6 +71,10 @@ def depart(m, b):
         print("À découvrir, du plus proche au plus lointain : " + (", ".join(nom(t) for t in ici if t in reste) or "rien") + ".")
 
 
+def filiere(m, b):
+    print(ecran(m.arbre, m.connues))
+
+
 def siecle(m, b):
     for _ in range(1200):
         for genre, id_ in m.avancer():
@@ -84,7 +90,7 @@ def principal(args):
         return print(ecrire(args[1] if len(args) > 1 else "page_technologies"))
     graine, commande, *reste = (args + ["1", "resume"][len(args):])[:3] if args else ["1", "resume"]
     m = Monde(Arbre(graine))
-    commandes = {"resume": resume, "fiche": fiche, "file": file, "depart": depart, "siecle": siecle}
+    commandes = {"resume": resume, "fiche": fiche, "file": file, "depart": depart, "siecle": siecle, "filiere": filiere}
     if commande not in commandes or commande in ("fiche", "file") and (not reste or reste[0] not in TECHNOS):
         sys.exit(__doc__)
     commandes[commande](m, Bord(m), *(reste if commande in ("fiche", "file") else ()))
