@@ -3,6 +3,7 @@
 import json
 from pathlib import Path
 
+from chantier.interventions import exposer
 from chantier import munitions as MU
 from chantier.personnes import au_combat
 
@@ -94,6 +95,8 @@ def equiper(d, fichier="partie"):
         raise SauvegardeIllisible(f"{fichier} : effets des technologies illisibles.")
     if not lu["equipage"]:
         raise SauvegardeIllisible(f"{fichier} ne contient pas d'équipage : il faut une partie sauvegardée au chantier.")
+
+    effets = exposer(d.get("graine", "exercice"), tuiles, effets)   # une copie piégée ouvre le bord à l'adversaire
 
     def nombre(type_):
         return sum(t["type"] == type_ and t["etat"] >= EN_MARCHE for t in tuiles)

@@ -202,9 +202,9 @@ def energie(v, types, combat=False):
         if n > 0:
             libre += n * v.facteur(t["type"], "energie")
         elif t["type"] in types:
-            demande -= n * (1 + v.effets.get(f"{t['type']}.energie", 0) / 100)
+            demande -= n * v.consommation(t["type"])
         elif not f.keys() & {"poussee", "jet"} and (combat or t["type"] not in ("arme", "lance_missiles", "affut_missiles", "antimissile")):
-            libre += n * (1 + v.effets.get(f"{t['type']}.energie", 0) / 100)
+            libre += n * v.consommation(t["type"])
     return demande, dediee + max(0.0, libre)
 
 
