@@ -16,7 +16,7 @@ from technologies.catalogue import CAMPS
 # Lieu : (rayon de l'orbite en unités astronomiques, période en années, position en 2145 en tours, habitants en millions).
 LIEUX = {
     "Terre": (1.0, 1.0, 0.0, 9800), "Lune": (1.0, 1.0, 0.0, 3), "Vénus": (0.72, 0.62, 0.3, 0.4),
-    "Mars": (1.52, 1.88, 0.6, 12), "Ceinture": (2.77, 4.6, 0.15, 1.5), "Confins": (5.2, 11.9, 0.45, 0.05),
+    "Mars": (1.52, 1.88, 0.92, 12), "Ceinture": (2.77, 4.6, 0.15, 1.5), "Confins": (5.2, 11.9, 0.45, 0.05),
 }
 FACTION = {"Terre": "ONU", "Lune": "Lune", "Vénus": "Vénus", "Mars": "Mars", "Ceinture": "Ceinture"}  # les Confins n'en ont pas
 OU = {"Terre": "sur Terre", "Lune": "sur la Lune", "Vénus": "sur Vénus", "Mars": "sur Mars", "Ceinture": "dans la Ceinture", "Confins": "dans les Confins"}

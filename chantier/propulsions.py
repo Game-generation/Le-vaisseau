@@ -411,16 +411,23 @@ def _transferts(c, mission, a, y, m, vivres, tolere, ici=None, debit=1, lance=(0
         return {"elan": coup, "jours": d, "jours_bord": d, "carburant": brule, "derive": 1 - (un + deux) / JOUR / d, "acceleration": min(a * k, tenue), "vitesse": max(un, deux) * force / LUMIERE, "poussee": max(un, deux) / 3600, "pousse": un / JOUR, "freine": deux / JOUR, "debit": k}
 
     delais = [0.2 * 1.06 ** i for i in range(int(log(DELAI_MAX / 0.2) / log(1.06)) + 1)]
-    r = [z for d in delais if (z := route(d, 1.0))]
+    # Au débit de base d'abord ; si rien ne passe, ou si rien n'est payé par les réservoirs, à puissance égale mais plus fort.
+    r, sobres, k = [], [], 1.0
+    while True:
+        essais = [z for d in delais if (z := route(d, k))]
+        sobres = [z for z in essais if z["carburant"] <= MARGE * y["tonnes"]]
+        r = essais if sobres or not r else r
+        if sobres or k >= debit:
+            break
+        k = min(debit, k * 1.3)
     if not r:
         return {}
     peser = lambda poids: lambda z: z["jours"] * (1 + poids * (1 - z["derive"]))
-    sobres = [z for z in r if z["carburant"] <= MARGE * y["tonnes"]]
     tenus = [z for z in sobres if z["jours"] <= vivres - 5]
     choix = {"continue": r[0], "derive": min(tenus or sobres or r, key=peser(2)), "longue_derive": min(tenus or sobres or r, key=peser(5))}
     if sobres and sobres[0] is not r[0]:
         choix["reserves"] = sobres[0]
-    vite, k = (sobres or r)[0], 1.0
+    vite, k = (sobres or r)[0], k if sobres else debit
     while k < debit:
         k = min(debit, k * 1.3)
         vite = next((z for d in delais if d < vite["jours"] and (z := route(d, k)) and z["carburant"] <= MARGE * y["tonnes"]), vite)
@@ -434,7 +441,7 @@ def _transferts(c, mission, a, y, m, vivres, tolere, ici=None, debit=1, lance=(0
 
 
 _DEJA = {}          # trajets au départ d'un port, déjà calculés
-DELAI_MAX = 400    # jours : au-delà, on ne cherche plus
+DELAI_MAX = 800    # jours : au-delà, on ne cherche plus
 
 
 def plans(c, mission, appoint=None):
@@ -529,9 +536,12 @@ def plan(c, mission):
     voulu = [p for p in tous if (p["moteur"], p["allure"]) == (moteur, allure)]
     # Le moteur de route : la fusion si le vaisseau en a une, sinon le moteur ionique. Le moteur chimique ne sert que d'appoint.
     route = next((k for k in ("fusion", "ionique") if k in {p["moteur"] for p in tous}), None)
-    economes = ("longue_derive", "derive", "continue") if route == "fusion" else ("longue_derive", "reserves", "derive", "continue")
+    economes = ("longue_derive", "derive", "continue") if route == "fusion" else ("longue_derive", "reserves", "derive", "rapide", "continue")
     habitude = economes if c.modele == F.ORIGINE else ("continue",)  # La Parole économise d'abord
-    simple = [p for q in habitude for p in tous if (p["moteur"], p["allure"]) == (route, q) and (q == "continue" or p["jours"] <= PATIENCE)]
+    # Avec un moteur faible, épargner le gaz peut coûter des mois et la fenêtre du voyage suivant.
+    vite = min((p["jours"] for p in tous if p["moteur"] == route and not p["refus"]), default=inf)
+    trop = PATIENCE if route == "fusion" else min(PATIENCE, 3 * vite)
+    simple = [p for q in habitude for p in tous if (p["moteur"], p["allure"]) == (route, q) and (q in ("continue", "rapide") or p["jours"] <= trop)]
     p = next(iter([*(p for p in [*voulu, *simple, *tous] if not p["refus"]), *voulu, *tous]), None)
     if p and appoint in appoints(c) and appoint != p["moteur"] and not p["orbite"]:
         p = _accelere(p, c, appoint, limite(c, mission))

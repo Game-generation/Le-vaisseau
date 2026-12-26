@@ -163,6 +163,24 @@ def prevoir(p, v, port, vport, reste, a, n=12):
     return r
 
 
+DEMI_TOUR = -0.5   # cosinus : au-delà de 120 degrés à parcourir, on ne corrige pas encore l'inclinaison
+
+
+def _dans_le_plan(p, v, but):
+    """(place à viser, inclinaison remise à plus tard, en radians).
+
+    Vers l'autre côté du Soleil, un écart de deux degrés entre les orbites obligerait à partir presque à la verticale. On vise
+    donc d'abord sans quitter son plan. Une fois moins loin, viser la vraie place corrige l'inclinaison pour bien moins cher.
+    """
+    n = cross(p, v)
+    if dot(p, but) > DEMI_TOUR * norme(p) * norme(but) or not norme(n):
+        return but, 0.0
+    n = mul(n, 1 / norme(n))
+    haut = dot(but, n)
+    plat = sub(but, mul(n, haut))
+    return mul(plat, norme(but) / norme(plat)), abs(haut) / norme(but)
+
+
 def _resoudre(p, v, port, vport, reste, a, sens):
     """sens : normale du plan de vol, ou None pour prendre toujours l'arc le plus court."""
     un = deux = 0.0
@@ -172,11 +190,12 @@ def _resoudre(p, v, port, vport, reste, a, sens):
         vol = reste - (un + deux) / 2
         p1, v1 = propager(p, v, un / 2)
         p2, v2 = propager(port, vport, -deux / 2)
-        x = joindre(p1, p2, vol, sens or cross(p1, p2))
+        but, penche = _dans_le_plan(p1, v1, p2)
+        x = joindre(p1, but, vol, sens or cross(p1, but))
         if x is None:
             return inf, inf, dv
         dv, fin = sub(x[0], v1), sub(v2, x[1])
-        u, d = norme(dv) / a, norme(fin) / a
+        u, d = norme(dv) / a, (norme(fin) + penche * norme(x[1])) / a
         if abs(u - un) + abs(d - deux) < 1.0 + 1e-4 * (u + d):
             return (u, d, dv) if u + d <= reste else (inf, inf, dv)
         # Pousser plus longtemps raccourcit l'erre, donc change la vitesse qu'il faut prendre. En ligne droite, on sait de
