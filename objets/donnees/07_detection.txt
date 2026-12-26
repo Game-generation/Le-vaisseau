@@ -14,6 +14,9 @@ O | detecteur_poche | Détecteur d'illumination de poche | alerte_illumination, 
 H | ceinture_veille | Ceinture de veille | radar_multistatique, +infrarouge_froid, +radar_balayage, +detecteur_sillage | mille petites oreilles autour d'un monde [surveillance+3 conflits-1] risque=aveuglement
 H | polygone | Polygone de discrétion | revetement_large_bande, +module_furtif, +missile_antiradar, +autodirecteur_multimode | on y apprend à ne pas exister [conflits+2 verite+1] risque=espionnage
 E | oeil_port | Œil de port | infrarouge_froid, +polarimetrie, +maser_poursuite | nomme un vaisseau à sa seule chaleur [surveillance+1] dans=gare
+T | oeil_infrarouge | Œil infrarouge | thermographie, +cryogenie_embarquee | tiède, donc myope : il voit un moteur, pas une dérive [canal=thermique mode=passif portee=42000 precision=250 masse=120 kw=4 sur=bs]
+T | lunette_bord | Lunette de bord | telescopes, +interferometrie | un beau reflet, si l'on sait où regarder [canal=optique mode=passif portee=9000 precision=350 masse=150 kw=3 sur=bs]
+T | radar_bord | Radar de bord | radar, +radar_balayage | donne une distance, et votre adresse avec [canal=radar mode=actif portee=6000 precision=450 emet=500 masse=250 kw=60 sur=bs]
 T | radar_veille | Radar de veille | fusion_donnees, +radar_balayage | voit tout ce qui renvoie un écho, et se fait entendre deux fois plus loin [canal=radar mode=actif portee=9000 precision=350 emet=500 masse=300 kw=80 sur=dbs]
 T | radar_plan | Radar à balayage | radar_balayage, +antenne_reseau, +capteurs_coque | saute de cible en cible [canal=radar mode=actif portee=16000 precision=550 emet=450 masse=500 kw=150 sur=dbs]
 T | maser | Maser de poursuite | maser_poursuite, +cryogenie_embarquee | un trait fin, presque inaudible de côté [canal=radar mode=actif portee=24000 precision=750 emet=120 masse=900 kw=250 sur=bs]

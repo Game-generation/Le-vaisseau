@@ -72,7 +72,7 @@ class Combat3D(Bataille):
         tubes=len(self.ids_tubes)
         missiles=sum(ammo.values())
         antimissiles=int(s.stock("antimissiles"))
-        pesee,leurres,simples=None,4,0
+        pesee,leurres,simples,jet=None,4,0,None
         carriere=getattr(partie,"c",None)
         if carriere is not None:
             # La carrière porte déjà ses tubes, sa soute et ses drones. Le volume 3D
@@ -99,6 +99,7 @@ class Combat3D(Bataille):
             if _moteur:
                 route,combat=PR.caracteristiques(carriere,_moteur),PR.caracteristiques(carriere,_moteur,True)
                 acc_combat*=combat["poussee"]/route["poussee"] if route["poussee"] else 1
+                jet=combat["poussee"]*combat["ejection"]/2      # kN x km/s / 2 = MW : ce que nos moteurs montrent
             if not acc_combat:
                 acc_combat=hist["acc"]
             if not appareils and not hangars_migres:
@@ -118,13 +119,14 @@ class Combat3D(Bataille):
         bord={"flotte":[x for _,x in appareils],"tubes":tubes,"orientables":orientables,"montures":montures,"soute":ammo,"charges":charges,
               "canaux":2+2*n("antimissile",("antimissile",))+n("detection",("capteur",))//2,"rapprochee":n("antimissile",("antimissile",)),
               "sues":sorted(sues),"titres":[],"acc":self._acc_max()/POUSSEE_COMBAT,
-              "vision":equipement(sues,n("detection",("capteur",))),"tolere":12*G,"demi_tour":0,"pesee":pesee}
+              "vision":equipement(sues,n("detection",("capteur",))),"tolere":12*G,"demi_tour":0,"pesee":pesee,"capteurs":n("detection",("capteur",))}
         if carriere is not None:
             bord["acc"]=acc_combat
             bord["conduite"]=CO.reglee(carriere)
             bord["demi_tour"]=60*M.retournement(carriere.vaisseau,PR.masse(carriere))
             bord["translation"]=PR.translation(carriere)
             bord["proue"]=0
+            bord["jet"]=jet
         techno=mission.pop("techno","fusion" if n("detection",("capteur",)) else "optique")
         ia=mission.pop("ia","fret" if n("pilote",("automate",)) else "aucune")
         cyber=mission.pop("cyber","hacker" if partie.poste_actif("hacker") else "aucun")
@@ -145,6 +147,9 @@ class Combat3D(Bataille):
             d=partie.drones_3d[self._ids_drones[id(plan)]]
             for k,n in d["coups"].items():self._coups[id(plan),k]=n
         self.ids_montures=self.ids_montures[:len(self.montures)]
+        # Chaque appareil tient à la machine qui le porte : touchée, elle emporte le sien.
+        capteurs=[m.uid for m in s.machines.values() if CAP.porte(m.fiche,"detection",m.objet.type,("capteur",))]
+        self.ids_capteurs=[capteurs[x["id"]%len(capteurs)] if capteurs else None for x in self.appareils]
         if carriere is None:
             self.stocks["leurres"]=int(s.stock("leurres"))
             self.chaleur=clamp(s.chaleur*10)
@@ -179,7 +184,13 @@ class Combat3D(Bataille):
         machines=[m for m in self.sim.machines.values() if est_du_module(m.objet.type,k)]
         return clamp(sum(m.objet.etat if m.capable else 0 for m in machines)/len(machines)) if machines else 0
 
+    def _lire_capteurs(self):
+        for x,u in zip(self.appareils,self.ids_capteurs):
+            if u is not None:
+                m=self.sim.machines.get(u);x["etat"]=clamp(m.objet.etat) if m else 0
+
     def _relire(self):
+        self._lire_capteurs()
         # En carrière, le tableau de combat lit les capacités encore disponibles.
         if getattr(self.carriere,"c",None) is not None:
             s=self.sim
@@ -271,6 +282,7 @@ class Combat3D(Bataille):
         self._relire()
         self._avant_sante={u:q["sante"] for u,q in self.p.equipage.items()}
         self._avant_montures={x["id"]:x["etat"] for x in self.montures}
+        self._avant_capteurs=[x["etat"] for x in self.appareils]
         self._avant_radiateurs=self.radiateurs
         self._avant_chaleur=self.chaleur
 
@@ -321,7 +333,7 @@ class Combat3D(Bataille):
             return super()._chauffer(acc)
         # La chaleur de fond et les radiateurs sont calculés dans Simulation3D.
         # Les tirs et l'activité tactique ajoutent leurs contributions propres.
-        self.chaleur=clamp(self.chaleur+getattr(self,"_chaud",0.)+(.15 if self.actif else 0)+(.2 if self.brouiller else 0))
+        self.chaleur=clamp(self.chaleur+getattr(self,"_chaud",0.)+self.chaleur_capteurs()/PAS)
         self._chaud=0.
 
     def _seconde(self):
@@ -341,6 +353,9 @@ class Combat3D(Bataille):
         for x,u in zip(self.montures,self.ids_montures):
             if u in s.machines:
                 m=s.machines[u];m.objet.etat=max(0,m.objet.etat-max(0,self._avant_montures[x["id"]]-x["etat"]))
+        for x,u,avant in zip(self.appareils,self.ids_capteurs,self._avant_capteurs):
+            if u in s.machines and x["etat"]<avant:
+                m=s.machines[u];m.objet.etat=max(0,m.objet.etat-(avant-x["etat"]))
         perte=max(0,self._avant_radiateurs-self.radiateurs)
         if perte and self.ids_radiateurs:
             u=self.ids_radiateurs[self._de("radiateur3d",self.t)%len(self.ids_radiateurs)]
@@ -451,7 +466,7 @@ class Combat3D(Bataille):
             dr=self.carriere.drones_3d[self._ids_drones[id(p)]]
             dr["reserve"]=max(0.,dr["reserve"]-dv)
         self._secouer_drones(dv*1000/G)
-        self.eclaire=m=="eclairage" and bool(self.flotte) and e.distance(cible)<30000
+        self.eclaire=m=="eclairage" and bool(self.yeux_drones()) and e.distance(cible)<30000
 
     def rappel_apres_combat(self,secondes):
         if not self.fin or self._drones_amarres or not self.flotte:return
