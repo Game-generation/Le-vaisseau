@@ -5,7 +5,7 @@ vitesse ; plus de leurres, moins de charge. Le résultat s'emploie partout où l
 """
 
 from functools import cached_property
-from math import log
+from math import log, sqrt
 
 from .catalogue import OBJETS, Objet
 from .drones import Refus
@@ -13,6 +13,9 @@ from .drones import Refus
 VOL = 25                 # km/s de vol de jeu pour un km/s de réserve : les distances du combat sont, elles aussi, raccourcies
 AUTONOMIE = 240          # secondes pendant lesquelles une munition vit
 G = 9.81
+FURTIF_MAX = 850         # une peau et une couche de peinture : on ne disparaît jamais tout à fait
+JET = 1.0                # km/s : ce que ses petits jets de gaz froid donnent à toute munition, une seule fois
+TOURNER = 24             # s : ce qu'il lui faut alors pour se retourner
 
 
 class Munition:
@@ -35,7 +38,7 @@ class Munition:
         self.nez = [OBJETS[x] for x in self.pieces if "canal" in OBJETS[x].details]
         if not self.nez:
             raise Refus("Sans nez, elle ne trouvera personne.")
-        prises = sum(x.get("prises", 1) for x in v) - 1
+        self.prises = prises = sum(x.get("prises", 1) for x in v) - 1
         if prises > self.corps["places"]:
             raise Refus(f"Il faut {prises} places, ce corps en a {self.corps['places']}.")
         self.charge = OBJETS[self.pieces[self._charge]]
@@ -59,6 +62,16 @@ class Munition:
         return round(self.moteur["ejection"] * log(self.masse / (self.masse - self.ergols)) / 1000, 2)
 
     @property
+    def gaz(self):
+        """km/s que ses jets froids lui donnent sans rien allumer."""
+        return JET + self._somme("gaz") / 1000
+
+    @property
+    def tourner(self):
+        """Secondes pour se retourner bout pour bout : plus de gaz, moins de temps."""
+        return round(TOURNER / sqrt(self.gaz / JET))
+
+    @property
     def regime(self):
         return self.charge.details.get("politique")
 
@@ -74,6 +87,8 @@ class Munition:
         valeurs = {"degats": round(degats * (1.25 if self.tetes > 1 else 1)), "portee": vitesse * AUTONOMIE, "vol": vitesse, "cadence": 1, "munitions": 1, "chaleur": 3, "masse": self.masse, "kw": 1,
                    "vue": max(x.valeurs["vue"] for x in self.nez) + self._valeurs[self._charge].get("vue", 0), "tetes": self.tetes, "passes": 1 + self._somme("passes"), "acceleration": round(self.acceleration)}
         valeurs |= {k: n for k in ("tri", "pointage", "leurres", "furtif") if (n := self._somme(k))}
+        if "furtif" in valeurs:
+            valeurs["furtif"] = min(FURTIF_MAX, valeurs["furtif"])
         genre = "brouilleur" if self.charge.details["famille"] == "impulsion" else "missile"
         details = {"genre": genre, "famille": self.charge.details["famille"], "sur": "dbs", "chercheur": "+".join(dict.fromkeys(x.details["canal"] for x in self.nez))}
         if self.regime:
