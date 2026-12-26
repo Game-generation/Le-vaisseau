@@ -37,6 +37,11 @@ def riche(modele, **etat):
     return c
 
 
+def a_portee(c):
+    """Le numéro de la première offre que ce vaisseau peut honorer."""
+    return next(n for n, m in enumerate(c.offres(), 1) if not T.obstacles(c, m))
+
+
 def prendre(c, type_, client):
     with patch("chantier.travaux.version", lambda cle, t, cadre: t):  # la version de la table
         c.choisie = json.loads(json.dumps(T._offre(c, type_, client)))
@@ -104,7 +109,7 @@ class Missions(unittest.TestCase):
 
     def test_renoncer_ou_mal_faire_se_paie(self):
         c = Carriere()
-        client = c.accepter(1)["client"]
+        client = c.accepter(a_portee(c))["client"]
         c.renoncer()
         self.assertEqual((c.choisie, T.contact(c, client)), (None, -T.CONTACT))
         c = Carriere()
@@ -117,6 +122,7 @@ class Missions(unittest.TestCase):
         self.assertEqual(c.eclats, 0)
 
     def test_une_quete_ne_vient_qu_une_fois_et_d_un_ami(self):
+        ancien_vaisseau(self)   # il est déjà dans la Ceinture, et peut en repartir
         c = Carriere()
         c.lieu, c.rang = "Ceinture", 1
         self.assertNotIn("noms_de_pallas", [m["type"] for m in T.offres(c)])
@@ -154,7 +160,7 @@ class Missions(unittest.TestCase):
 
     def test_un_client_peut_disparaitre_pendant_la_mission(self):
         c = Carriere()
-        client = c.accepter(1)["client"]
+        client = c.accepter(a_portee(c))["client"]
         c.contacts = {o: 0 for o in O.au(c.societe, "Terre")}
         del c.societe["orgs"][client]
         T.lier(c, client, 5)
@@ -333,8 +339,9 @@ class Flotte(unittest.TestCase):
 
     def test_ecrans(self):
         c = Carriere()
+        n = a_portee(c)
         for ligne, mot in (("missions", "propose"), ("vaisseaux", "aviso"), ("vaisseau aviso", "Il manque"), ("vaisseau amiral", "Modèles connus"), ("capitaine", "Grade suivant"),
-                           ("accepter 1", "Garant"), ("missions", "Acceptée"), ("renoncer", "rendue"), ("promotion", "première mission"), ("obtenir cargo", "Il vous manque"), ("embarquer cargo", "aucun autre"),
+                           (f"accepter {n}", "Garant"), ("missions", "Acceptée"), ("renoncer", "rendue"), ("promotion", "première mission"), ("obtenir cargo", "Il vous manque"), ("embarquer cargo", "aucun autre"),
                            ("restaurer cargo", "aucun autre"), ("vendre cargo", "aucun autre")):
             self.assertIn(mot, executer(c, ligne)[1], ligne)
         c = riche("aviso")

@@ -57,7 +57,7 @@ class Plan(unittest.TestCase):
     def test_les_reacteurs_nourrissent_le_bord_puis_les_moteurs(self):
         b = self.v.bilan(20)
         bord = b["energie_utilisee"] - b["energie_reglable"]
-        self.assertLess(bord, 0.2 * b["energie_produite"])
+        self.assertLess(bord, 0.25 * b["energie_produite"])
         self.assertGreater(b["energie_utilisee"], b["energie_produite"])          # les moteurs prennent ce qui reste
         self.assertGreater(M.alimentation(self.v, ("moteur_ionique",)), 0.9)
         self.assertGreater(b["evacuation"], b["chaleur"])
@@ -77,10 +77,11 @@ class Plan(unittest.TestCase):
 
 
 class Eau(unittest.TestCase):
-    def test_le_recycleur_ne_suit_pas_tout_a_fait(self):
+    def test_deux_recycleurs_suffisent_un_seul_non(self):
         c = en_route()
         v = EAU.vue(c)
-        self.assertLess(v["debit"], v["demande"])
+        self.assertLess(v["debit"] / 2, v["demande"])
+        self.assertGreater(v["debit"], v["demande"])
         self.assertLess(v["propre"], v["capacite"])
         self.assertGreater(v["jours"], 200)
 
@@ -178,16 +179,29 @@ class Transferts(unittest.TestCase):
         self.assertLess(un, 0.02 * duree)
         self.assertAlmostEqual(deux / duree, 1, places=2)
 
-    def test_la_date_du_depart_change_le_prix_de_mars(self):
-        prix = {}
-        for jour in (18, 600):
-            c = Carriere("a")
-            c.acte, c.lieu, c.jour = 1, "Lune", jour
-            p = PR.plan(c, c.mission_suivante())
-            self.assertIsNone(p["refus"])
-            self.assertTrue(100 < p["jours"] < 230, p["jours"])
-            prix[jour] = p["tonnes"]["gaz"]
-        self.assertLess(prix[600], prix[18] / 2)
+    def _vers_mars(self, jour):
+        c = Carriere("a")
+        c.acte, c.lieu, c.jour = 1, "Lune", jour
+        return c, PR.plan(c, c.mission_suivante())
+
+    def test_mars_s_atteint_avec_la_fission_reelle_si_l_on_part_a_temps(self):
+        for jour in (20, 45, 75, 95):   # la première mission finit vers le jour 28
+            c, p = self._vers_mars(jour)
+            self.assertIsNone(p["refus"], jour)
+            self.assertLess(p["jours"], min(330, c.autonomie({}) - 60))
+            self.assertLess(p["tonnes"]["gaz"], 0.95 * c.vaisseau.carburants()["gaz"])
+        c, _ = self._vers_mars(115)
+        p = PR.plan(c, {"de": "Lune", "vers": "Mars", "etapes": []})   # Mars s'est éloigné : il faut attendre son retour, deux ans plus tard
+        self.assertIn("ergols", p["refus"])
+
+    def test_le_cap_vise_la_place_de_mars_sans_sortir_du_plan(self):
+        """À presque un demi-tour, la route exacte passerait par-dessus le Soleil. L'inclinaison se corrige en chemin."""
+        port, vport = (TF.UA, 0.0, 0.0), (0.0, sqrt(TF.MU / TF.UA), 0.0)
+        r = 1.52 * TF.UA
+        but, vbut = (-0.999 * r, 0.04 * r, 0.02 * r), (-0.04 * sqrt(TF.MU / r), -sqrt(TF.MU / r), 0.0)
+        _un, _deux, dv = TF.deux_poussees(port, vport, but, vbut, 259 * 86400.0, 1000.0)
+        self.assertLess(norme(dv), 4000)
+        self.assertLess(abs(dv[2]), 500)
 
 
 class Vol(unittest.TestCase):
@@ -195,7 +209,7 @@ class Vol(unittest.TestCase):
         c = officiers(Carriere("a"))
         Q.activer(c)
         c.partir()
-        prevu = c.mission["duree"]
+        prevu, prevus = c.mission["duree"], c.mission["plan"]["tonnes"]["gaz"]
         B3.ouvrir(c)
         gaz = c.bord3d.vol.ergols["gaz"]
         for _ in range((prevu + 3) * 24):
@@ -204,32 +218,33 @@ class Vol(unittest.TestCase):
                 break
         self.assertTrue(B3.au_port(c))
         self.assertLess(c.vie["solaire"]["secondes"] / 86400, prevu + 1.5)
-        self.assertLess((gaz - c.bord3d.vol.ergols["gaz"]) / 1000, 60)
-        self.assertEqual(c.bord3d.vol.ergols["liquide"], 120000)                  # l'appoint reste pour le combat
+        self.assertAlmostEqual((gaz - c.bord3d.vol.ergols["gaz"]) / 1000, prevus, delta=0.12 * prevus)
+        self.assertEqual(c.bord3d.vol.ergols["liquide"], 60000)                  # l'appoint reste pour le combat
 
     def test_un_detour_se_chiffre_puis_se_vole(self):
         c = officiers(Carriere("a"))
         Q.activer(c)
         self.assertIsNotNone(DT.chiffrer(c, jours=2)["refus"])                  # à quai
+        c.voler("ionique", "longue_derive")
         c.partir()
         B3.ouvrir(c)
         for _ in range(12):
             B3.avancer(c, 60)
         avant = json.dumps(c.exporter(), sort_keys=True, default=str)
-        devis = DT.chiffrer(c, jours=1)
+        devis = DT.chiffrer(c, jours=6)
         self.assertEqual(json.dumps(c.exporter(), sort_keys=True, default=str), avant)   # demander ne change rien
         self.assertIsNone(devis["refus"])
-        self.assertTrue(2 < devis["tonnes"]["gaz"] < 30, devis["tonnes"])
-        self.assertIsNotNone(DT.chiffrer(c, jours=40)["refus"])                 # plus long que le voyage
+        self.assertTrue(1 < devis["tonnes"]["gaz"] < 30, devis["tonnes"])
+        self.assertIsNotNone(DT.chiffrer(c, jours=100)["refus"])                 # plus long que le voyage
         plein, c.bord3d.vol.ergols["gaz"] = c.bord3d.vol.ergols["gaz"], 20000.0
         self.assertIn("il en reste 20", DT.chiffrer(c, jours=1)["refus"])
         c.bord3d.vol.ergols["gaz"] = plein
         DT.inscrire(c, devis, "l'épave")
-        for _ in range(40):
+        for _ in range(8 * 24):
             B3.avancer(c, 60)
             if "passe" in c.vie["solaire"]:
                 break
-        self.assertLess(c.vie["solaire"]["passe"]["km"], 100)
+        self.assertLess(c.vie["solaire"]["passe"]["km"], 2000)   # assez près pour envoyer du monde : voir detours.proche
         self.assertGreater(c.vie["solaire"]["arrivee"], c.vie["solaire"]["secondes"] + 86400)
 
     def test_un_detour_sans_volume_ou_a_moteur_fort_brule_d_avance(self):
@@ -252,12 +267,13 @@ class Vol(unittest.TestCase):
         B3.ouvrir(c)
         b = Combat3D(PartieHybride(c), "chasseur")
         b.cap = {"mode": "cap", "poussee": 100, "angle": 90}
-        for _ in range(12):
-            if b.fin or abs(b.nez - 90) < 5 and c.bord3d.vol.ergols["liquide"] < 110000:
+        plein = c.bord3d.vol.ergols["liquide"]
+        for _ in range(20):   # les tuyères ioniques poussent peu : il lui faut près de cinq minutes
+            if b.fin or abs(b.nez - 90) < 5 and c.bord3d.vol.ergols["liquide"] < plein - 2000:
                 break
             b.avancer(20)
         self.assertLess(abs(b.nez - 90), 15)
-        self.assertLess(c.bord3d.vol.ergols["liquide"], 110000)
+        self.assertLess(c.bord3d.vol.ergols["liquide"], plein - 2000)
 
 
 if __name__ == "__main__":

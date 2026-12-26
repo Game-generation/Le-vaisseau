@@ -394,7 +394,7 @@ def _transferts(c, mission, a, y, m, vivres, tolere, ici=None, debit=1, lance=(0
     from .bord3d import PLEIN, _port
     p, v, jour = ici or (*_port(c, mission["de"], c.jour), c.jour)
     # Au port, la page et les missions reposent cent fois la même question.
-    cle = None if ici else (c.graine, mission["de"], mission["vers"], jour, round(a, 6), round(m, 1), y["ejection"], y["duree"], round(y["tonnes"], 1), vivres, debit, lance, *(round(tolere(h), 4) for h in (1, 30, 300, 3000)))
+    cle = None if ici else (*(round(x, 3) for x in (*p, *v, *_port(c, mission["vers"], jour)[0])), mission["de"], mission["vers"], jour, round(a, 6), round(m, 1), y["ejection"], y["duree"], round(y["tonnes"], 1), vivres, debit, lance, *(round(tolere(h), 4) for h in (1, 30, 300, 3000)))
     if cle in _DEJA:
         return {k: dict(z) for k, z in _DEJA[cle].items()}
     besoins = {}
@@ -422,17 +422,21 @@ def _transferts(c, mission, a, y, m, vivres, tolere, ici=None, debit=1, lance=(0
         return {"elan": coup, "jours": d, "jours_bord": d, "carburant": brule, "derive": 1 - (un + deux) / JOUR / d, "acceleration": min(a * k, tenue), "vitesse": max(un, deux) * force / LUMIERE, "poussee": max(un, deux) / 3600, "pousse": un / JOUR, "freine": deux / JOUR, "debit": k}
 
     delais = [0.2 * 1.06 ** i for i in range(int(log(DELAI_MAX / 0.2) / log(1.06)) + 1)]
+    def payable(d, k):
+        """Faux si même un moteur sans limite viderait les réservoirs à ce débit : inutile de chercher la route."""
+        return m * (1 - exp(-max(0.0, 0.7 * besoin(d) - lance[0]) * k / (y["ejection"] * 1000))) <= MARGE * y["tonnes"]
+
     # Au débit de base d'abord ; si rien ne passe, ou si rien n'est payé par les réservoirs, à puissance égale mais plus fort.
     r, sobres, k = [], [], 1.0
     while True:
-        essais = [z for d in delais if (z := route(d, k))]
+        essais = [z for d in delais if (payable(d, k) or not r and k >= debit) and (z := route(d, k))]
         sobres = [z for z in essais if z["carburant"] <= MARGE * y["tonnes"]]
         r = essais if sobres or not r else r
         if sobres or k >= debit:
             break
         k = min(debit, k * 1.3)
     if not r:
-        return {}
+        return _retenir(cle, {})
     peser = lambda poids: lambda z: z["jours"] * (1 + poids * (1 - z["derive"]))
     tenus = [z for z in sobres if z["jours"] <= vivres - 5]
     choix = {"continue": r[0], "derive": min(tenus or sobres or r, key=peser(2)), "longue_derive": min(tenus or sobres or r, key=peser(5))}
@@ -441,9 +445,13 @@ def _transferts(c, mission, a, y, m, vivres, tolere, ici=None, debit=1, lance=(0
     vite, k = (sobres or r)[0], k if sobres else debit
     while k < debit:
         k = min(debit, k * 1.3)
-        vite = next((z for d in delais if d < vite["jours"] and (z := route(d, k)) and z["carburant"] <= MARGE * y["tonnes"]), vite)
+        vite = next((z for d in delais if d < vite["jours"] and payable(d, k) and (z := route(d, k)) and z["carburant"] <= MARGE * y["tonnes"]), vite)
     if vite["debit"] > 1:
         choix["rapide"] = vite
+    return _retenir(cle, choix)
+
+
+def _retenir(cle, choix):
     if cle:
         if len(_DEJA) >= 200:
             _DEJA.clear()

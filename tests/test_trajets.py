@@ -265,7 +265,7 @@ class Choix(unittest.TestCase):
         c = partir("aviso", "Terre", "Mars")
         voler(c, 0.5)
         avant, vol = c.vie["solaire"]["arrivee"], c.bord3d.vol
-        vol.ergols = {k: v * 0.7 for k, v in vol.ergols.items()}
+        vol.ergols = {k: v * 0.45 for k, v in vol.ergols.items()}
         c.vie["solaire"].pop("compte", None)
         B3._guidage(c)
         s = c.vie["solaire"]

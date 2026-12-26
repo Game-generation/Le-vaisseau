@@ -19,6 +19,7 @@ from .conversions import choix as _c
 
 ECLAT = 8          # service gagné en un seul choix : à partir de là, c'est une action d'éclat
 OFFRES = 6         # par port, en plus de l'ordre en cours
+FAISABLES = 2      # au moins, à la portée du vaisseau, quand il y en a
 AU_MOINS = 2       # quand le monde ne demande rien
 PAR_NIVEAU = 0.5   # gain de plus par niveau
 CONTACT = 5        # ce que rapporte une mission tenue ; un abandon coûte autant
@@ -243,6 +244,18 @@ def exiger(c, m):
     return m
 
 
+_vols = {}   # pendant que l'on compose les offres d'un port, rien ne bouge : dix missions vers Mars, un seul calcul
+
+
+def _vol(c, m):
+    cle = (m["de"], m["vers"], str(m.get("troncons")), (m.get("etape") or {}).get("id"), m.get("passagers", 0), m.get("ua"), m.get("ravitaille"))
+    if "bord" not in _vols or _vols["bord"] is not c:
+        return c.plan(m)
+    if cle not in _vols:
+        _vols[cle] = c.plan(m)
+    return _vols[cle]
+
+
 def obstacles(c, m):
     """Ce qui met une mission hors de portée du vaisseau tel qu'il est, même en parfait état."""
     p = []
@@ -254,7 +267,7 @@ def obstacles(c, m):
     p += [f"il faut : {C.TUILES[x]['nom'].lower()}" for x in m.get("requis", ()) if not c.vaisseau.nombre(x)]
     if A.arme_refusee(c, m["vers"]):
         p.append(f"{m['vers']} refuse ce que vous avez en soute")
-    vol = c.plan(m)
+    vol = _vol(c, m)
     if not vol or vol["refus"]:
         p.append("trop loin pour vos réserves")
     return p
@@ -330,17 +343,23 @@ def force(c, niveau, onu):
 DETOUR = 240     # jours : au-delà, personne ne confie un travail ordinaire
 
 
-def _offre(c, type_, client, d=None):
+def _a_portee(c):
+    """Les ports où ce vaisseau peut aller. Sans affaire qui impose le trajet, on ne lui demande rien d'autre."""
+    return [l for l in A.ouverts(c) if l != c.lieu and not (_vol(c, {"de": c.lieu, "vers": l, "etapes": []}) or {"refus": True})["refus"]]
+
+
+def _offre(c, type_, client, d=None, ports=None):
     """d : ce que le monde demande (demandes.py). Sans lui, la destination et le lieu sont tirés au sort."""
     t, onu = TYPES[type_], _genre(c, client) == "onu"
     cadre = "habitat" if d and d["habitat"] else ("vaisseau", "habitat")[_tirage(c, type_, "cadre") % 2]
     t = version(type_, t, cadre)
-    ports = [l for l in A.ouverts(c) if l != c.lieu]
+    ports = ports or [l for l in A.ouverts(c) if l != c.lieu]
     vers = d["vers"] if d else ports[_tirage(c, type_, "vers") % len(ports)]
     rang = d["niveau"] if d else niveau(c, type_, onu or "quete" in t, t["grade"])
     h = next((h for h in B.escales(c.societe) if h["id"] == d["habitat"]), None) if d and d["habitat"] else _habitat(c, type_, client, vers, cadre)
     troncons = [max(0.003, B.trajet(c.societe, a, b, c.monde["mois"])) for a, b in ((c.lieu, h["id"]), (h["id"], vers))] if h else None
-    if h and ((c.plan({"de": c.lieu, "vers": vers, "troncons": troncons}) or {"refus": True})["refus"] or c.trajet({"de": c.lieu, "vers": vers, "troncons": troncons}) > DETOUR):
+    vol = _vol(c, {"de": c.lieu, "vers": vers, "troncons": troncons, "etape": {"id": h["id"]}, **{k: t[k] for k in ("passagers",) if k in t}}) if h else None
+    if h and (not vol or vol["refus"] or vol["jours"] > DETOUR):
         h = None  # trop loin pour ce vaisseau : on ne lui propose pas ce détour
     credits_, influence = gains(type_, rang, vers, c.lieu, sum(troncons) if h else None)
     nom, f = O.org(c.societe, client).nom, force(c, rang, onu)
@@ -366,13 +385,27 @@ def offres(c, sauf=()):
     sauf : évènements pour lesquels on cherche déjà un vaisseau autrement (evenements.py)."""
     if c.mission or not A.ouverts(c):
         return []
+    _vols["bord"] = c
+    try:
+        return _composer(c, sauf)
+    finally:
+        _vols.clear()
+
+
+def _composer(c, sauf):
     monde = [m for d in DE.besoins_du_monde(c, sauf) for m in [_offre(c, d["type"], d["client"], d)] if _genre(c, d["client"]) != "onu" or not obstacles(c, m)][:OFFRES]
     hasard = _au_hasard(c)
     quetes = [m for m in hasard if "quete" in TYPES[m["type"]]]
     autres = [m for m in hasard if m not in quetes and m["type"] not in {x["type"] for x in monde}]
     r = quetes + monde + autres[:max(0, AU_MOINS - len(monde))]
-    faisables = [m for m in autres if not obstacles(c, m)]
-    return r if not faisables or any(not obstacles(c, m) for m in r) else r + faisables[:1]
+    # Un capitaine doit pouvoir choisir : assez d'offres à sa portée, à la place des dernières qui ne le sont pas.
+    trop = [m for m in r if obstacles(c, m)]
+    manquent = FAISABLES - (len(r) - len(trop))
+    for m in [m for m in autres if m not in r and not obstacles(c, m)][:max(0, manquent)]:
+        if len(r) >= OFFRES and trop:
+            r.remove(trop.pop())
+        r.append(m)
+    return r
 
 
 def _au_hasard(c):
@@ -386,7 +419,8 @@ def _au_hasard(c):
         if clients:
             client = max(clients, key=lambda o: (contact(c, o) // 5 + _tirage(c, k, o) % 10, o))  # un contact pense à vous plus souvent
             possibles.append(("quete" not in t, -t["grade"] if _tirage(c, k) % 2 else 0, _tirage(c, k, "ordre"), k, client))
-    r, reste = [], [_offre(c, k, client) for *_, k, client in sorted(possibles)]
+    ports = _a_portee(c)
+    r, reste = [], [_offre(c, k, client, ports=ports) for *_, k, client in sorted(possibles)]
     for m in reste:
         if _genre(c, m["client"]) == "onu" and obstacles(c, m):
             continue  # l'ONU ne demande que ce que ce vaisseau peut faire
