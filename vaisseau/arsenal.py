@@ -17,6 +17,10 @@ EJECTION = 110                 # km/s de jeu : ce que rejette un moteur à liqui
 MUR = "canon_court"            # ce que toute tourelle sait porter
 # Ce que vaut chaque famille contre un missile, sur 1000.
 ARRETE = {"canon": 330, "grenaille": 300, "laser": 420, "micro_ondes": 250, "guide": 150, "rail": 150, "particules": 100, "neutre": 100}
+SEC = 300                      # kg d'un missile de série, réservoirs vides
+CHOC = 45                      # km/s : la vitesse d'arrivée ordinaire, celle des dégâts du catalogue
+CONTACT = ("missile", "percant")                    # ces têtes frappent : leur élan compte ; les autres agissent par ce qu'elles rayonnent
+OBUS = ("canon", "rail", "grenaille", "guide")
 PROPRE = "bord:"               # début de la clé des missiles dessinés à bord, voir missiles.py
 COULEURS = {"coque": "la coque", "modules": "un module", "electronique": "l'électronique", "equipage": "l'équipage"}
 
@@ -26,6 +30,7 @@ SERIE = {
     "penetrant": {"nom": "Missile de série", "techno": None, "acc": .5, "dv": 45, "eclate": 0, "degats": 200, "tetes": 1, "famille": "missile", "chercheur": ["thermique"], "texte": "il doit toucher : la défense a toute la course pour l'arrêter"},
     "leurre": {"nom": "Porte-échos", "techno": None, "acc": .5, "dv": 45, "eclate": 0, "degats": 0, "tetes": 1, "faux": 4, "famille": "missile", "texte": "aucune charge, quatre échos : il use la défense d'en face"},
     "brouilleur": {"nom": "Porte-brouilleur", "techno": "brouillage_cible", "acc": .5, "dv": 45, "eclate": 0, "degats": 0, "tetes": 1, "gene": 180, "famille": "missile", "texte": "il part avec la salve et aveugle ce qui la vise"},
+    "sosie": {"nom": "Sosie", "techno": "leurres_actifs", "acc": .02, "dv": 4, "eclate": 0, "degats": 0, "tetes": 0, "sosie": True, "famille": "missile", "texte": "un faux vaisseau : il s'écarte et se laisse suivre à votre place. Il part seul de son tube"},
 }
 
 
@@ -35,7 +40,18 @@ def _missile(id_, munition=None, fiche=None):
     v = f["vitesse"]
     vol = {"acc": round(VOL * fiche.acceleration * G / 1000, 2), "dv": round(VOL * fiche.reserve, 1), "ejection": VOL * fiche.moteur["ejection"] / 1000, "gaz": fiche.gaz, "tourner": fiche.tourner} if fiche else {}
     return {"nom": o.nom, "acc": .5 if v < 200 else 1.0, "dv": round(min(110, max(28, 45 * sqrt(v / 83)))), "eclate": 900 if f["famille"] == "tete_laser" else 0, "degats": round(f["degats"] * MISSILE),
-            "tetes": f["tetes"], "faux": f["leurres"], "passes": f["passes"], "furtif": f["furtif"], "famille": f["famille"], "chercheur": f["chercheur"], "politique": o.details.get("politique"), "texte": o.usage, **vol}
+            "tetes": f["tetes"], "faux": f["leurres"], "passes": f["passes"], "furtif": f["furtif"], "famille": f["famille"], "chercheur": f["chercheur"], "politique": o.details.get("politique"), "sec": fiche.masse - fiche.ergols if fiche else SEC, "texte": o.usage, **vol}
+
+
+def elan_missile(m, vitesse):
+    """Ce que valent les dégâts d'un missile à cette vitesse d'arrivée (km/s), 1 pour l'ordinaire. La moitié vient de la charge,
+    l'autre de la masse sèche fois le carré de la vitesse ; au-delà du double, il traverse sans rien donner de plus."""
+    return min(2.0, .5 + .5 * m.get("sec", SEC) / SEC * (vitesse / CHOC) ** 2) if m["famille"] in CONTACT else 1.0
+
+
+def elan_obus(a, rapproche):
+    """La même chose pour un obus : sa vitesse, plus celle à laquelle la cible vient à sa rencontre. a : voir arme()."""
+    return max(.25, min(2.0, (max(0, a["vitesse"] + rapproche) / a["vitesse"]) ** 2)) if a["famille"] in OBUS and a["vitesse"] else 1.0
 
 
 def enregistrer(id_, plan):
@@ -147,6 +163,8 @@ def charger(total, charges, voulu=None):
             reste -= r[k]
     if not r:
         r["leurre"] = total // 6
+        if "sosie" in charges:
+            r["sosie"] = min(2, total // 10)
         if "brouilleur" in charges:
             r["brouilleur"] = total // 8
         reste = total - sum(r.values())

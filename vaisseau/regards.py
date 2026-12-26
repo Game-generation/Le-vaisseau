@@ -11,13 +11,22 @@ from math import hypot, sqrt
 from objets import detection as D
 from objets.catalogue import OBJETS
 
+from .arsenal import MISSILES
+from .veille import BROUILLAGES, percer
+
 REGARD = 30              # secondes entre deux regards : une chance vaut pour un regard, pas pour une seconde
 PERDUE = 90              # secondes sans rien voir avant de perdre la piste
 OEIL_DE_SERIE = "veille_froide"
 VIEILLE_OPTIQUE = 0.7    # part de la portée qu'atteint l'optique de série, faute de vrai détecteur
 OUVERTURE_TETE = 300     # km : là où une munition ouvre les yeux
 VUE_TETE = 900           # km : ce que voit la tête chercheuse ordinaire d'une cible ordinaire
+GENRES_LEURRES = {   # canaux : ce que trompe ce largage ; force : ce qu'il vaut là, sur 1000 ; duree : s, None pour celle du lot
+    "complet": {"nom": "leurres complets", "canaux": None, "force": 1000, "duree": None, "texte": "un peu de tout, assez longtemps"},
+    "feux": {"nom": "feux", "canaux": ("thermique", "optique"), "force": 1700, "duree": 40, "texte": "contre les têtes qui cherchent la chaleur, 40 secondes"},
+    "paillettes": {"nom": "paillettes", "canaux": ("radar",), "force": 1700, "duree": 40, "texte": "contre les têtes radar, 40 secondes"},
+}
 DUREE = {None: 90, "simple": 90, "calibre": 300, "algorithme": 420, "mouvant": 420}   # ce que dure un largage
+SOSIE = {"duree": 900, "acc": .02, "pousse": 180, "thermique": 450}    # s, km/s², s : à 2 g pendant trois minutes, il finit à 3,6 km/s de nous ; ce qu'il rayonne
 IA_ADVERSE = {"chasseur": 500, "corsaire": 350, "drones": 750, "pirate": 100, "barrage": 400}
 RADIATEURS = {"sortis": "sortis", "rentres": "rentrés", "orientes": "orientés"}
 NOMS = {"thermique": "chaleur", "optique": "reflet", "radar": "écho radar", "emissions": "émissions", "sillage": "sillage", "neutrinos": "neutrinos"}
@@ -63,6 +72,22 @@ class Fantome:
         return hypot(autre.x - self.x, autre.y - self.y)
 
 
+class Sosie(Fantome):
+    """Un faux vaisseau : il part d'ici sur notre élan, s'écarte en poussant, et rayonne ce que rayonne un vaisseau ordinaire."""
+
+    def __init__(self, id_, m, t, lot, cote):
+        super().__init__(m, t)
+        self.id, self.lot, self.fin = id_, lot, t + SOSIE["duree"]
+        v = hypot(m.vx, m.vy) or 1
+        self.ax, self.ay = -m.vy / v * cote * SOSIE["acc"], m.vx / v * cote * SOSIE["acc"]
+
+    def glisser(self, t):
+        if t - self.t <= SOSIE["pousse"]:
+            self.vx += self.ax
+            self.vy += self.ay
+        super().glisser()
+
+
 class Regards:
     """La part de Bataille qui voit et se cache. « nous » : ce que nous savons de lui ; « lui » : ce qu'il sait de nous."""
 
@@ -75,6 +100,8 @@ class Regards:
         self._doute_lui = self._doute_nous = False           # un point dans le ciel n'est pas une piste : il en faut deux de suite
         self.vu_lui = self.vu_nous = 0                        # dernière seconde où chacun a vu l'autre
         self.lot_lui, self.lot_lui_t = None, 0
+        self.leurres_genre, self.sosies, self.dupe, self._sosies_lances = "complet", [], None, 0   # dupe : le sosie qu'il prend pour nous
+        self.chaud_lui = 400.0                                # sa chaleur : ses tirs et ses moteurs la font monter
         self._lots_lui = 1 if self.vision_lui["leurres"] else 0
 
     # --- Signatures ------------------------------------------------------------------------------
@@ -83,16 +110,21 @@ class Regards:
 
     def allure(self):
         """Ce que notre vaisseau montre, tel que le lit detection.signature."""
-        return {"poussee": self.cap["poussee"], "chaleur": self.chaleur, "radiateurs": self.ordres["radiateurs"], "actif": False, "brouille": self.brouiller,
-                "profil": self.posture == "profil", "modules": self.vision["ombres"], "emet": (D.emission(self._actifs(self.vision)) or 400) if self.actif else 0}
+        return {"poussee": self.cap["poussee"] * self.jet_montre(), "chaleur": self.chaleur, "radiateurs": self.ordres["radiateurs"], "actif": False,
+                "profil": self.posture == "profil", "modules": self.vision["ombres"], "emet": self.emissions()}
+
+    def emissions(self):
+        """Ce que nous disons au ciel : les actifs allumés, et le brouillage."""
+        allumes = [x["objet"] for x in self.appareils if self._est_actif(x) and self._sert(x)]
+        return (D.emission(allumes) or 400 if self.actif else 0) + (BROUILLAGES[self.brouillage_mode]["emet"] if self.brouiller else 0)
 
     def signature(self):
         return D.signature(self.allure(), True, self.vision["sues"])
 
     def signature_lui(self):
         v = self.vision_lui
-        return D.signature({"poussee": 100 if self.acc_lui > self.f["acc"] / 2000 else 30 if self.acc_lui else 0, "chaleur": 500, "modules": v["ombres"],
-                            "emet": D.emission(self._actifs(v)) if self._il_eclaire() else 0})
+        return D.signature({"poussee": (100 if self.acc_lui > self.f["acc"] / 2000 else 30 if self.acc_lui else 0) * self.jet_lui, "chaleur": min(1000, self.chaud_lui), "modules": v["ombres"],
+                            "emet": D.emission(self._actifs(v)) if self._il_eclaire() else 0, "brouille": self.armes == "brouilleurs"})
 
     def _il_eclaire(self):
         """Il n'allume son radar que s'il nous a perdus, ou de près."""
@@ -114,10 +146,18 @@ class Regards:
     def _regarder(self):
         self._trace_lui.glisser()
         self._trace_nous.glisser()
-        if not self.vision["etape"] or self.t % REGARD:
+        if self.t % REGARD:
+            return
+        vues, parallaxe = self._nos_vues(self.signature_lui())
+        self._affiner(vues, parallaxe)
+        self._croire_aux_sosies()
+        if not self.vision["etape"]:
             return
         d = self.distance()
-        chance = self._chance(self.vision, self.actif, self.signature_lui(), d) * self._part("capteurs") // 1000
+        rate = 1.0
+        for chance, _, _ in vues:
+            rate *= 1 - chance
+        chance = round(1000 * (1 - rate)) * self._part("capteurs") // 1000
         vu = self.eclaire or self._reussit(chance, "voir", self.t)
         if vu and (not self.piste_lui or self._doute_lui or self.eclaire):
             self._le_revoir()
@@ -129,7 +169,7 @@ class Regards:
         elif self.t - self.vu_lui >= PERDUE:
             self.piste_lui = self._trace_lui
             self._noter(f"Contact perdu : le {self.lui['nom']} ne montre plus rien. Il court peut-être encore tout droit.")
-        vus = self._reussit(self._chance(self.vision_lui, self._il_eclaire(), self.signature(), d, 500 if self.brouiller else 0), "vus", self.t)
+        vus = self._reussit(self._chance(self.vision_lui, self._il_eclaire(), self.signature(), d, percer(self._bruit(), d)), "vus", self.t)
         if vus and (not self.piste_nous or self._doute_nous):
             self._etre_vus()
         elif vus or self.piste_nous:
@@ -143,8 +183,12 @@ class Regards:
             self.piste_lui, self._doute_lui = None, False
             self._noter(f"Contact : nous suivons de nouveau le {self.lui['nom']}.")
 
-    def _etre_vus(self):
+    def _etre_vus(self, tir=False):
+        """tir : nous avons ouvert le feu. Un sosie ne tire pas : il sait lequel est le vrai."""
         self._doute_nous = False
+        if tir and self.dupe:
+            self.dupe = None
+            self._noter("Nos tirs nous désignent : il laisse le sosie.")
         self.vu_nous, self.piste_nous, self._trace_nous = self.t, None, Fantome(self.nous, self.t)
 
     # --- Ce que chacun croit --------------------------------------------------------------------------
@@ -154,7 +198,7 @@ class Regards:
 
     def _pour(self, salve):
         """Ce que poursuit une salve : la cible suivie, ou son fantôme."""
-        return self.cible() if salve.camp == "nous" else self.piste_nous or self.nous
+        return self.cible() if salve.camp == "nous" else self.dupe or self.piste_nous or self.nous
 
     def flou_lui(self):
         """Rayon, en km, où il peut se trouver si nous l'avons perdu."""
@@ -176,10 +220,20 @@ class Regards:
         lot = self.lot()
         return DUREE[lot["niveau"] if lot else None]
 
-    def leurre(self):
-        """Chance, sur 1000, qu'un missile prenne un de nos leurres pour nous, en ce moment."""
+    def leurre(self, missile=None):
+        """Chance, sur 1000, qu'un missile prenne un de nos leurres pour nous, en ce moment. Un feu ne trompe pas un radar :
+        missile dit lequel arrive ; None : un missile qui cherche ce que ce largage imite."""
         if self.leurres_jusqu < self.t:
             return 0
+        g = GENRES_LEURRES[self.leurres_genre]
+        if g["canaux"] is None:
+            return self._leurre_complet()
+        sens = MISSILES[missile].get("chercheur") or ["thermique"] if missile else g["canaux"]
+        # Une tête à plusieurs sens compare : il faut les tromper tous.
+        part = (sum(c in g["canaux"] for c in sens) / len(sens)) ** 2
+        return min(850, round(min(700, 400 * self._part("leurres") // 1000) * g["force"] / 1000 * part))
+
+    def _leurre_complet(self):
         lot = self.lot()
         if not lot:
             return min(700, 400 * self._part("leurres") // 1000)
@@ -194,6 +248,43 @@ class Regards:
             self._lots_lui -= 1
             self.lot_lui, self.lot_lui_t = D.leurres(self.vision_lui["leurres"]), self.t
             self._noter(f"Le {self.lui['nom']} se dédouble : {self.lot_lui['nombre'] + 1} échos pareils.")
+
+    # --- Le sosie : un leurre qui vole --------------------------------------------------------------------
+    def _lancer_sosie(self):
+        self._sosies_lances += 1
+        lot = {**(self.lot() or {"nom": "sosie", "niveau": "simple"}), "nombre": 1}
+        self.sosies.append(Sosie(f"S{self._sosies_lances}", self.nous, self.t, lot, 1 if self._de("sosie", self._sosies_lances) % 2 else -1))
+        self._noter(f"Sosie S{self._sosies_lances} lancé : il s'écarte et rayonne comme un vaisseau. Plus nous sommes discrets, mieux on y croit.")
+
+    def credit_sosie(self, s):
+        """Chance, sur 1000, qu'il prenne ce sosie pour nous. Un vaisseau bien plus chaud que son sosie se trahit."""
+        v = self.vision_lui
+        credit = D.credibilite(s.lot, self.t - s.t, v.get("ia", 0), len(D.canaux(v["yeux"])), self._part("ia"))
+        semblant = min(1, SOSIE["thermique"] / max(1, self.signature()["thermique"]))
+        return round((1000 - D.part_sur_le_vrai(s.lot, credit)) * semblant * (0 if self.actif or self.brouiller else 1))
+
+    def _croire_aux_sosies(self):
+        """À chaque regard, il choisit de nouveau lequel suivre."""
+        avant, self.dupe = self.dupe, None
+        for s in self.sosies:
+            credit = self.credit_sosie(s)
+            if self._reussit(min(900, credit * 3 // 2) if s is avant else credit, "sosie", s.id, self.t):
+                self.dupe = s
+                break
+        if self.dupe is not avant:
+            self._noter(f"Le {self.lui['nom']} suit {self.dupe.id} à notre place." if self.dupe else f"Le {self.lui['nom']} ne croit plus à {avant.id}.")
+
+    def _voler_sosies(self):
+        for s in list(self.sosies):
+            s.glisser(self.t)
+            if self.t > s.fin:
+                self._perdre_sosie(s, "à bout de souffle, il s'éteint")
+
+    def _perdre_sosie(self, s, comment):
+        self.sosies.remove(s)
+        if self.dupe is s:
+            self.dupe = None
+        self._noter(f"{s.id} : {comment}.")
 
     def leurre_lui(self):
         if not self.lot_lui or self.t - self.lot_lui_t > DUREE[self.lot_lui["niveau"]]:
@@ -213,6 +304,7 @@ class Regards:
                 "signature": [{"nom": NOMS[c], "force": x} for c, x in sig.items()] if n >= 2 else [],
                 "yeux": [{"nom": OBJETS[x].nom, "canal": NOMS[OBJETS[x].details["canal"]], "actif": OBJETS[x].details["mode"] == "actif",
                           "portee": D.distance_detection(x, {c: D.REFERENCE for c in NOMS}, self.vision["sues"])} for x in self.vision["yeux"]] if n >= 2 else [],
+                "leurres_genre": self.leurres_genre if self.leurres_jusqu >= self.t else None, "sosies": [{"id": s.id, "x": s.x, "y": s.y, "reste": s.fin - self.t, "suivi": s is self.dupe} for s in self.sosies],
                 "ombres": [OBJETS[x].nom for x in self.vision["ombres"]],
                 "leurres": lot["nom"] if lot else "leurres simples", "leurre": self.leurre(),
                 "radiateurs": {k: v for k, v in RADIATEURS.items() if k != "orientes" or self.peut_orienter()}, "silence": max(0, self.force.get("machines", 0) - self.t) if self.silencieux() else 0}
