@@ -53,6 +53,12 @@ class Table(unittest.TestCase):
         self.assertLess(charge.acceleration, nu.acceleration)
         self.assertLess(charge.reserve, nu.reserve)
 
+    def test_la_peinture_cache_moins_que_la_peau(self):
+        def furtif(*plus):
+            return Munition(["corps_long", *AIGUILLE[1:], *plus], ()).objet.valeurs.get("furtif", 0)
+        self.assertTrue(0 == furtif() < furtif("peinture_munition") < furtif("peau_munition") < furtif("peinture_munition", "peau_munition") < 1000)
+        self.assertLess(furtif(*["peinture_munition"] * 4), 1000)
+
     def test_les_jets_froids_le_tournent_et_le_postent_mieux(self):
         m = Munition([*AIGUILLE, "jets_froids"], ())
         self.assertGreater(m.gaz, JET)

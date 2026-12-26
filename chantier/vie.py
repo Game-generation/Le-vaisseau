@@ -58,8 +58,8 @@ TACHES = {
     "rondes": _t("Rondes", "securite", ("credits", 100), "Une cargaison est ouverte sans que l'on sache par qui.", "faire la ronde sans lampe, pour s'habituer", base=1.2),
     "alertes": _t("Exercices d'alerte", "securite", ("moral", 4), "Une fausse alerte tourne à la bousculade.", "enfiler un scaphandre en moins d'une minute", base=0.5, personne=0.03),
     "abordage": _t("Entraînement à l'abordage", "securite", ("fatigue", 5), "Les gestes de l'abordage se perdent.", "franchir un sas dans le noir", personne=0.04, quand=((), 20)),
-    "armes": _t("Entretien des armes", "armement", ("use", "arme"), "Une arme s'enraye au test.", "démonter une culasse les yeux fermés", tuile=1.5, quand=(("antimissile", "arme", "lance_missiles"), 0)),
-    "tir": _t("Simulation de tir", "armement", ("fatigue", 5), "L'équipe de tir perd ses réflexes.", "battre le record du simulateur", base=1.5, quand=(("antimissile", "arme", "lance_missiles"), 20)),
+    "armes": _t("Entretien des armes", "armement", ("use", "arme"), "Une arme s'enraye au test.", "démonter une culasse les yeux fermés", tuile=1.5, quand=(("antimissile", "arme", "lance_missiles", "affut_missiles"), 0)),
+    "tir": _t("Simulation de tir", "armement", ("fatigue", 5), "L'équipe de tir perd ses réflexes.", "battre le record du simulateur", base=1.5, quand=(("antimissile", "arme", "lance_missiles", "affut_missiles"), 20)),
     # Science, réseaux, et tous
     "mesures": _t("Relevés scientifiques", "science", ("credits", 100), "Des mesures promises à une université manquent.", "attendre un éclair de rayon cosmique", base=1.5, quand=(("capteur",), 15)),
     "reseaux": _t("Audit des réseaux", "piratage", ("jours", 1), "Un programme inconnu occupait un coin de la mémoire.", "lire des lignes de code comme un journal intime", base=1.5, quand=((), 12)),
