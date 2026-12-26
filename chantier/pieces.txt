@@ -91,6 +91,7 @@ miroir_annihilation | pousse avec la lumière de l'annihilation | 8.0 | -200..90
 magasin_munitions | garde les missiles, antimissiles et leurres de réserve à l'abri de la chaleur | 6.0 | -20..50 | 600 |
 arme | tire sur ce qui approche | 4.0 | -120..150 | 450 | au_local=0 informatique=1
 lance_missiles | lance des missiles, et garde ceux qui sont prêts | 7.0 | -80..90 | 500 | au_local=0 informatique=1
+affut_missiles | pointe ses deux tubes vers la cible sans tourner le vaisseau | 2.0 | -60..90 | 600 | au_local=0 informatique=1
 antimissile | arrête les missiles avant l'impact | 3.0 | -120..120 | 400 | au_local=0 informatique=1
 lance_leurres | largue des leurres qui détournent les missiles | 2.0 | -60..90 | 500 |
 
