@@ -8,6 +8,7 @@ euros d'aujourd'hui.
 
 # densite : t/m3 ; resistance : part d'un choc absorbée ; conduction : rendement
 # d'un radiateur ; prix : crédits par tonne ; niveau : chantier minimal.
+from technologies.calendrier import DEPART
 from technologies.catalogue import TECHNOS
 
 from . import modeles_moteurs as MM
@@ -275,14 +276,14 @@ NOMS = ("Abadi", "Berg", "Costa", "Diallo", "Eriksen", "Ferri", "Gupta", "Haddad
         "Petit", "Rahimi", "Silva", "Tanaka", "Weber")
 
 NOM_VAISSEAU = "La Parole"
-PROLOGUE = """\
+PROLOGUE = f"""\
 2151. Un ordre d'évacuation parvient à la station Pallas. La voix, l'image et la
 signature sont celles du commandant. Tout est faux. 1 312 personnes ouvrent les
 sas sur le vide. C'est l'Incident.
 
 Depuis, l'ONU ne confie plus certaines nouvelles à un signal. Elle les scelle, les
 charge à bord d'un vaisseau, et un équipage humain vient les dire en personne.
-2155. Vous prenez le commandement de l'un de ces vaisseaux garants : La Parole.
+{DEPART[0]}. Vous prenez le commandement de l'un de ces vaisseaux garants : La Parole.
 Il porte des nouvelles, et ceux dont la vie en dépend."""
 
 # Plan imposé du premier vaisseau. Proue à gauche, moteurs à droite.

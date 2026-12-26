@@ -376,7 +376,7 @@ def _bouts(c, mission):
 def _route(c, bouts, essais):
     """Distances de chaque tronçon, en partant aujourd'hui. essais : (ua, jours) d'un premier calcul, ou None ; la durée varie comme la racine de la distance.
     Le vaisseau garde la vitesse du monde qu'il quitte et prend celle du monde qu'il rejoint : la distance qui compte est celle de mi-parcours."""
-    quand, r = O.mois_du_jour(c.jour), []
+    quand, r = O.mois_du_jour(c.societe, c.jour), []
     for a, b, x in zip(bouts, bouts[1:], essais):
         if x:
             ua, mois = x[0], x[1] / H.MOIS
@@ -513,6 +513,8 @@ def plans(c, mission, appoint=None):
             if not all(vols) or allure == "reserves" and not any(z["derive"] for z in vols):
                 continue  # rien à brûler, ou assez pour pousser tout le long : c'est la poussée continue
             manque = [_refus(c, mission, x, allure, max(z["vitesse"] for z in vols))]
+            if orbites == {} and allure in ("continue", "derive", "longue_derive", "reserves"):
+                manque.append("aucune route à cette date, avec cette poussée")   # la ligne droite ne vaut que comme ordre de grandeur
             pousse = max(vols[0]["acceleration"], fusion["poussee"] / m)  # on quitte le port avec le plus fort des deux
             # Une vraie orbite part d'une station haute, au bord du puits de la planète, et y arrive : c'est ce que le vol fait. Il ne reste que l'accostage.
             sortie, entree = (ACCOSTAGE / 24, ACCOSTAGE / 24) if vrai else (manoeuvre(mission.get("de", c.lieu), pousse), manoeuvre(mission.get("vers", c.lieu), pousse))
@@ -847,6 +849,63 @@ def surveiller(c):
     c.noter(f"{PROPULSIONS[plan['moteur']]['nom']} : {perte}. " + (f"On passera devant {m['contenu']['vers']} sans pouvoir s'arrêter, puis il faudra revenir : {retard} jour(s) de plus." if x else f"On dérive. Un remorqueur arrive, dans {retard} jour(s)."))
 
 
-def fenetres(c, de, vers, jours=800, pas=20):
-    """[(jours à attendre, ua)] : la distance entre deux ports selon la date du départ."""
-    return [(j, round(max(PROCHE, O.distance(c.societe, de, vers, O.mois_du_jour(c.jour + j))), 3)) for j in range(0, jours + 1, pas)]
+def prochain_depart(c, mission, jours=800, pas=5):
+    """Dans combien de jours ce vaisseau, chargé comme aujourd'hui, pourra faire ce voyage. 0 : tout de suite. None : pas avant `jours`.
+    Les planètes tournent, et la Lune aussi : une route fermée aujourd'hui peut s'ouvrir dans quelques semaines, ou dans deux ans."""
+    cle = (c.graine, mission["de"], mission["vers"], str(mission.get("troncons")), mission.get("ua"), mission.get("passagers", 0), c.jour, round(masse(c)), round(c.autonomie(mission)))
+    if cle not in _DEPARTS:
+        if len(_DEPARTS) >= 50:
+            _DEPARTS.clear()
+        jour, elans = c.jour, [_elan_de_route(c, k) for k in moteurs(c.vaisseau)]
+        budget, vivres, direct = max(elans, default=0.0), c.autonomie(mission), not mission.get("ua") and not mission.get("troncons") and mission["de"] != mission["vers"]
+        try:
+            for attente in range(0, jours + 1, pas):
+                c.jour = jour + attente
+                if direct and 0.7 * _moindre_elan(c, mission, vivres) > budget:
+                    continue   # très loin du compte : inutile de chercher la route
+                if any(not p["refus"] for p in plans(c, mission)):
+                    break
+            else:
+                attente = None
+        finally:
+            c.jour = jour
+        _DEPARTS[cle] = attente
+    return _DEPARTS[cle]
+
+
+def meilleur_depart(c, mission, jours=800, pas=20):
+    """Dans combien de jours, à peu près, ce trajet demandera le moins d'élan. Sans regarder le vaisseau, donc vite."""
+    if mission.get("ua") or mission.get("troncons") or mission["de"] == mission["vers"]:
+        return None
+    cle = (c.graine, mission["de"], mission["vers"], c.jour, "au mieux")
+    if cle not in _DEPARTS:
+        jour, elans = c.jour, []
+        try:
+            for attente in range(0, jours + 1, pas):
+                c.jour = jour + attente
+                elans.append((_moindre_elan(c, mission, 450), attente))
+        finally:
+            c.jour = jour
+        _DEPARTS[cle] = min(elans)[1]
+    return _DEPARTS[cle]
+
+
+_DEPARTS = {}
+
+
+def _elan_de_route(c, k):
+    """m/s que ce moteur peut donner avec tout ce qu'il y a dans ses réservoirs. inf s'il n'en a pas besoin."""
+    y, m = caracteristiques(c, k), masse(c)
+    return y["ejection"] * 1000 * log(m / (m - min(MARGE * y["tonnes"], 0.95 * m))) if y["carburant"] and k not in SANS_PORT else inf
+
+
+def _moindre_elan(c, mission, vivres):
+    """m/s qu'il faudrait au moins, à un moteur sans limite, pour partir aujourd'hui et arriver avant la fin des vivres."""
+    from .bord3d import _port
+    p, v = _port(c, mission["de"], c.jour)
+    r, d = inf, 1.0
+    while d < max(2, vivres):
+        port, vport = _port(c, mission["vers"], c.jour + d)
+        r = min(r, 1000 * sum(TF.deux_poussees(tuple(p), tuple(v), tuple(port), tuple(vport), d * JOUR, 1000.0)[:2]))
+        d *= 1.2
+    return r

@@ -4,6 +4,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
+from technologies.calendrier import ANNEE_DE_DEPART
 from technologies.conditions import CADRES, CONDITIONS, LOIS, remplies
 from technologies.bord import APERCU_DEPART, COMPRISE, UTILISEE, Bord, Refus
 from technologies.catalogue import DOMAINES, INSTALLATIONS, MONDE, SPECIFIQUES, TECHNOS, VAISSEAU, favorable, libelle_effet
@@ -280,8 +281,8 @@ class Etoiles(unittest.TestCase):
         for g in GRAINES:
             n = Monde(Arbre(g)).nefs[0]
             self.assertGreaterEqual(n["vitesse"], 0.10)
-            self.assertTrue(2155 <= n["depart"] < 2156)
-            self.assertTrue(2180 < n["arrivee"] < 2203, n)
+            self.assertTrue(0 <= n["depart"] - ANNEE_DE_DEPART < 1)
+            self.assertTrue(24 < n["arrivee"] - ANNEE_DE_DEPART < 48, n)
             self.assertEqual(n["but"], "Alpha du Centaure")
 
     def test_les_suivantes_attendent_et_accelerent(self):
@@ -332,7 +333,7 @@ class Civilisation(unittest.TestCase):
             m.elan = lambda t: 5
             m.connues |= {x: (0, "Terre") for x in m.arbre.requis[id_]}
             self.assertEqual(m.chance(id_), 0)
-            m.mois = (annee - 2155) * 12
+            m.mois = round((annee - ANNEE_DE_DEPART) * 12)
             self.assertGreater(m.chance(id_), 0)
 
     def test_adoption_progressive(self):

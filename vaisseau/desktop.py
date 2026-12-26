@@ -18,7 +18,7 @@ from PySide6.QtWidgets import (
     QTreeWidgetItem, QStackedWidget,
 )
 
-from chantier import bord3d as B3
+from chantier import bord3d as B3, histoire as H
 from .jeu import Jeu
 from .partie_hybride import PartieHybride
 from .scenarios import liste as liste_scenarios
@@ -279,7 +279,7 @@ class Fenetre(QMainWindow):
     def _accueil(self):
         l = QVBoxLayout(self.accueil)
         self._label(l, "LE VAISSEAU", True)
-        self._label(l, "2155 · Prenez le commandement de La Parole. La responsabilité demeure même lorsque le voyage est calme.")
+        self._label(l, f"{H.annee(H.MOIS_DE_DEPART)} · Prenez le commandement de La Parole. La responsabilité demeure même lorsque le voyage est calme.")
         self.graine = QLineEdit(self.e.get("graine", "parole"))
         self.graine.setPlaceholderText("Graine de la partie")
         l.addWidget(self.graine)

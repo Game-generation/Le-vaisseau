@@ -45,7 +45,7 @@ def route(c):
         return []
     m, s, debut = c.mission["contenu"], c.societe, c.jour - c.mission["jours"]
     fin, derive = debut + max(1, c.mission["duree"], c.mission["jours"]), c.mission.get("plan", {}).get("derive", 0)
-    t0, t1 = R.mois_du_jour(debut), R.mois_du_jour(fin)
+    t0, t1 = R.mois_du_jour(c.societe, debut), R.mois_du_jour(c.societe, fin)
     p, q = R.position(s, m["de"], t0), R.position(s, m["vers"], t1)
     if "etape" in m and (m["etape"]["id"] in s["habitats"]):
         a, b = (sqrt(x) for x in m["troncons"])
@@ -65,7 +65,7 @@ def notre_position(c, dans=0):
     vol = DT.en_vol(c) and DT.position(c)
     if vol:
         return _sur_la_route(c, vol, c.jour + dans)
-    quand = R.mois_du_jour(c.jour + dans)
+    quand = R.mois_du_jour(c.societe, c.jour + dans)
     for n in route(c):
         if quand < n["arrivee"]:
             return N.situer(n, quand)
@@ -81,7 +81,7 @@ def _sur_la_route(c, vol, jour):
     solaire = c.vie["solaire"]
     points = [*vol["trace"], (solaire["jour0"] + solaire["secondes"] / 86400, tuple(solaire["position"])), *vol["route"]]
     if jour >= points[-1][0] and not vol["but"]:
-        return R.position(c.societe, c.mission["contenu"]["vers"], R.mois_du_jour(jour))
+        return R.position(c.societe, c.mission["contenu"]["vers"], R.mois_du_jour(c.societe, jour))
     for (t0, p), (t1, q) in zip(points, points[1:]):
         if jour <= t1:
             f = max(0.0, min(1.0, (jour - t0) / max(t1 - t0, 1e-9)))
@@ -105,7 +105,7 @@ def _bord(c, dans):
     m = c.mission and c.mission["contenu"]
     return {**_xyz(ici), "vitesse": round(dist(ici, suite) * 100 * KM_S, 1), "port": None if m else c.lieu, "de": m and m["de"], "vers": m and m["vers"], "etape": m and m.get("etape"),
             "trace": [p for n in troncons for p in R.dessiner(n)],
-            "depart": troncons and R.jour_du_mois(troncons[0]["depart"]) or None, "arrivee": troncons and R.jour_du_mois(troncons[-1]["arrivee"]) or None, "portee": portee(c)}
+            "depart": troncons and R.jour_du_mois(c.societe, troncons[0]["depart"]) or None, "arrivee": troncons and R.jour_du_mois(c.societe, troncons[-1]["arrivee"]) or None, "portee": portee(c)}
 
 
 # --- Les autres --------------------------------------------------------------------------
@@ -127,13 +127,13 @@ def _vu(c, n, quand, nous, oeil):
     la = N.situer(dit, quand)
     loin = dist(la, nous)
     return {**{k: dit[k] for k in ("id", "nom", "genre", "proprio", "charge", "de", "vers")}, "trace": R.dessiner(dit), "nom_genre": N.GENRES[n["genre"]], "nom_proprio": _nom(s, n["proprio"]), **_xyz(la),
-            "vitesse": round(dist(la, N.situer(dit, quand + 0.01 / H.MOIS)) * 100 * KM_S, 1), "distance": round(loin, 4), "delai": round(minutes(loin), 2), "depart": R.jour_du_mois(n["depart"]), "arrivee": R.jour_du_mois(n["arrivee"]),
+            "vitesse": round(dist(la, N.situer(dit, quand + 0.01 / H.MOIS)) * 100 * KM_S, 1), "distance": round(loin, 4), "delai": round(minutes(loin), 2), "depart": R.jour_du_mois(c.societe, n["depart"]), "arrivee": R.jour_du_mois(c.societe, n["arrivee"]),
             "vu": vu, "fiabilite": 95 if vu == "capteurs" else _parole(c, n["proprio"]), "douteux": n["clandestin"] and vu == "capteurs"}
 
 
 def carte(c, dans=0):
     """Tout ce que l'on peut placer sur la carte dans tant de jours, fractions comprises. Voir docs/carte.md."""
-    s, quand, corps = c.societe, R.mois_du_jour(c.jour + dans), generer(c.societe["graine"])
+    s, quand, corps = c.societe, R.mois_du_jour(c.societe, c.jour + dans), generer(c.societe["graine"])
     places = {k: R.position(s, k, quand) for k in corps}
     bord, oeil = _bord(c, dans), portee(c)
     nous = bord["x"], bord["y"], bord["z"]

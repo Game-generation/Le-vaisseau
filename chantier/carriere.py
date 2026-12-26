@@ -6,6 +6,7 @@ from copy import copy, deepcopy
 from hashlib import sha256
 from math import ceil
 
+from societe import orbites as OR
 from societe import reseau as SO
 from technologies.bord import Refus
 from objets import configurations as CF
@@ -35,6 +36,7 @@ from . import communications as CO
 from . import fautes as FA
 from . import flotte as F
 from . import gravite as G
+from . import anciennes_places as ANC
 from . import histoire as H
 from . import machines as MA
 from . import objets_bord as OB
@@ -81,6 +83,7 @@ class Carriere:
         self.relations = {f: 0 for f in C.FACTIONS} | {"ONU": 10}
         self.stock = {m: 0.0 for m in C.MATERIAUX} | {"acier": 20.0}
         self.poses = {}                       # technologie -> tuiles posées par l'équipage
+        self.societe = {"debut": H.MOIS_DE_DEPART}   # la date, en attendant le reste du monde
         self.equipage = {n: D.entree(dict(p, confiance=500, **self._etat_civil(n, 24, 22)), 1) for n, p in C.EQUIPAGE.items()}
         n = H.tirage(self.graine, "capitaine")
         nom = f"{C.PRENOMS[n % len(C.PRENOMS)]} {C.NOMS[n // 100 % len(C.NOMS)]}"
@@ -163,10 +166,10 @@ class Carriere:
     def _etat_civil(self, nom, age, ecart):
         """Naissance et économies de départ, toujours les mêmes pour une même personne."""
         n = H.tirage(self.graine, "naissance", nom)
-        return {"naissance": H.PARTIE + (self.jour - 1) // 365 - age - n % ecart, "epargne": 5 + n // 100 % 40}
+        return {"naissance": self.annee() - age - n % ecart, "epargne": 5 + n // 100 % 40}
 
     def age(self, personne):
-        return H.PARTIE + (self.jour - 1) // 365 - personne["naissance"]
+        return self.annee() - personne["naissance"]
 
     def prix(self, materiau):
         penurie = 1.25 if C.LIEUX[self.lieu]["faction"] in self.monde["embargos"] else 1
@@ -185,7 +188,7 @@ class Carriere:
             if ecrite["id"] != "escorte_aurore":
                 return ecrite
             nef = S.nef(self.bord)
-            arrivee = nef["arrivee"] + max(0, H.PARTIE + self.jour / 365 - nef["depart"])
+            arrivee = nef["arrivee"] + max(0, self.bord.monde.debut + self.jour / 365 - nef["depart"])
             return {**ecrite, "ordre": f"{ecrite['ordre']} Moteur : {TECHNOS[nef['techno']].nom.lower()}. Vitesse prévue : {nef['vitesse']:.0%} de celle de la lumière. "
                                        f"Arrivée vers {arrivee:.0f}, après {nef['a_bord']:.0f} ans à bord."}
         ailleurs = ecrite["de"] if pret and self.lieu != ecrite["de"] else None
@@ -213,10 +216,12 @@ class Carriere:
         nees = EV.offres(self)
         return PL.offres(self) + AM.offres(self) + nees + T.offres(self, {m["evenement"] for m in nees})
 
-    @staticmethod
-    def mois(jour):
-        """Mois du monde pour un jour de la partie, qui commence en janvier 2155."""
-        return (H.PARTIE - H.DEBUT) * 12 + (jour - 1) // H.MOIS
+    def mois(self, jour):
+        """Mois du monde pour un jour de la partie."""
+        return OR.debut(self.societe) + (jour - 1) // H.MOIS
+
+    def annee(self):
+        return H.annee(self.mois(self.jour))
 
     def _un_jour(self):
         """Le temps passe pour le bord et, chaque mois, pour le monde."""
@@ -320,7 +325,8 @@ class Carriere:
             p.append(f"{m['vers']} n'ouvrira pas ses quais à ce que vous avez en soute. Tapez armurerie.")
         vol = self.plan(m)
         if vol and vol["refus"]:
-            p.append(f"Trajet impossible, {vol['refus']}.")
+            attente = PR.meilleur_depart(self, m) if "ergols" in vol["refus"] or "vivres" in vol["refus"] else None
+            p.append(f"Trajet impossible, {vol['refus']}." + (f" Les planètes seront au mieux dans environ {attente} jours." if attente else ""))
         return p
 
     # --- Chantier -----------------------------------------------------------------
@@ -1559,7 +1565,7 @@ class Carriere:
             self.acte += 1
             if m["id"] == "escorte_aurore":
                 H.ajouter(self.monde, "parole", H.PAROLE, "ONU", texte="L'Aurore quitte le Système solaire, escortée par La Parole")
-                S.retarder_nef(self.bord, H.PARTIE + (self.jour - self.mission["duree"]) / 365)
+                S.retarder_nef(self.bord, self.bord.monde.debut + (self.jour - self.mission["duree"]) / 365)
                 self.decouvrir("escorte_nef", "colons")
         self.noter(f"Arrivée : {m['vers']}. Mission accomplie, {gagne} crédits d'indemnité.")
         if "epave" in self.mission:
@@ -1605,4 +1611,5 @@ class Carriere:
             B3.ouvrir(p, d["bord3d"])
         elif "quarts" in p.vie:
             B3.ouvrir(p)
+        ANC.remettre_en_place(p)
         return p

@@ -926,7 +926,7 @@ class Succession(unittest.TestCase):
 
     def test_la_vieillesse_finit_par_venir(self):
         c = Carriere()
-        c.capitaine["naissance"] = 2155 - 70
+        c.capitaine["naissance"] = c.annee() - 70
         for _ in range(3000):
             c.jour += 30
             c._vieillir()

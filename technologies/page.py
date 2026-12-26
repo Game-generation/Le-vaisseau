@@ -52,7 +52,7 @@ def _partie(graine, rang):
             etat, lieu = CONNUE, m.connues[id_][1]
         elif m.connue(id_):
             mois, lieu = m.connues[id_]
-            etat, annee = DECOUVERTE, 2155 + mois // 12
+            etat, annee = DECOUVERTE, int(m.debut + mois / 12)
         else:
             etat = IGNOREE
         ampleur = next((v / TECHNOS[id_].vaisseau[k] for k, v in a.technos[id_].vaisseau.items()), 1)

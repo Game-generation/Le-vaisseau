@@ -137,7 +137,9 @@ class Voyages(unittest.TestCase):
             self.assertLessEqual(set(x["allures"]), set(PR.ALLURES))
 
     def test_chacune_a_ses_limites(self):
-        v = par(equiper(Carriere(3), "moteur_chimique", "voile_solaire", "voile_laser", "moteur_ionique", "moteur_pulse", "miroir_photons"))
+        c = equiper(Carriere(3), "moteur_chimique", "voile_solaire", "voile_laser", "moteur_ionique", "moteur_pulse", "miroir_photons")
+        c.jour = 60   # Mars est au plus près
+        v = par(c)
         self.assertIsNone(v["fusion", "continue"]["refus"])
         self.assertIsNone(v["fusion", "derive"]["refus"])
         self.assertIn("ergols", v["chimique", "continue"]["refus"])
