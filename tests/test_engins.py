@@ -57,6 +57,29 @@ class Vol(unittest.TestCase):
         b.forcer("tir", {"charge": {"penetrant": 1}, "regime": "direct"})
         self.assertEqual(b.salves[0].attend, 0)
 
+    def test_un_lanceur_orientable_tire_droit_sans_tourner_le_vaisseau(self):
+        b = calme(bataille(bord={**BORD, "tubes": 5, "orientables": 2}, missiles=20))
+        b.nez = 90.0
+        with self.assertRaisesRegex(OrdreInvalide, "2 tubes orientables"):
+            b.forcer("tir", {"charge": {"penetrant": 3}, "regime": "direct"})
+        b.forcer("tir", {"charge": {"penetrant": 2}, "regime": "direct"})
+        self.assertEqual([bool(x) for x in b.tubes], [False] * 3 + [True] * 2)
+        b.salves[0].voler(b.eux)
+        self.assertLess(b.salves[0].reserve, b.salves[0].dv)    # il pousse tout de suite, déjà pointé
+        with self.assertRaises(OrdreInvalide):
+            b.forcer("tir", {"charge": {"penetrant": 1}, "regime": "direct"})
+        b.forcer("tir", {"charge": {"penetrant": 1}, "regime": "croisiere"})     # les tubes fixes larguent toujours
+
+    def test_le_lanceur_orientable_du_chantier_arme_la_bataille(self):
+        c = Carriere(graine="affut")
+        d = c.exporter()
+        avant = E.armes_du_bord(d)
+        t = next(t for t in d["vaisseau"]["tuiles"] if t["type"] == "lance_missiles")
+        t["type"] = "affut_missiles"
+        apres = E.armes_du_bord(d)
+        self.assertEqual((avant["orientables"], apres["orientables"]), (0, 2))
+        self.assertEqual(apres["tubes"], avant["tubes"] - 1)
+
     def test_passe_au_large_il_revient_s_il_en_a_de_quoi(self):
         b = calme(bataille())
         s = salve(b)

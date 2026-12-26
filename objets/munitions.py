@@ -13,6 +13,7 @@ from .drones import Refus
 VOL = 25                 # km/s de vol de jeu pour un km/s de réserve : les distances du combat sont, elles aussi, raccourcies
 AUTONOMIE = 240          # secondes pendant lesquelles une munition vit
 G = 9.81
+FURTIF_MAX = 850         # une peau et une couche de peinture : on ne disparaît jamais tout à fait
 JET = 1.0                # km/s : ce que ses petits jets de gaz froid donnent à toute munition, une seule fois
 TOURNER = 24             # s : ce qu'il lui faut alors pour se retourner
 
@@ -86,6 +87,8 @@ class Munition:
         valeurs = {"degats": round(degats * (1.25 if self.tetes > 1 else 1)), "portee": vitesse * AUTONOMIE, "vol": vitesse, "cadence": 1, "munitions": 1, "chaleur": 3, "masse": self.masse, "kw": 1,
                    "vue": max(x.valeurs["vue"] for x in self.nez) + self._valeurs[self._charge].get("vue", 0), "tetes": self.tetes, "passes": 1 + self._somme("passes"), "acceleration": round(self.acceleration)}
         valeurs |= {k: n for k in ("tri", "pointage", "leurres", "furtif") if (n := self._somme(k))}
+        if "furtif" in valeurs:
+            valeurs["furtif"] = min(FURTIF_MAX, valeurs["furtif"])
         genre = "brouilleur" if self.charge.details["famille"] == "impulsion" else "missile"
         details = {"genre": genre, "famille": self.charge.details["famille"], "sur": "dbs", "chercheur": "+".join(dict.fromkeys(x.details["canal"] for x in self.nez))}
         if self.regime:

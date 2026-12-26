@@ -6,7 +6,7 @@ Les états de module et de personne sont des lectures du bord, les pertes
 sont écrites immédiatement dans les objets et les personnes réels.
 """
 from math import atan2,degrees,hypot,sqrt
-from .espace import Bataille,POUSSEE_COMBAT,MISSILES,PAS,armes_du_bord
+from .espace import TUBES_AFFUT,Bataille,POUSSEE_COMBAT,MISSILES,PAS,armes_du_bord
 from .moteur import Partie,clamp,ECHELLE,OrdreInvalide
 from .pesee import Pesee
 from .sauvegarde import TUILE_DU_MODULE,METIERS,PROFANE,equiper,est_du_module
@@ -51,7 +51,10 @@ class Combat3D(Bataille):
                     **{k:clamp(au_combat(f,k,talent if metier in ms else PROFANE)*facteur) for k,ms in METIERS.items()}}}
         p.pieces=int(s.stock("composants"))
         self.ids_montures=[m.uid for m in s.machines.values() if CAP.porte(m.fiche,"arme",m.objet.type,("arme",))]
-        self.ids_tubes=[m.uid for m in s.machines.values() if m.objet.type!="magasin_munitions" and CAP.porte(m.fiche,"missiles",m.objet.type,("lance_missiles",)) for _ in range(3)]
+        lanceurs=[m for m in s.machines.values() if m.objet.type!="magasin_munitions" and CAP.porte(m.fiche,"missiles",m.objet.type,("lance_missiles","affut_missiles"))]
+        affuts=[m.uid for m in lanceurs if m.objet.type=="affut_missiles" for _ in range(TUBES_AFFUT)]
+        self.ids_tubes=[m.uid for m in lanceurs if m.objet.type!="affut_missiles" for _ in range(3)]+affuts   # les orientables à la fin, voir espace.py
+        orientables=len(affuts)
         self.ids_radiateurs=[m.uid for m in s.machines.values() if m.fiche.get("evacue")]
         def n(champ, repli):
             return sum(m.capable and CAP.porte(m.fiche, champ, m.objet.type, repli) for m in s.machines.values())
@@ -76,14 +79,14 @@ class Combat3D(Bataille):
             # ne les remplace pas quand la conversion n'a pas encore de machine d'arme.
             hist=armes_du_bord(carriere.exporter(),SA.titres(carriere.societe,SA.BORD))
             armes_migrees=any(CAP.porte(m.fiche,"arme",m.objet.type,("arme",)) for m in s.machines.values())
-            tubes_migres=any(m.objet.type!="magasin_munitions" and CAP.porte(m.fiche,"missiles",m.objet.type,("lance_missiles",)) for m in s.machines.values())
+            tubes_migres=bool(lanceurs)
             hangars_migres=any(CAP.porte(m.fiche,"drones",m.objet.type,("hangar",)) for m in s.machines.values())
             # Une machine absente n'est pas une machine détruite. On ne reprend
             # le catalogue historique que tant que le volume n'a pas encore l'arme.
             if not montures and not armes_migrees:
                 montures=hist["montures"]
             if not tubes and not tubes_migres:
-                tubes=hist["tubes"]
+                tubes,orientables=hist["tubes"],hist["orientables"]
             charges=hist["charges"] or charges
             sues=frozenset(hist["sues"]) or sues
             # La réserve de carrière est l'état canonique : voir chantier/munitions.py.
@@ -112,7 +115,7 @@ class Combat3D(Bataille):
                         appareils.append((uid,plan))
             if not appareils and not partie.drones_3d:
                 simples=options["drones"]   # les drones de série du hangar, tant que l'atelier n'en a construit aucun
-        bord={"flotte":[x for _,x in appareils],"tubes":tubes,"montures":montures,"soute":ammo,"charges":charges,
+        bord={"flotte":[x for _,x in appareils],"tubes":tubes,"orientables":orientables,"montures":montures,"soute":ammo,"charges":charges,
               "canaux":2+2*n("antimissile",("antimissile",))+n("detection",("capteur",))//2,"rapprochee":n("antimissile",("antimissile",)),
               "sues":sorted(sues),"titres":[],"acc":self._acc_max()/POUSSEE_COMBAT,
               "vision":equipement(sues,n("detection",("capteur",))),"tolere":12*G,"demi_tour":0,"pesee":pesee}

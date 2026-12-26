@@ -42,7 +42,7 @@ Code : `chantier/munitions.py`.
 Code : `Salve`, dans `vaisseau/espace.py`.
 
 - **Lois.** Un missile part avec l'élan du vaisseau et le garde. La même poussée porte une masse qui fond : plus il a brûlé, plus il accélère. Il ne pousse que là où pointe son nez, et met 24 secondes à se retourner sur ses jets de gaz froid. Passé au large, il revient s'il lui reste de quoi annuler son élan.
-- **Quatre départs.** Sprint et croisière sont largués, puis se tournent et s'allument. Le tir direct part tout de suite, chauffe davantage le bord, et demande que la cible soit à moins de 20 degrés de la proue. À froid, rien ne s'allume avant l'ordre.
+- **Quatre départs.** Sprint et croisière sont largués, puis se tournent et s'allument. Le tir direct part tout de suite, chauffe davantage le bord, et demande que la cible soit à moins de 20 degrés de la proue, ou un **lanceur orientable** : posé au chantier, il pointe ses deux tubes où l'on veut, sans tourner le vaisseau. Il demande les tourelles à poursuite rapide. À froid, rien ne s'allume avant l'ordre.
 - **Se poster.** Une salve éteinte peut s'écarter une fois, d'un souffle de gaz. Allumée loin du vaisseau, elle prend la défense adverse de côté ou à revers, jusqu'à la moitié en moins. L'autre peut la remarquer en deçà de 5 000 km, bien moins si elle est furtive.
 - **Minuterie.** Un missile que plus personne ne guide se détruit 60 secondes après l'impact prévu ; le délai se règle de 10 à 900. Éteint, il attend dix minutes.
 
@@ -51,12 +51,16 @@ Code : `Salve`, dans `vaisseau/espace.py`.
 À quai, sous la soute à missiles, une table à dessin assemble un missile pièce par pièce : un corps, un moteur, une charge, au moins un nez, puis ce qui tient encore dans le corps. Les technologies disent quelles pièces existent et ce qu'elles valent. Sans « Missiles à tronçons », on n'a que les missiles de série.
 
 - Chaque pièce pèse. La table donne tout de suite l'accélération, la réserve de vitesse, les dégâts et le prix, ou dit ce qui manque.
-- Les **jets de gaz froid** doublent l'écart que prend un missile éteint, et il se retourne plus vite. Avec la **peau furtive**, c'est le missile à déposer à froid.
+- Les **jets de gaz froid** doublent l'écart que prend un missile éteint, et il se retourne plus vite. Avec la **peau furtive** ou la **peinture absorbante**, plus légère et moins efficace, c'est le missile à déposer à froid.
 - Un dessin gardé se charge en soute contre un supplément sur le missile de série. Débarqué, il est repris à moitié prix. L'armurier n'en charge jamais de lui-même.
 - Ceux qui sont tirés sont perdus. Tant qu'il en reste à bord, leur dessin ne s'efface pas.
 - Il s'accroche aussi à un drone, à l'atelier des drones.
 
 Le code est dans `vaisseau/missiles.py`, les pièces dans `objets/donnees/08_armes.txt`.
+
+## Les drones, pièce par pièce
+
+Un drone se construit à l'atelier des drones sur le même principe : un châssis, puis moteurs, réservoirs, armes, détecteurs, liaison et cerveau, posés case par case. Une pièce touchée au combat cesse de servir. Si c'est le cerveau, son IA ne l'assiste plus.
 
 ## Quand la liaison est coupée
 
