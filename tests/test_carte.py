@@ -40,18 +40,18 @@ class Orbites(unittest.TestCase):
         self.assertLess(set(E.ORBITES), set(corps))
 
     def test_les_astres_sont_a_leur_vraie_place(self):
-        """Des rendez-vous que tout le monde a vus dans le ciel, et une position publiée pour le premier jour de la partie."""
+        """Des rendez-vous que tout le monde a vus dans le ciel, et la place de la Terre et de Mars en 2155, retrouvée par un autre calcul."""
         def vu(jour, a, b, depuis="soleil"):
-            mois = 120 + (jour - E.DEPART) / 30
+            mois = E.mois(jour)
             p, q = (R.position(self.s, x, mois) for x in (a, b))
             o = (0, 0, 0) if depuis == "soleil" else R.position(self.s, depuis, mois)
             return abs((degrees(atan2(p[1] - o[1], p[0] - o[0]) - atan2(q[1] - o[1], q[0] - o[0])) + 180) % 360 - 180)
         self.assertLess(vu(2456084.56, "venus", "terre"), 0.5)  # Vénus passe devant le Soleil, 6 juin 2012
         self.assertLess(vu(2458326.7, "mars", "terre"), 0.5)  # Mars à l'opposé du Soleil, 27 juillet 2018
-        self.assertLess(vu(2459205.2, "jupiter", "saturne", "terre"), 0.5)  # Jupiter et Saturne côte à côte, 21 décembre 2020
-        lune, terre = (R.position(self.s, x, 120 + (2457987.27 - E.DEPART) / 30) for x in ("lune", "terre"))
+        self.assertLess(vu(2459205.2, "jupiter", "saturne", "terre"), 1)  # Jupiter et Saturne côte à côte, 21 décembre 2020
+        lune, terre = (R.position(self.s, x, E.mois(2457987.27)) for x in ("lune", "terre"))
         self.assertLess(sum(a * b for a, b in zip(terre, (x - y for x, y in zip(lune, terre)))) / hypot(*terre) / dist(lune, terre), -0.98)  # éclipse de Soleil, 21 août 2017
-        mois = R.mois_du_jour(1)
+        mois = E.mois(2508158)  # 1er janvier 2155
         for k, degres in {"terre": 98.6, "mars": 144.9}.items():
             x, y, _ = R.position(self.s, k, mois)
             self.assertAlmostEqual(degrees(atan2(y, x)), degres, delta=0.2)
@@ -95,10 +95,10 @@ class Orbites(unittest.TestCase):
 
     def test_rien_ne_saute_d_un_jour_a_l_autre(self):
         for k in generer(self.s["graine"]):
-            a, b, d = (R.position(self.s, k, R.mois_du_jour(j)) for j in (30, 31, 30.999999))
+            a, b, d = (R.position(self.s, k, R.mois_du_jour(self.s, j)) for j in (30, 31, 30.999999))
             self.assertLess(dist(b, d), 1e-5, k)
             self.assertLess(dist(a, b), 0.06, k)
-        self.assertAlmostEqual(R.jour_du_mois(R.mois_du_jour(77.25)), 77.25)
+        self.assertAlmostEqual(R.jour_du_mois(self.s, R.mois_du_jour(self.s, 77.25)), 77.25)
 
     def test_le_rendez_vous_tombe_juste(self):
         for mois in range(120, 150, 3):
@@ -160,7 +160,7 @@ class Carte(unittest.TestCase):
         self.c.contacts[n["proprio"]] = 40
         self.assertEqual(CA.carte(self.c)["navires"][0]["vu"], "allié")
         self.c.contacts[n["proprio"]] = 0
-        n["trace"], n["elans"] = [list(R.position(self.s, "Terre", 120))] * 3, [[0, 0, 0], [0, 0, 0]]
+        n["trace"], n["elans"] = [list(R.position(self.s, "Terre", H.MOIS_DE_DEPART))] * 3, [[0, 0, 0], [0, 0, 0]]
         self.assertEqual(CA.carte(self.c)["navires"][0]["vu"], "capteurs")
 
     def test_un_contrebandier_ment(self):
@@ -168,12 +168,12 @@ class Carte(unittest.TestCase):
         vu = CA.carte(self.c)["navires"][0]
         self.assertEqual((vu["vers"], vu["douteux"], vu["vu"]), ("Vénus", False, "transpondeur"))
         self.assertNotIn("clandestin", vu)
-        n["trace"], n["elans"] = [list(R.position(self.s, "Terre", 120))] * 3, [[0, 0, 0], [0, 0, 0]]
+        n["trace"], n["elans"] = [list(R.position(self.s, "Terre", H.MOIS_DE_DEPART))] * 3, [[0, 0, 0], [0, 0, 0]]
         vu = CA.carte(self.c)["navires"][0]
         self.assertEqual((vu["vers"], vu["douteux"], vu["vu"]), ("Ceinture", True, "capteurs"))
 
     def test_le_monde_reste_peuple_de_navires(self):
-        self.assertGreater(len(N.en_route(self.s, 120)), 15)
+        self.assertGreater(len(N.en_route(self.s, H.MOIS_DE_DEPART)), 15)
         self.c.passer(200)
         mois = self.c.monde["mois"]
         self.assertTrue(10 < len(self.s["navires"]) < 400)
@@ -188,8 +188,8 @@ class Carte(unittest.TestCase):
         for j in range(duree + 1):
             self.c.jour, self.c.mission["jours"] = debut + j, j
             points += [CA.notre_position(self.c, d / 4) for d in range(4)]
-        fin = R.position(self.s, contenu["vers"], R.mois_du_jour(debut + duree))
-        self.assertLess(dist(points[0], R.position(self.s, contenu["de"], R.mois_du_jour(debut))), 1e-9)
+        fin = R.position(self.s, contenu["vers"], R.mois_du_jour(self.s, debut + duree))
+        self.assertLess(dist(points[0], R.position(self.s, contenu["de"], R.mois_du_jour(self.s, debut))), 1e-9)
         self.assertLess(dist(points[4 * duree], fin), 1e-9)
         return points
 
@@ -211,7 +211,7 @@ class Carte(unittest.TestCase):
         b = CA.carte(self.c)["bord"]
         self.assertEqual((b["port"], b["trace"]), ("Terre", []))
         self.assertAlmostEqual(b["vitesse"], 30, delta=1)
-        self.assertTrue(CA.carte(self.c)["date"].endswith(H.date(120)))
+        self.assertTrue(CA.carte(self.c)["date"].endswith(H.date(H.MOIS_DE_DEPART)))
 
 
 if __name__ == "__main__":

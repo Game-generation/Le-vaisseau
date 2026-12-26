@@ -15,13 +15,19 @@ def opposant(c, veut="changer", moyens=("interception",), force=80, qui=None):
     return {"qui": qui or next(o for o in c.societe["orgs"] if o != "garantie"), "nom": "la Partie adverse", "genre": "corporation", "veut": veut, "raison": "le marché lui échappe", "force": force, "moyens": list(moyens)}
 
 
-def depart(genes=(), garant="", vrai=None):
-    """Une dépêche en route, avec les opposants que l'on veut."""
-    for graine in range(12):        # un passager de plus mange les réserves : toutes les parties n'ont pas une dépêche à sa portée
+def porteur(garant=""):
+    """Une partie où une dépêche attend. Toutes n'en ont pas : peu de ports sont à portée au début."""
+    for graine in range(12):
         c = Carriere(graine)
         c.garant = garant
         if PL.depeches(c):
-            break
+            return c
+    raise AssertionError("aucune dépêche à porter dans douze parties")
+
+
+def depart(genes=(), garant="", vrai=None):
+    """Une dépêche en route, avec les opposants que l'on veut."""
+    c = porteur(garant)
     c.choisie = json.loads(json.dumps(PL.depeches(c)[0]))
     c.choisie["niveau"] = 2
     if vrai is not None:
@@ -52,7 +58,10 @@ class Depeches(unittest.TestCase):
                 for m in PL.depeches(c):
                     self.assertEqual(T.obstacles(c, m), [])
                     self.assertLessEqual(m["niveau"], c.rang)
-                self.assertEqual(T.obstacles(c, c.mission_suivante()), [], (graine, lieu))
+                if T._a_portee(c):   # sinon les planètes sont mal placées, et il faut attendre
+                    self.assertEqual(T.obstacles(c, c.mission_suivante()), [], (graine, lieu))
+                else:
+                    self.assertTrue(any("Les planètes seront au mieux" in x for x in c.empechements()), (graine, lieu))
 
     def test_une_depeche_se_porte_et_se_lit(self):
         c = depart()
@@ -69,7 +78,7 @@ class Depeches(unittest.TestCase):
         for veut in ("arreter", "changer", "retarder"):
             for k in PL.ORDRE:
                 with self.subTest(veut=veut, moyen=k):
-                    c = Carriere()
+                    c = porteur()
                     e = PL.ETAPES[k](c, {**PL.depeches(c)[0], "garant": c.capitaine["nom"]}, opposant(c, veut))
                     self.assertTrue(any(not {"exige", "poste"} & set(x) and x["effets"].get("credits", 0) >= 0 for x in e["choix"]))
                     for x in e["choix"]:
@@ -138,7 +147,7 @@ class Depeches(unittest.TestCase):
             self.assertGreater(signe * T.contact(c, o["qui"]), 0)
 
     def test_un_garant_du_bord_doit_etre_forme_et_fidele(self):
-        c = Carriere()
+        c = porteur()
         nom = sorted(c.equipage)[0]
         with self.assertRaisesRegex(Interdit, "école du témoin"):
             PL.nommer(c, nom)
@@ -152,8 +161,8 @@ class Depeches(unittest.TestCase):
         self.assertEqual(PL.garant(c), c.capitaine["nom"])
 
     def test_une_depeche_n_attend_pas_toujours(self):
-        c = Carriere()
-        c.accepter(1)
+        c = porteur()
+        c.accepter(1 + next(i for i, m in enumerate(c.offres()) if m["type"] == "depeche"))
         del c.societe["depeches"][c.choisie["pli"]]
         c.passer(40)  # on s'en aperçoit au changement de mois
         self.assertIsNone(c.choisie)

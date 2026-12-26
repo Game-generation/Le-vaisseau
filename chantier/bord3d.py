@@ -222,7 +222,7 @@ def _reprendre_ergols(c):
 
 
 def _port(c, lieu, jour=None):
-    mois = R.mois_du_jour(c.jour if jour is None else jour)
+    mois = R.mois_du_jour(c.societe, c.jour if jour is None else jour)
     position = [x * UA for x in R.position(c.societe, lieu, mois)]
     vitesse = [x * UA / (H.MOIS * 86400) for x in R.vitesse(c.societe, lieu, mois)]
     return position, vitesse

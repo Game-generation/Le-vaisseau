@@ -269,7 +269,7 @@ class PartieHybride:
         vers = self.c.mission["contenu"].get("vers")
         if not vers:
             return None
-        port = [x * B3.UA for x in R.position(self.c.societe, vers, R.mois_du_jour(self.c.jour))]
+        port = [x * B3.UA for x in R.position(self.c.societe, vers, R.mois_du_jour(self.c.societe, self.c.jour))]
         return B3.norme(B3.sub(tuple(self.c.vie["solaire"]["position"]), tuple(port)))
 
     def jours_restants(self):

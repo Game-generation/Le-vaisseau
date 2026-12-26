@@ -10,6 +10,7 @@ from functools import lru_cache
 from math import cos, dist, hypot, pi, radians, sin
 
 from chantier import histoire as H
+from technologies import calendrier as CAL
 
 from . import ephemerides as E
 from .catalogue import TERRE_LUNE
@@ -34,13 +35,18 @@ SOLEIL = 0.3  # aucune route ne passe plus près
 ELAN = 40 / H.MOIS  # mois : le temps de quitter la vitesse d'un astre, ou de prendre celle de l'autre
 
 
-def mois_du_jour(jour):
-    """La date du monde pour un jour de la partie, qui commence le premier janvier 2155."""
-    return (H.PARTIE - H.DEBUT) * 12 + (jour - 1) / H.MOIS
+def debut(s):
+    """Le mois où cette partie a commencé. Une partie d'avant ne l'a pas écrit : c'était janvier 2155."""
+    return s.get("debut", CAL.AVANT_LES_VRAIES_PLACES)
 
 
-def jour_du_mois(mois):
-    return 1 + (mois - (H.PARTIE - H.DEBUT) * 12) * H.MOIS
+def mois_du_jour(s, jour):
+    """La date du monde pour un jour de la partie."""
+    return debut(s) + (jour - 1) / H.MOIS
+
+
+def jour_du_mois(s, mois):
+    return 1 + (mois - debut(s)) * H.MOIS
 
 
 def _hasard(*cles):

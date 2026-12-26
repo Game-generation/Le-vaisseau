@@ -134,9 +134,9 @@ def _base(s, m, a, b):
 
 
 def nouveau(m, monde=None):
-    """Le système solaire de 2155, tiré au sort, posé sur un monde de histoire.py (et sur celui des technologies)."""
+    """Le système solaire au début de la partie, tiré au sort, posé sur un monde de histoire.py (et sur celui des technologies)."""
     s = {"graine": m["graine"], "ententes": {}, "gens": {}, "population": {l: float(x[1]) for l, x in LIEUX.items()}, "cargaisons": [], "voyages": [], "greves": {},
-         "nouvelles": [], "vus": len(m["faits"]), "depart": len(m["faits"]), "savoirs": {}, "inventeurs": {}, "mois_techno": 0, "pouvoir": {}}
+         "nouvelles": [], "vus": len(m["faits"]), "depart": len(m["faits"]), "savoirs": {}, "inventeurs": {}, "mois_techno": 0, "pouvoir": {}, "debut": m["mois"]}
     r = Random(f"societe|depart|{s['graine']}")
     V.choisir_les_organismes(s, r)
     noms = list(s["orgs"])

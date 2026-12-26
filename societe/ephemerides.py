@@ -1,15 +1,17 @@
 """Où sont vraiment les astres. Rien n'est inventé ici : les éléments viennent du JPL, et la date fait le reste.
 
 Planètes : éléments moyens de Standish et Williams, valables de l'an -3000 à l'an 3000 (ssd.jpl.nasa.gov/planets/approx_pos.html, table 2a).
-Petits astres : base des petits corps du JPL (ssd-api.jpl.nasa.gov/sbdb.api), orbite d'aujourd'hui prolongée jusqu'en 2155. Les planètes les
+Petits astres : base des petits corps du JPL (ssd-api.jpl.nasa.gov/sbdb.api), orbite d'aujourd'hui prolongée jusqu'en 2156. Les planètes les
 dérangent en chemin : la forme de l'orbite est juste, la place l'est à quelques dizaines de degrés près.
-La partie commence le premier janvier 2155. Un mois du jeu fait 30 jours, et l'année des astres fait ses vrais jours.
+Un mois du jeu fait 30 jours, et l'année des astres fait ses vrais jours : le calendrier du jeu, avec ses années de 360 jours, avance
+donc de cinq jours par an sur celui des astres. Les deux tombent ensemble le 1er octobre 2156, quand la partie commence.
 """
 from functools import lru_cache
 from math import cos, pi, radians, sin, sqrt
 
-J2000, DEPART = 2451545.0, 2508158.0   # jours juliens : 1er janvier 2000 et 1er janvier 2155, à midi
-AVANT = 120 * 30                       # jours de simulation avant la partie, de « janvier 2145 » à janvier 2155
+J2000, REPERE = 2451545.0, 2508797.0   # jours juliens : 1er janvier 2000 et 1er octobre 2156, à midi
+MOIS_DU_REPERE = 141                    # le même jour, en mois depuis janvier 2145. Ne dépend pas de la date où la partie commence
+AVANT = MOIS_DU_REPERE * 30             # jours
 SIECLE, ANNEE = 36525.0, 360.0         # jours ; l'année du jeu en compte douze fois trente
 
 # demi-grand axe (ua), excentricité, inclinaison, longitude moyenne, longitude du périhélie, longitude du nœud (degrés, le 1er janvier 2000) ;
@@ -40,14 +42,14 @@ LUNE = (218.3165, 13.17639648)   # longitude moyenne le 1er janvier 2000, degré
 
 
 def _planete(a, e, i, l0, p0, n0, dl, dp, dn):
-    t = (DEPART - J2000) / SIECLE
+    t = (REPERE - J2000) / SIECLE
     longitude, perihelie, noeud, jours = l0 + dl * t, p0 + dp * t, n0 + dn * t, 360 * SIECLE / (dl - dp)
     return a, e, i, noeud, perihelie, longitude - perihelie, jours
 
 
 def _petit(a, e, i, noeud, w, m, quand):
     jours = 365.2569 * a ** 1.5
-    return a, e, i, noeud, noeud + w, m + 360 * (DEPART - quand) / jours, jours
+    return a, e, i, noeud, noeud + w, m + 360 * (REPERE - quand) / jours, jours
 
 
 def _orbite(a, e, i, noeud, perihelie, m, jours):
@@ -56,7 +58,12 @@ def _orbite(a, e, i, noeud, perihelie, m, jours):
 
 
 ORBITES = {**{k: _orbite(*_planete(*x)) for k, x in PLANETES.items()}, **{k: _orbite(*_petit(*x)) for k, x in PETITS.items()}}
-PHASE_LUNE = ((LUNE[0] + LUNE[1] * (DEPART - J2000 - AVANT)) / 360) % 1
+PHASE_LUNE = ((LUNE[0] + LUNE[1] * (REPERE - J2000 - AVANT)) / 360) % 1
+
+
+def mois(jour_julien):
+    """La date du jeu où les astres sont à leur place de ce jour-là."""
+    return MOIS_DU_REPERE + (jour_julien - REPERE) / 30
 
 
 def kepler(m, e):

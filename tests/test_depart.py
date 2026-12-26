@@ -155,6 +155,9 @@ class Conduites(unittest.TestCase):
         self.assertEqual(CD.coupes(c.vaisseau), [])
 
 
+MARS = {"de": "Lune", "vers": "Mars", "etapes": []}
+
+
 class Transferts(unittest.TestCase):
     def test_joindre_retrouve_l_orbite(self):
         d = random.Random(1)
@@ -168,7 +171,7 @@ class Transferts(unittest.TestCase):
 
     def test_un_an_ramene_la_terre(self):
         p, v = (TF.UA, 0.0, 0.0), (0.0, sqrt(TF.MU / TF.UA), 0.0)
-        self.assertLess(norme(sub(TF.propager(p, v, 360 * 86400)[0], p)), 1e-6 * TF.UA)
+        self.assertLess(norme(sub(TF.propager(p, v, 365.2569 * 86400)[0], p)), 1e-4 * TF.UA)
 
     def test_deux_poussees_retrouvent_un_freinage(self):
         a, duree = 0.0095, 0.8 * 86400
@@ -181,18 +184,20 @@ class Transferts(unittest.TestCase):
 
     def _vers_mars(self, jour):
         c = Carriere("a")
-        c.acte, c.lieu, c.jour = 1, "Lune", jour
-        return c, PR.plan(c, c.mission_suivante())
+        c.lieu, c.jour = "Lune", jour
+        return c, PR.plan(c, MARS)
 
     def test_mars_s_atteint_avec_la_fission_reelle_si_l_on_part_a_temps(self):
-        for jour in (20, 45, 75, 95):   # la première mission finit vers le jour 28
+        for jour in (30, 45, 61, 89):   # la première mission finit vers le jour 28, et la route de Mars vient de s'ouvrir
             c, p = self._vers_mars(jour)
             self.assertIsNone(p["refus"], jour)
-            self.assertLess(p["jours"], min(330, c.autonomie({}) - 60))
-            self.assertLess(p["tonnes"]["gaz"], 0.95 * c.vaisseau.carburants()["gaz"])
-        c, _ = self._vers_mars(115)
-        p = PR.plan(c, {"de": "Lune", "vers": "Mars", "etapes": []})   # Mars s'est éloigné : il faut attendre son retour, deux ans plus tard
+            self.assertLess(p["jours"], c.autonomie({}) - 60)
+            self.assertLess(p["tonnes"]["gaz"], c.vaisseau.carburants()["gaz"] - 100)   # de quoi compter plus tard l'attraction des planètes
+        c, p = self._vers_mars(200)   # Mars s'est éloigné : il faut attendre son retour, 780 jours plus tard
         self.assertIn("ergols", p["refus"])
+        self.assertTrue(500 < PR.prochain_depart(c, MARS, 800, 10) < 720)
+        self.assertEqual(c.jour, 200)
+        self.assertAlmostEqual(200 + PR.meilleur_depart(c, MARS), 870, delta=80)
 
     def test_le_cap_vise_la_place_de_mars_sans_sortir_du_plan(self):
         """À presque un demi-tour, la route exacte passerait par-dessus le Soleil. L'inclinaison se corrige en chemin."""

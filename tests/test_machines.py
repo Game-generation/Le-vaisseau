@@ -215,8 +215,9 @@ class Distances(unittest.TestCase):
         self.assertGreater(max(ua), 2)
         c.jour = 1
         self.assertLess(c.plan({"de": "Terre", "vers": "Lune"})["ua"], 0.01)  # la Lune suit la Terre : on ne court pas après elle
-        attente, court = min(PR.fenetres(c, "Terre", "Mars"), key=lambda x: x[1])
-        self.assertAlmostEqual(O.distance(c.societe, "Terre", "Mars", O.mois_du_jour(1 + attente)), court, places=2)
+        self.assertEqual(PR.prochain_depart(c, MARS), 0)  # la fusion part n'importe quand
+        self.assertTrue(20 < PR.meilleur_depart(c, MARS) < 150)  # la partie commence quand la route de Mars vient de s'ouvrir
+        self.assertEqual(c.jour, 1)
 
     def test_la_position_avance_toujours(self):
         c = Carriere(3)
