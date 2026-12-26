@@ -312,7 +312,8 @@ def _garder_appoint(c):
             chauds = True
     sim.eteints = frozenset(froids) if chauds else frozenset()
     types = PR.PROPULSIONS.get(prevu.get("moteur"), {}).get("tuiles", ())
-    debits = {t: float(prevu["debit"]) for t in types if prevu.get("debit", 1.0) != 1.0}
+    k = float(prevu.get("debit", 1.0))
+    debits = {t: (k, float(prevu.get("jet", 1 / k))) for t in types if k != 1.0}
     if debits != sim.debits:   # autre poussée, autre heure d'arrivée
         sim.regler_debit(debits)
         (c.vie.get("solaire") or {}).pop("arrivee", None)
