@@ -1,6 +1,6 @@
 import json
 import unittest
-from math import cos, dist, hypot, pi, radians, sin
+from math import atan2, cos, degrees, dist, hypot, pi, radians, sin
 from time import perf_counter
 
 from chantier import carte as CA
@@ -9,6 +9,7 @@ from chantier.carriere import Carriere
 from chantier.interface import executer
 from societe import catalogue as K
 from societe import habitats as B
+from societe import ephemerides as E
 from societe import navires as N
 from societe import orbites as R
 from societe.systeme import generer
@@ -36,13 +37,30 @@ class Orbites(unittest.TestCase):
                 self.assertGreaterEqual(o["a"] * (1 + o["e"]) * 1.001, r, k)
         self.assertTrue(all(corps[k].genre == "lune" for k in R.LUNES))
         self.assertEqual(set(R.LUNES), {k for k, x in corps.items() if x.genre == "lune"})
-        self.assertLess({*R.ALLONGEES, *R.TROYENS, *R.CALES}, set(corps))
+        self.assertLess(set(E.ORBITES), set(corps))
+
+    def test_les_astres_sont_a_leur_vraie_place(self):
+        """Des rendez-vous que tout le monde a vus dans le ciel, et une position publiée pour le premier jour de la partie."""
+        def vu(jour, a, b, depuis="soleil"):
+            mois = 120 + (jour - E.DEPART) / 30
+            p, q = (R.position(self.s, x, mois) for x in (a, b))
+            o = (0, 0, 0) if depuis == "soleil" else R.position(self.s, depuis, mois)
+            return abs((degrees(atan2(p[1] - o[1], p[0] - o[0]) - atan2(q[1] - o[1], q[0] - o[0])) + 180) % 360 - 180)
+        self.assertLess(vu(2456084.56, "venus", "terre"), 0.5)  # Vénus passe devant le Soleil, 6 juin 2012
+        self.assertLess(vu(2458326.7, "mars", "terre"), 0.5)  # Mars à l'opposé du Soleil, 27 juillet 2018
+        self.assertLess(vu(2459205.2, "jupiter", "saturne", "terre"), 0.5)  # Jupiter et Saturne côte à côte, 21 décembre 2020
+        lune, terre = (R.position(self.s, x, 120 + (2457987.27 - E.DEPART) / 30) for x in ("lune", "terre"))
+        self.assertLess(sum(a * b for a, b in zip(terre, (x - y for x, y in zip(lune, terre)))) / hypot(*terre) / dist(lune, terre), -0.98)  # éclipse de Soleil, 21 août 2017
+        mois = R.mois_du_jour(1)
+        for k, degres in {"terre": 98.6, "mars": 144.9}.items():
+            x, y, _ = R.position(self.s, k, mois)
+            self.assertAlmostEqual(degrees(atan2(y, x)), degres, delta=0.2)
 
     def test_les_orbites_sont_inclinees(self):
         corps = generer(self.s["graine"])
         for k, degres in {"terre": 0, "mars": 1.85, "ceres": 10.59, "pallas": 34.8, "pluton": 17.16}.items():
             o = R.orbite(corps[k])
-            self.assertAlmostEqual(o["i"], radians(degres), places=3)
+            self.assertAlmostEqual(o["i"], radians(degres), places=2)
             hauteurs, bouts = zip(*((p[2], hypot(*p)) for p in (R.position(self.s, k, 12 * o["periode"] * j / 200) for j in range(200))))
             self.assertAlmostEqual(max(abs(z) / r for z, r in zip(hauteurs, bouts)), sin(radians(degres)), places=2)  # une moitié au nord, l'autre au sud
         self.assertTrue(all(0 <= R.orbite(x)["i"] <= pi for x in corps.values()))
@@ -56,7 +74,7 @@ class Orbites(unittest.TestCase):
                 p = [a - b for a, b in zip(p, R.position(self.s, R.parent(k), 133.3))]
             normale = sin(o["i"]) * sin(o["noeud"]), -sin(o["i"]) * cos(o["noeud"]), cos(o["i"])
             self.assertAlmostEqual(sum(a * b for a, b in zip(p, normale)) / hypot(*p), 0, places=6)
-            axe = R.incliner(cos(o["angle"]), sin(o["angle"]), o["i"], o["noeud"])
+            axe = E.incliner(cos(o["angle"]), sin(o["angle"]), o["i"], o["noeud"])
             v = sum(a * b for a, b in zip(p, axe)) / hypot(*p)
             self.assertAlmostEqual(hypot(*p), o["a"] * (1 - o["e"] ** 2) / (1 + o["e"] * v), places=5)
 

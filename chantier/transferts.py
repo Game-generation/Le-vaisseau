@@ -2,7 +2,7 @@
 
 On quitte un port qui tourne pour un autre qui tourne. L'élan reste tant qu'on ne pousse pas dans l'autre sens, et le Soleil
 courbe la route : à un millième de g il pèse autant que la poussée.
-Longueurs en m, temps en s, origine au centre du Soleil. L'année du jeu compte 360 jours : la masse du Soleil suit.
+Longueurs en m, temps en s, origine au centre du Soleil. La masse du Soleil est la vraie : les astres suivent donc leurs vraies années (societe/ephemerides.py).
 """
 
 from functools import lru_cache
@@ -11,7 +11,7 @@ from math import copysign, cos, cosh, inf, isfinite, log, pi, sin, sinh, sqrt
 from .spatial3d import ChampCentral, add, cross, dot, mul, norme, sub
 
 UA = 149597870700.0
-MU = 4 * pi ** 2 * UA ** 3 / (360 * 86400.0) ** 2
+MU = 1.32712440018e20   # m³/s², constante de gravitation fois masse du Soleil
 RAYON = 6.96e8
 
 

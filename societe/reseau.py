@@ -135,7 +135,7 @@ def _base(s, m, a, b):
 
 def nouveau(m, monde=None):
     """Le système solaire de 2155, tiré au sort, posé sur un monde de histoire.py (et sur celui des technologies)."""
-    s = {"graine": m["graine"], "ententes": {}, "gens": {}, "population": {l: float(x[3]) for l, x in LIEUX.items()}, "cargaisons": [], "voyages": [], "greves": {},
+    s = {"graine": m["graine"], "ententes": {}, "gens": {}, "population": {l: float(x[1]) for l, x in LIEUX.items()}, "cargaisons": [], "voyages": [], "greves": {},
          "nouvelles": [], "vus": len(m["faits"]), "depart": len(m["faits"]), "savoirs": {}, "inventeurs": {}, "mois_techno": 0, "pouvoir": {}}
     r = Random(f"societe|depart|{s['graine']}")
     V.choisir_les_organismes(s, r)
@@ -162,7 +162,7 @@ def nouveau(m, monde=None):
     W.nouveau(s, m, r)
     for _ in range(30):  # assez de voyages passés pour que des témoins existent
         _voyager(s, m, [])
-    s["population"] = {l: float(x[3]) for l, x in LIEUX.items()}
+    s["population"] = {l: float(x[1]) for l, x in LIEUX.items()}
     N.nouveau(s, m)
     if monde:
         s["mois_techno"] = monde.mois
@@ -418,7 +418,7 @@ def _commercer(s, m, r):
     for ressource, besoins in BESOINS.items():
         for lieu, besoin in besoins.items():
             f = FACTION.get(lieu)
-            demande = (s["population"][lieu] / LIEUX[lieu][3]) ** 0.7  # un lieu qui grandit demande davantage
+            demande = (s["population"][lieu] / LIEUX[lieu][1]) ** 0.7  # un lieu qui grandit demande davantage
             acheteur = s["pouvoir"][f] if f else max(au(s, lieu), key=lambda o: s["orgs"][o]["influence"])
             offres = []
             for site, puissance in s["vendeurs"][ressource].items():

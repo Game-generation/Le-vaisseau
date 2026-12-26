@@ -8,13 +8,13 @@ Un voyageur, lui, ne passe pas par les ondes : c'est ce qui fait la valeur d'un 
 Tout tient dans s["ondes"], recalculé chaque mois ; charge veut dire : volume à transmettre pour une capacité de 1.
 """
 
-from math import cos, pi, sqrt
+from math import hypot, sqrt
 
 from chantier import histoire as H
 
 from . import ames as A
 from . import habitats as B
-from .catalogue import FACTION, LIEUX, OU, au, de, distance, minutes, org
+from .catalogue import FACTION, LIEUX, OU, au, de, distance, minutes, org, place
 from .systeme import generer
 
 GENS, MEDIA, MACHINES = 38, 0.12, 0.75  # volume : la population, un point d'influence d'un média, un point de travail confié aux machines
@@ -60,8 +60,8 @@ def _soleil(a, b, mois):
     """Le Soleil est-il entre les deux mondes ?"""
     if {a, b} <= {"Terre", "Lune"}:
         return False
-    (_, ta, pa, _), (_, tb, pb, _) = LIEUX[a], LIEUX[b]
-    return cos(2 * pi * (pa - pb + mois / 12 * (1 / ta - 1 / tb))) < OPPOSITION
+    p, q = place(a, mois), place(b, mois)
+    return sum(x * y for x, y in zip(p, q)) / hypot(*p) / hypot(*q) < OPPOSITION
 
 
 def _mesurer(s, m, r):
