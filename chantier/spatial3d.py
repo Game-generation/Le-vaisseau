@@ -14,6 +14,7 @@ from itertools import product
 from .reseaux import Reseau
 
 G = 9.80665
+DEBOUT = 2.0   # g : au-delà, plus personne ne reste debout ; chacun rejoint un siège ou une couchette
 C = 299_792_458.0
 PAS = 2.0
 ZERO = (0., 0., 0.)
@@ -159,6 +160,7 @@ class Vol3D:
     propre: float = 0.
     centre_masse: tuple = ZERO
     champ: ChampCentral | None = None
+    volants: tuple = ZERO            # couple des gyroscopes, N·m, repère coque : ils tournent le vaisseau sans rien jeter
 
     def __post_init__(self):
         if not isfinite(self.masse_seche) or self.masse_seche<=0: raise ValueError("Masse sèche invalide")
@@ -189,7 +191,7 @@ class Vol3D:
 
     def resultante(self):
         """F = somme F_i, M = somme (r_i − centre) × F_i. Toute source déclarée s'ajoute."""
-        f,m=ZERO,ZERO
+        f,m=ZERO,self.volants
         for source in (*self.propulseurs,*self.efforts):
             fp=self._poussee(source)
             f=add(f,fp); m=add(m,cross(sub(source.position,self.centre_masse),fp))
@@ -223,7 +225,7 @@ class Vol3D:
         for p in self.propulseurs:
             debits[p.carburant]=debits.get(p.carburant,0.)+p.debit()
         fractions={k:min(1.,self.ergols.get(k,0)/(d*dt)) if d else 0. for k,d in debits.items()}
-        f,m=ZERO,ZERO
+        f,m=ZERO,self.volants
         for p in self.propulseurs:
             fp=mul(p.force(),fractions[p.carburant])
             f=add(f,fp); m=add(m,cross(sub(p.position,self.centre_masse),fp))
@@ -317,7 +319,7 @@ class Vol3D:
         d=dict(d); d["propulseurs"]=[Propulseur(**p) for p in d.get("propulseurs",[])]
         d["efforts"]=[Effort(**e) for e in d.get("efforts",[])]
         if d.get("champ"): d["champ"]=ChampCentral(**d["champ"])
-        for k in ("position","u","attitude","omega","alpha","acceleration","inertie","centre_masse"):
+        for k in ("position","u","attitude","omega","alpha","acceleration","inertie","centre_masse","volants"):
             if k in d: d[k]=tuple(d[k])
         return cls(**d)
 
