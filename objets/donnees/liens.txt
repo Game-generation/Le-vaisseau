@@ -165,3 +165,73 @@ leurres_algorithmes | berceau_leurres, meneur
 revetement_large_bande | silence, peau_froide
 module_furtif | chambre_silence
 radiateurs_orientables | paroi_camouflee, radiateur_gouttes
+# La filière de propulsion et ce qui allège
+reacteur_caloducs | second_reacteur, reacteur_drone
+turbine_potassium | salle_conversion, second_reacteur
+turbine_ceramique | salle_conversion, echangeur_cogeneration
+conversion_mhd | salle_conversion, centrale_orbite
+coeur_vapeur | second_reacteur, salle_conversion
+convertisseurs_rapides | tuyere_hall, tableau_electrique, tuyere_magnetoplasma
+plasma_ablatif | tuyeres_attitude, chassis_micro
+emission_champ | tuyeres_gouttelettes, tuyeres_attitude
+gaz_communs | tuyere_hall, poste_ravitaillement
+iode_solide | tuyere_hall, reservoir_drone
+grilles_larges | tuyere_plasma, electricien_jet
+helicon | tuyere_magnetoplasma, salle_ondes
+nucleaire_electrique | tuyere_magnetoplasma, reacteur_drone, electricien_jet
+reacteur_deux_usages | second_reacteur, tuyere_nucleaire
+coeur_cermet | tuyere_nucleaire, neutronicien
+coeur_carbure | tuyere_nucleaire, lance_particules
+coeur_liquide | chambre_gazeuse, tuyere_nucleaire
+ampoule_nucleaire | chambre_gazeuse, tuyere_nucleaire
+thermique_laser | tuyere_nucleaire, faisceau_central
+trois_ergols | salle_injection, tuyere_hydrogene
+tuyere_noyau | tuyere_methane, tuyere_hydrogene
+pompes_electriques | tuyere_methane, salle_injection
+monergol_propre | tuyeres_attitude, pompier_ergols
+aluminium_glace | tuyere_solide, moteur_poudre
+plasma_inverse | chambre_pulsee, tuyere_pulsee
+fusion_manchon | chambre_pulsee, tuyere_pulsee, cibleur_fusion
+fusion_grilles | reacteur_drone, chambre_pulsee
+moteur_p_bore | chambre_pb, tuyere_pulsee
+meduse | plateau_poussee, plateau_bombes
+mini_impulsions | plateau_poussee, plateau_bombes
+postcombustion_fragments | tuyere_plasma, voile_fragments_drone
+microfission_antiprotons | catalyseur_antiprotons, plateau_bombes
+antimatiere_metal | tuyere_antimatiere, coeur_antimatiere
+antimatiere_gaz | tuyere_antimatiere, chambre_annihilation
+antimatiere_plasma | tuyere_antimatiere, chambre_annihilation
+jet_pions | tuyere_antimatiere, chambre_annihilation, artificier_antimatiere
+voile_electrique | mat_voile, voilier
+bulle_plasma | anneau_plasma, voile_drone
+voile_diffractive | mature_poussee, voile_drone
+cable_electrodynamique | mat_voile, voilier
+fronde_orbitale | catapulte, ascenseur
+depots_ergols | poste_ravitaillement, port_fusees, cuve_hydrogene
+ergols_sur_place | poste_ravitaillement, usine_methane
+jauge_apesanteur | pompier_ergols, cryostat_ergols
+aerofreinage | navigateur_etoiles, table_trajets
+sondes_plasma | banc_cathodes, electricien_jet
+radiateurs_brulants | radiateur_gouttes, ailettes_drone
+radiateur_ruban | radiateur_gouttes, gouttes_drone
+bobines_nues | bobines_jet, bouclier_poussiere_drone
+composites_gradues | plaque_graduee, imprimante_metal
+structures_calculees | bureau_plans, jumeau_coque
+coque_raidie | tuile:coque, soudeur_vide
+coque_sandwich | tuile:coque, chassis_leger
+coque_tendue | tuile:coque, module_gonflable
+planchers_ajoures | soudeur_vide, bureau_plans
+cloisons_toile | quartier_familles, module_gonflable
+portes_minces | tuile:porte, portes_savantes
+vaisseau_squelette | tuile:coque, ossature_drone, bureau_plans
+mobilier_pliant | tuile:couchette, tuile:cabine, salle_commune
+electronique_fondue | tuile:capteur, tuile:pilotage, calculiste_charges
+atelier_replie | tuile:atelier, imprimante_metal
+affuts_legers | tuile:arme, tuile:lance_missiles, affut_tourelle
+survie_miniature | tuile:recycleur, cuve_eau
+emballages_comestibles | garde_manger, imprimante_repas
+barres_completes | garde_manger, synthetiseur_amidon
+pate_nutritive | garde_manger, synthetiseur_amidon
+chasse_au_gramme | calculiste_charges, quartier_maitre
+commandes_sans_fil | tuile:pilotage, tableau_electrique
+blindage_en_ombre | second_reacteur, neutronicien

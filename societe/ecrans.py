@@ -14,6 +14,7 @@ from . import evenements as V
 from . import ondes as O
 from . import doctrines as DO
 from . import politiques as P
+from . import programmes as PG
 from . import servitude as SV
 from . import querelles as Q
 from . import recherche as K
@@ -401,7 +402,7 @@ def recherche(s, lieu=None):
         lignes.append("  On dit que certains cherchent sans le déclarer, là où personne ne regarde.")
     lignes.append("QUI PAIE LES IDÉES : " + ", ".join(f"{c} {n:.0%}" for c, n in sorted(x["camps"].items(), key=lambda y: -y[1])[:4]))
     portes = [f"  {s['ames'][q]['nom']} : {TECHNOS[t].nom}" for t, q in s["recherches"].items() if q in s["ames"] and lieu in (None, s["ames"][q]["lieu"])]
-    return "\n".join(lignes + (["ILS CHERCHENT", *portes] if portes else []))
+    return "\n".join(lignes + (["ILS CHERCHENT", *portes] if portes else []) + PG.ecran(s, lieu))
 
 
 def communautes(s, lieu=None):

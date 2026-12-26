@@ -25,3 +25,4 @@ apprentissage_sommeil | Consolidation pendant le sommeil | 3 | neuromodulation, 
 jeu_strategie | Jeux et compétitions de bord | 0 | | Une rivalité qui finit par des rires, le plus souvent [moral+4 apprentissage+1] | Championnats entre stations [conflits-1]
 serment | Serment du garant | 1 | droit_espace, vie_collective | On ne transporte pas une nouvelle sans en répondre [temoignage+7 moral+2] | Un métier respecté dans tous les ports [verite-2]
 culture_generation | Culture des équipages sans retour | 3 | familles_bord, memoire_equipage, commandement_partage | Tenir des années sans promesse d'arrivée [moral+10 fatigue-3] | Former ceux qui verront une autre étoile [proxima+5]
+chasse_au_gramme | Chasse au gramme | 1 | polyvalence, discipline_navale | On pèse les sacs, on coupe les manches des brosses à dents, et chacun laisse une photo à quai [masse-1 moral-4] | Des voyageurs que l'on facture au kilo [inegalites+1]

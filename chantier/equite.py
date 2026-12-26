@@ -220,6 +220,8 @@ def depression(c, nom):
 def appetit(c, nom, jour, creneau):
     """-1 : saute ce repas sans le dire. 1 : en veut une portion de plus. 0 : mange comme d'habitude. Les mauvais jours vont et viennent."""
     from . import psyche as PSY  # il a besoin de ce fichier
+    if VI.saute(c, nom, jour, creneau):
+        return -1
     d = depression(c, nom)
     if d is None or d["appetit"] == "inchange":
         return PSY.appetit(c, nom, jour, creneau)
