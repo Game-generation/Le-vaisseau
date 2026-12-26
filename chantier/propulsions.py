@@ -397,8 +397,19 @@ def _transferts(c, mission, a, y, m, vivres, tolere, ici=None, debit=1, lance=(0
     cle = None if ici else (c.graine, mission["de"], mission["vers"], jour, round(a, 6), round(m, 1), y["ejection"], y["duree"], round(y["tonnes"], 1), vivres, debit, lance, *(round(tolere(h), 4) for h in (1, 30, 300, 3000)))
     if cle in _DEJA:
         return {k: dict(z) for k, z in _DEJA[cle].items()}
+    besoins = {}
+    def besoin(d):
+        """m/s qu'il faudrait à un moteur sans limite pour ce vol. Un moteur plus faible n'en demande guère moins."""
+        if d not in besoins:
+            port, vport = _port(c, mission["vers"], jour + d)
+            besoins[d] = 1000 * sum(TF.deux_poussees(tuple(p), tuple(v), tuple(port), tuple(vport), d * JOUR, 1000.0)[:2])
+        return besoins[d]
+
     def route(d, k):
         """Le vol en d jours, à ce débit, ou None s'il est impossible."""
+        fort = min(1.7 * a * k * exp(lance[0] / lance[1]), tolere(d * 12))   # au plus, réservoirs presque vides
+        if 0.7 * besoin(d) - lance[0] > fort * d * JOUR:
+            return None   # très loin du compte : inutile de chercher la route
         port, vport = _port(c, mission["vers"], jour + d)
         ejection, brule, tenue, coup = y["ejection"] * 1000 / k, 0.0, min(a * k, tolere(d * 12)), 0.0   # plus on pousse longtemps, moins on supporte
         for _ in range(3):   # le vaisseau s'allège : on compte la poussée à la masse de mi-parcours
@@ -526,7 +537,7 @@ def appoints(c):
     return [k for k in moteurs(c.vaisseau) if PROPULSIONS[k].get("appoint") and ("titre" not in PROPULSIONS[k] or AR.titre(c.societe, "Parole", PROPULSIONS[k]["titre"]))]
 
 
-PATIENCE = 240    # jours : au-delà, on n'économise plus, on se dépêche
+PATIENCE = 60     # jours : au-delà, on n'économise plus, on se dépêche
 
 
 def plan(c, mission):
@@ -542,7 +553,7 @@ def plan(c, mission):
     vite = min((p["jours"] for p in tous if p["moteur"] == route and not p["refus"]), default=inf)
     trop = PATIENCE if route == "fusion" else min(PATIENCE, 3 * vite)
     simple = [p for q in habitude for p in tous if (p["moteur"], p["allure"]) == (route, q) and (q in ("continue", "rapide") or p["jours"] <= trop)]
-    p = next(iter([*(p for p in [*voulu, *simple, *tous] if not p["refus"]), *voulu, *tous]), None)
+    p = next(iter([*(p for p in [*voulu, *simple, *tous] if not p["refus"]), *voulu, *(p for p in tous if p["moteur"] == route), *tous]), None)
     if p and appoint in appoints(c) and appoint != p["moteur"] and not p["orbite"]:
         p = _accelere(p, c, appoint, limite(c, mission))
     return p
