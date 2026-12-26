@@ -82,7 +82,7 @@ def _las(c):
     """De 0, le jour du départ, à 1. Ce que la serre donne de frais se partage, et console d'autant."""
     if not c.mission:
         return 0.0                 # au port, on mange en ville
-    return min(1.0, c.mission["jours"] / LASSITUDE) * bouches(c) / max(1, c.personnes())
+    return min(1.0, c.mission.get("jours", 0) / LASSITUDE) * bouches(c) / max(1, c.personnes())
 
 
 def lassitude(c):
