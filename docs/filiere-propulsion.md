@@ -12,7 +12,7 @@ filiere                             # en jeu : la même, pour cette partie
 - **Rien par magie.** Découvrir un moteur n'accélère pas le vaisseau. Il faut monter la pièce ; l'accélération sort ensuite de la poussée et du poids.
 - **Tout moteur théorique remonte à un moteur qui a volé ou tourné au sol.** Ses parents sont toujours des prérequis dans l'arbre : un test le vérifie.
 - **492 technologies touchent à la propulsion**, dont 286 écrites une par une, dans 21 branches : les moteurs, ce qui y mène, ce qui améliore leurs pièces, et ce qui allège.
-- **74 technologies allègent**, dont 61 écrites une par une. Toutes celles que la filière ajoute se paient : entretien, pièces plus chères, heures de travail, parois moins solides ou équipage mécontent.
+- **69 technologies allègent**, dont 56 écrites une par une. Toutes celles que la filière ajoute se paient : entretien, pièces plus chères, heures de travail, parois moins solides ou équipage mécontent.
 - **Le même moteur arrive par des voies différentes** selon les lois, les caisses et les ententes de la partie : voir [la recherche et la société](recherche_et_societe.md).
 
 La masse d'une pièce se règle avec `tuile.masse`, par exemple `[coque.masse-6]`. Au départ, la coque fait 1 280 t des 2 342 t de tuiles.
@@ -157,6 +157,6 @@ L'état dit ce que l'on a vraiment vu : a déjà volé, essayé au sol, projet c
 ## Limites
 
 - Les chiffres « calcul seul » viennent d'études dont personne n'a construit la machine. Ils peuvent être faux de beaucoup.
-- Le tableau donne la vitesse du jet, pas la poussée : les valeurs jouées sont dans [les moteurs](propulsions.md).
+- Le tableau donne la vitesse du jet, pas la poussée : les valeurs jouées sont calculées dans [comment pousse chaque moteur](moteurs.md).
 - Les pourcentages d'allègement et leurs prix sont des réglages de jeu. Seul leur sens vient des techniques réelles.
 - Rien ne va plus vite que la lumière.

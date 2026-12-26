@@ -173,3 +173,19 @@ def ecran(c, quoi=None):
     if len(lignes) == 1:
         lignes.append("Aucun moteur à bord n'en a. Tout voir : procedes tout.")
     return "\n".join(lignes)
+
+
+def tableau():
+    """Le tableau de docs/moteurs.md, calculé. `python3 -m chantier.procedes` l'écrit ; un essai vérifie que le document le suit."""
+    lignes = ["| Pièce | Façon de pousser | Pièces | Régimes | Appui | Technologie |", "|---|---|---|---|---|---|"]
+    for tuile, tous in MM.PROCEDES.items():
+        for p in tous.values():
+            mini = pieces_mini(p)
+            n = max(MM.REFERENCE.get(tuile, 1), mini)
+            vus = "<br>".join(_force(r.poussee) + (f" à {_n(r.ejection)} km/s" if r.ejection else "") for r in p.regimes(n * masse(tuile)))
+            lignes.append(f"| {C.TUILES[tuile]['nom']} | {p.nom} | {n}{f' (au moins {mini})' if mini > 1 else ''} | {vus} | {p.appui} | {f'`{p.techno}`' if p.techno else 'au départ'} |")
+    return "\n".join(lignes)
+
+
+if __name__ == "__main__":
+    print(tableau())

@@ -34,15 +34,17 @@ Sans choix de votre part, La Parole essaie la longue dérive, puis la demi-déri
 | Plasma dense | 1,1 kN | 280 km/s | sans limite | 20 min | deutérium |
 | Poudre | 1 000 kN | 2,9 km/s | 3 min, une fois | 1 s | 14 t, dans la tuile |
 | Chimique liquide | 2 500 kN | 3,7 km/s | 30 min | 6 s | méthane et oxygène |
-| Nucléaire thermique | 250 kN | 8,5 km/s | 1 h | 20 min | hydrogène |
+| Nucléaire thermique | 257 kN | 8,5 km/s | 1 h | 20 min | hydrogène |
 | Effet Hall | 0,039 kN | 28 km/s | sans limite | 2 min | gaz rares |
 | Ionique | 0,024 kN | 50 km/s | sans limite | 5 min | gaz rares |
-| Magnétoplasma | 0,054 kN | 100 km/s | sans limite | 5 min | gaz rares |
-| Fragments de fission | 6 kN | 15 000 km/s | sans limite | 1 h | 2 t, dans la tuile |
-| Voile solaire | 1 kN près de la Terre | | sans limite | 10 h | aucun ; faiblit loin du Soleil |
-| Voile laser | 25 kN | | sans limite | 2 h | aucun ; un laser à Terre, Lune, Vénus ou Mars |
+| Magnétoplasma | 0,053 kN | 100 km/s | sans limite | 5 min | gaz rares |
+| Fragments de fission | 0,006 kN, trois pièces au moins | 5 170 km/s | sans limite | 1 h | 2 t, dans la tuile |
+| Voile solaire | 0,005 kN près de la Terre | | sans limite | 10 h | aucun ; faiblit loin du Soleil |
+| Voile laser | 0,67 kN | | sans limite | 2 h | aucun ; un laser à Terre, Lune, Vénus ou Mars |
 | Fusion pulsée | 4,3 kN | 175 km/s | sans limite | 45 min | deutérium |
-| Antimatière | 900 kN | 20 000 km/s | sans limite | 1 h | deutérium |
+| Antimatière | 5,4 kN | 1 000 km/s | sans limite | 1 h | deutérium |
+
+**Chaque moteur a plusieurs façons de pousser**, des régimes et parfois une taille minimale : voir [comment pousse chaque moteur](moteurs.md). Les poussées en sortent, par le calcul.
 
 **D'où viennent ces chiffres.** Les moteurs qui existent ont leur vraie vitesse d'éjection, donc leur vraie consommation : [Raptor à vide](https://en.wikipedia.org/wiki/SpaceX_Raptor) (380 s) pour le chimique, [NERVA](https://en.wikipedia.org/wiki/NERVA) (841 s, essayé au sol) pour le nucléaire thermique, les propulseurs AEPS (2 900 s) pour l'effet Hall, un peu mieux que le NEXT-C de la NASA (41 km/s) pour l'ionique. Une tuile électrique vaut un groupe entier de propulseurs.
 
@@ -55,14 +57,14 @@ D'autres, plus théoriques, n'arrivent qu'avec des technologies tardives. Tous n
 
 | Moteur | Poussée | Éjection | Contrainte |
 |---|---|---|---|
-| Eau salée nucléaire | 160 kN | 1 500 km/s | sillage très radioactif, dix jours au plus |
-| Explosions extérieures | 200 kN | 2 000 km/s | un titre pour détenir des charges nucléaires |
-| Voile à fragments de fission | 2 kN | 9 000 km/s | poussée très faible |
+| Eau salée nucléaire | 5 600 kN | 66 km/s | sillage très radioactif, une heure au plus |
+| Explosions extérieures | 910 kN par pièce à quatre, deux au moins | 18 km/s | une charge toutes les 0,86 s ; un titre pour détenir des charges nucléaires |
+| Voile à fragments de fission | 0,18 kN | 73 km/s | poussée très faible |
 | Laser à photons recyclés | 40 kN | | un émetteur aux deux bouts, ou freiner à la fusion |
 | Voile magnétique poussée par faisceau | 30 kN | | un émetteur au départ ; se freine elle-même |
 | Chapelet de projectiles | 40 kN | | un départ de la Lune ou de Mars ; se freine lui-même |
 | Piste d'ergols | 20 kN | | ramasse son carburant, seulement entre la Terre et Mars |
-| Fusée photonique | 20 kN | celle de la lumière | sillage de rayons gamma |
+| Fusée photonique | 0,12 kN | celle de la lumière | sillage de rayons gamma |
 
 Trois autres ne se montent pas sur votre vaisseau : la **voile à micro-ondes**, pour des sondes sans personne à des centaines de g ; le **collecteur interstellaire**, qui ne prend qu'au-delà de 3 % de la vitesse de la lumière ; le **moteur à trou noir**, qui ne s'éteint jamais et qu'aucun port n'accueille.
 
@@ -216,7 +218,7 @@ Certaines technologies permettent ce que la science actuelle ne sait pas faire :
 
 - En route, l'accélération arrache des éléments, mais seule une bataille peut disloquer tout le vaisseau.
 
-- Les moteurs connus suivent leurs vrais ordres de grandeur, électriques compris. Ceux à fusion suivent des études, jamais essayées. Les théoriques sont des conventions de jeu.
+- Les moteurs connus suivent leurs vrais ordres de grandeur, électriques compris. Ceux à fusion suivent des études, jamais essayées. Pour les théoriques, [une colonne](moteurs.md) dit lesquels reposent sur une étude et lesquels sur une hypothèse.
 - Les pleins sont toujours complets. On ne part pas encore avec des réservoirs à moitié vides pour alléger le vaisseau.
 - La distance d'un trajet est celle des deux ports à mi-parcours, car le vaisseau garde la vitesse du monde qu'il quitte et prend celle du monde qu'il rejoint. Cela ne sert plus qu'aux voiles, aux lanceurs restés au port et aux voyages en plusieurs parties. Les autres suivent la partie 4.
 - Un voyage à étape et une escorte ont encore une distance fixée par la mission, et leur durée en sort. Le vaisseau ne s'arrête pas vraiment à l'étape.

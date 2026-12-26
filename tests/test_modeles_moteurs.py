@@ -219,6 +219,10 @@ class ABord(unittest.TestCase):
         v.effets = PCD.appliquer(v, {"moteur_nucleaire.poussee": 10})
         self.assertAlmostEqual(v.facteur("moteur_nucleaire", "poussee"), 1.1 * seul)
 
+    def test_le_document_suit_le_calcul(self):
+        with open("docs/moteurs.md", encoding="utf-8") as f:
+            self.assertIn(PCD.tableau(), f.read(), "python3 -m chantier.procedes, puis recopier le tableau")
+
     def test_les_ecrans(self):
         c = equiper(Carriere(3), "moteur_nucleaire", 2)
         for commande, attendu in (("procedes", "Lit de particules"), ("procedes tout", "Jet de pions"), ("moteurs", "procédé : cœur de graphite")):
