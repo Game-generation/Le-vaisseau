@@ -35,7 +35,7 @@ class Bord(unittest.TestCase):
         self.assertEqual(next(v for v in e["port"]["vols"] if v["choisi"])["cle"], autre["cle"])
         e = j.agir({"type": "ligne", "ligne": "partir"})
         self.assertEqual(e["mission"]["vol"], autre["texte"])
-        self.assertIn("orbite", e["mission"]["phase"])
+        self.assertIn("accélération", e["mission"]["phase"])   # le vaisseau part d'une station haute
 
     def test_choisir_ses_missiles_a_quai(self):
         j = Jeu()

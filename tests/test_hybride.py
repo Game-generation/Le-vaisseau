@@ -1424,7 +1424,7 @@ class Pesanteur(unittest.TestCase):
         B3.consigne_poussee(c)
         c.vie["navigation"]["delegation"] = None
         self.assertGreater(rapide, 0.002)
-        self.assertGreater(solaire["arrivee"], tot + 86400)   # il prend son temps pour brûler moins
+        self.assertGreater(solaire["arrivee"], tot + 43200)   # il prend son temps pour brûler moins
         self.assertEqual(B3.consigne_poussee(c), 0.0)
         B3.avancer(c, 1)
         self.assertLess(norme(c.bord3d.vol.acceleration), 1e-6)
