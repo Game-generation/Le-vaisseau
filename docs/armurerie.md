@@ -39,7 +39,7 @@ Code : `chantier/munitions.py`.
 
 ## Le vol des missiles
 
-Code : `Salve`, dans `vaisseau/espace.py`.
+Code : `Salve`, dans `vaisseau/espace.py`. Ce qui le guide, ce qui le trompe et ce que vaut son élan : [combat-spatial.md](combat-spatial.md).
 
 - **Lois.** Un missile part avec l'élan du vaisseau et le garde. La même poussée porte une masse qui fond : plus il a brûlé, plus il accélère. Il ne pousse que là où pointe son nez, et met 24 secondes à se retourner sur ses jets de gaz froid. Passé au large, il revient s'il lui reste de quoi annuler son élan.
 - **Quatre départs.** Sprint et croisière sont largués, puis se tournent et s'allument. Le tir direct part tout de suite, chauffe davantage le bord, et demande que la cible soit à moins de 20 degrés de la proue, ou un **lanceur orientable** : posé au chantier, il pointe ses deux tubes où l'on veut, sans tourner le vaisseau. Il demande les tourelles à poursuite rapide. À froid, rien ne s'allume avant l'ordre.

@@ -73,6 +73,7 @@ def engager(c, adversaire, lire=None, **mission):
         if moteur:
             route, combat = PR.caracteristiques(c, moteur), PR.caracteristiques(c, moteur, True)     # les armes se servent d'abord en énergie
             d["acceleration"] *= combat["poussee"] / route["poussee"] if route["poussee"] else 1
+            d["jet"] = combat["poussee"] * combat["ejection"] / 2      # kN x km/s / 2 = MW
             d["proue"] = combat["freinage"] / combat["poussee"] if combat["poussee"] else 0
         d["demi_tour"] = 60 * M.retournement(c.vaisseau, PR.masse(c))
         d["translation"] = PR.translation(c)

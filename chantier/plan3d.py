@@ -206,7 +206,7 @@ def convertir(v, gens=(), tours=None):
         masse = f["volume"] * C.MATERIAUX[e["materiau"]]["densite"] + f.get("composants", 0) * 0.5
         b.cases[p]["objets"].append({"nom": f["nom"], "face": face, "prix_base": 0, "variante": variante, "type": e["type"],
                                      "masse": round(CF.masse(masse, e.get("config", "fixe")) * 1000), "etat": e["etat"], "actif": True,
-                                     "uid": "", "materiau": e["materiau"], "capacites": {}})
+                                     "uid": "", "materiau": e["materiau"], "capacites": {}, "modifs": list(e.get("modifs", ()))})
     # Une trappe d'échelle n'ouvre que s'il y a un volume de l'autre côté.
     # Anneau déployé : l'étage emporté laisse parfois la trappe face au vide.
     for p, cellule in b.cases.items():

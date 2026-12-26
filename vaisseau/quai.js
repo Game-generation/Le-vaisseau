@@ -21,7 +21,7 @@ function panneauChantier() {
   const t = tuileDe(c) || c.palette[0].tuiles[0], m = matiereDe(t), changer = plus => { Object.assign(pose, plus, {coin: null}); sale = true; afficher(); };
   const ouverte = pose.famille ?? c.palette.find(f => f.tuiles.includes(t)).nom, retire = pose.outil !== "poser";
   return [el("h2", {textContent: `Chantier, ${c.lieu}, niveau ${c.niveau}`}), el("p", {}, el("b", {textContent: `${etat.credits.toLocaleString("fr")} crédits. `}), `Cale de ${c.cale[0]} cases sur ${c.cale[1]}.`), c.refus ? el("p", {className: "mal", textContent: c.refus}) : null,
-    el("div", {className: "ligne"}, bouton("Poser", () => changer({outil: "poser"}), {"aria-pressed": !retire}), bouton("Démonter", () => changer({outil: "retirer"}), {"aria-pressed": pose.outil === "retirer"}), bouton("Blinder", () => changer({outil: "blinder"}), {"aria-pressed": pose.outil === "blinder"}), bouton("Défaire", () => surQuai({faire: "defaire"}), {disabled: !c.nombre}), bouton("Tout annuler", () => surQuai({faire: "annuler"}), {disabled: !c.nombre})),
+    el("div", {className: "ligne"}, bouton("Poser", () => changer({outil: "poser"}), {"aria-pressed": !retire}), bouton("Démonter", () => changer({outil: "retirer"}), {"aria-pressed": pose.outil === "retirer"}), bouton("Blinder", () => changer({outil: "blinder"}), {"aria-pressed": pose.outil === "blinder"}), bouton("Remplacer", () => changer({outil: "remplacer"}), {"aria-pressed": pose.outil === "remplacer", title: "La même pièce, neuve : sans usure ni bidouillage"}), bouton("Défaire", () => surQuai({faire: "defaire"}), {disabled: !c.nombre}), bouton("Tout annuler", () => surQuai({faire: "annuler"}), {disabled: !c.nombre})),
     el("p", {className: "doux", textContent: "Cliquez une case, puis la case opposée pour remplir un rectangle. Deux clics au même endroit : une seule case."}),
     ...vuesChantier(c),
     pose.outil === "blinder" ? el("div", {className: "prop plat"}, el("b", {textContent: "Plaques de blindage"}), el("span", {className: "doux", textContent: "Elles s'ajoutent à la paroi choisie : coque, cloison, porte ou sas. Un rectangle ne prend que les murs. Épaisseur 0 : on les démonte."}),
@@ -74,7 +74,7 @@ function poserIci(a, b) {
   if (!etat.chantier || a < 0 || b < 0 || a >= rendu.plan.largeur || b >= rendu.plan.hauteur) return;
   if (!pose.coin) { pose.coin = [a, b]; pose.sous = [a, b]; sale = true; return; }
   const de = pose.coin, t = tuileDe(etat.chantier); pose.coin = null; sale = true;
-  const bouts = {de: caseIci(...de), vers: caseIci(a, b)}; surQuai(pose.outil === "blinder" ? {faire: "blinder", ...bouts, materiau: pose.plaque, mm: pose.mm} : pose.outil === "retirer" ? {faire: "retirer", ...bouts} : {faire: "poser", ...bouts, tuile: t.cle, materiau: matiereDe(t).cle});
+  const bouts = {de: caseIci(...de), vers: caseIci(a, b)}; surQuai(pose.outil === "blinder" ? {faire: "blinder", ...bouts, materiau: pose.plaque, mm: pose.mm} : ["retirer", "remplacer"].includes(pose.outil) ? {faire: pose.outil, ...bouts} : {faire: "poser", ...bouts, tuile: t.cle, materiau: matiereDe(t).cle});
 }
 function survoler(x, y) {
   if (etat?.vitrine !== "chantier" || etat.mode !== "bord") return;
