@@ -6,6 +6,7 @@ Les états de module et de personne sont des lectures du bord, les pertes
 sont écrites immédiatement dans les objets et les personnes réels.
 """
 from math import atan2,degrees,hypot,sqrt
+from .escadrille import PLACE
 from .espace import TUBES_AFFUT,Bataille,POUSSEE_COMBAT,MISSILES,PAS,armes_du_bord
 from .moteur import Partie,clamp,ECHELLE,OrdreInvalide
 from .pesee import Pesee
@@ -23,6 +24,10 @@ from chantier import propulsions as PR
 from chantier import sante as SANTE
 from objets.atelier import Plan
 from societe import arsenal as SA
+
+
+RETOUR=900                 # secondes qu'un groupe s'accorde pour rentrer
+ESCORTE=60                 # km : où se tiennent, côté ennemi, les drones qui nous couvrent
 
 
 class Combat3D(Bataille):
@@ -142,7 +147,6 @@ class Combat3D(Bataille):
             antimissiles=antimissiles,tourelles=len(montures),armement=armement,**mission)
         self._ids_drones={id(plan):uid for (uid,_),plan in zip(appareils,self.flotte)}
         self._drones_init=list(self.flotte)
-        self._drones_amarres=True
         for plan in self.flotte:
             d=partie.drones_3d[self._ids_drones[id(plan)]]
             for k,n in d["coups"].items():self._coups[id(plan),k]=n
@@ -426,52 +430,89 @@ class Combat3D(Bataille):
         # Une salve autorisée pendant la pause consomme immédiatement.
         self.sim.chaleur=max(self.sim.chaleur,self.chaleur/10)
 
+    @property
+    def _drones_amarres(self):
+        return all(g.amarre for g in self.groupes)
+
+    def _au_hangar(self,g):
+        return g.amarre if self.flotte else super()._au_hangar(g)
+
+    def _reserve(self,p):
+        return self.carriere.drones_3d[self._ids_drones[id(p)]]["reserve"]
+
     def _etat_drones(self):
         for p in self._drones_init:
             uid=self._ids_drones[id(p)];d=self.carriere.drones_3d[uid]
             d["plan"]=p.exporter()
             d["coups"]={k[1]:n for k,n in self._coups.items() if k[0]==id(p)}
-            d["statut"]="perdu" if p not in self.flotte else "bord" if self._drones_amarres else "déployé"
+            d["statut"]="perdu" if p not in self.flotte else "bord" if self._groupe_de[id(p)].amarre else "déployé"
 
-    def _voler_drones(self):
-        e=self.escadrille;m=self.ordres["drones"]
-        if not self.flotte:return super()._voler_drones()
-        if m=="bord" and self._drones_amarres:
+    def _voler_groupe(self,e,m):
+        if not self.flotte:return super()._voler_groupe(e,m)
+        de=f" du groupe {e.nom}" if len(self.groupes)>1 else ""
+        if m=="bord" and e.amarre:
             e.x,e.y,e.vx,e.vy=self.nous.x,self.nous.y,self.nous.vx,self.nous.vy
-            self.eclaire=False
+            e.eclaire,e.g=False,0.
             return
-        if m!="bord" and self._drones_amarres:
-            self._drones_amarres=False
-            self._noter("Drones lancés depuis les hangars.")
-        k={"eclairage":.6,"attaque":1.,"interception":.04,"brouillage":.04}.get(m,0.)
-        # La cible de la formation est une position ET une vitesse. Retour
-        # balistique/propulsé sans téléportation au passage de l'ordre.
+        if m!="bord" and e.amarre:
+            e.amarre=False
+            self._noter(f"Drones{de} lancés depuis les hangars.")
         cible=self.cible()
-        bx=self.nous.x+(cible.x-self.nous.x)*k;by=self.nous.y+(cible.y-self.nous.y)*k
-        bvx=self.nous.vx+(cible.vx-self.nous.vx)*k;bvy=self.nous.vy+(cible.vy-self.nous.vy)*k
-        dx,dy=bx-e.x,by-e.y;d=hypot(dx,dy)
-        a=min(self.poussee_drones(),*(self.carriere.drones_3d[self._ids_drones[id(p)]]["reserve"] for p in self.flotte))
-        if m=="bord" and d<.5 and hypot(bvx-e.vx,bvy-e.vy)<.05:
-            self._drones_amarres=True
+        reserve=min(map(self._reserve,e.plans))
+        a=min(self.poussee_drones(e),reserve)
+        dx,dy,rvx,rvy=e.vers(self.nous);loin,u=hypot(dx,dy),hypot(rvx,rvy)      # vers le vaisseau, et l'élan qu'il faudra annuler
+        if m=="bord" and loin<.5 and u<max(.05,a):
+            e.amarre=True
             e.x,e.y,e.vx,e.vy=self.nous.x,self.nous.y,self.nous.vx,self.nous.vy
-            self.eclaire=False;self._noter("Formation récupérée.");return
-        # Le chef de formation garde une marge de retour. La réserve est
-        # mesurée en km/s de delta-v, comme la fiche du drone.
-        if m!="bord" and any(self.carriere.drones_3d[self._ids_drones[id(p)]]["reserve"]<max(.2,2*sqrt(max(a,0)*e.distance(self.nous))) for p in self.flotte):
-            self.ordres["drones"]="bord";self._noter("Réserve faible : rappel des drones.");self._voler_drones();return
-        v=sqrt(max(0,a*d));wx=bvx+(dx/d*v if d else 0)-e.vx;wy=bvy+(dy/d*v if d else 0)-e.vy
-        w=hypot(wx,wy);dv=min(a,w)
+            e.eclaire,e.g=False,0.;self._noter(f"Formation{' '+e.nom if de else ''} récupérée.");return
+        # Rien ne freine un drone dans le vide : sa réserve, en km/s, paie le départ, l'arrêt et le retour.
+        # On le rappelle quand il lui reste juste de quoi s'arrêter, puis rentrer en RETOUR secondes.
+        if m!="bord" and reserve<u+2*max(.05,loin/RETOUR):
+            self._affecter(e,"bord");self._noter(f"Réserve faible : rappel des drones{de}.");self._voler_groupe(e,"bord");return
+        if m=="bord":
+            vx,vy=self._retour(dx,dy,-rvx,-rvy,loin,a,reserve*.95)
+        else:
+            vx,vy=self._sortie(e,m,cible,a,(reserve+u)/3)      # un tiers pour partir, un pour s'arrêter, un pour rentrer
+        wx,wy=vx+rvx,vy+rvy
+        w=hypot(wx,wy);dv=min(a,w) if w>.02 else 0.
         e.avancer(wx/w*dv if w else 0,wy/w*dv if w else 0)
-        for p in self.flotte:
+        for p in e.plans:
             dr=self.carriere.drones_3d[self._ids_drones[id(p)]]
             dr["reserve"]=max(0.,dr["reserve"]-dv)
-        self._secouer_drones(dv*1000/G)
-        self.eclaire=m=="eclairage" and bool(self.yeux_drones()) and e.distance(cible)<30000
+        self._secouer_drones(e,dv*1000/G)
+        e.eclaire=m=="eclairage" and bool(self.yeux_drones(e)) and e.distance(cible)<30000
+
+    def _sortie(self,e,m,cible,a,plafond):
+        """L'élan voulu, par rapport au vaisseau, pour rejoindre sa place ; jamais plus que le plafond."""
+        lx,ly,lvx,lvy=self.nous.vers(cible);d=hypot(lx,ly) or 1
+        k=PLACE.get(m,0.)
+        if m in PLACE:
+            ex,ey=self._ecart(e,m,cible)
+            px,py,vx,vy=lx*k+ex,ly*k+ey,lvx*k,lvy*k
+        else:                                          # l'escorte se tient tout près, du côté de l'ennemi : elle n'a pas à courir après lui
+            px,py,vx,vy=lx/d*ESCORTE,ly/d*ESCORTE,0.,0.
+        qx,qy=px-(e.x-self.nous.x),py-(e.y-self.nous.y);q=hypot(qx,qy)
+        if q>ESCORTE/2:
+            v=sqrt(a*q);vx+=qx/q*v;vy+=qy/q*v
+        f=min(1.,plafond/(hypot(vx,vy) or 1))
+        return vx*f,vy*f
+
+    @staticmethod
+    def _retour(dx,dy,ux,uy,loin,a,reserve):
+        """L'élan voulu pour rentrer : assez pour ne pas traîner, sans dépasser ce que la réserve sait prendre puis freiner."""
+        if not loin:
+            return 0.,0.
+        nx,ny=dx/loin,dy/loin
+        vers=ux*nx+uy*ny;u2=ux*ux+uy*uy
+        # Tourner son élan u vers le vaisseau, puis s'arrêter : |s.n - u| + s <= réserve, résolu en s.
+        s=(reserve*reserve-u2)/(2*(reserve-vers)) if reserve*reserve>u2 else 0.
+        s=min(s,sqrt(a*loin),max(.3,3*loin/RETOUR))
+        return nx*s,ny*s
 
     def rappel_apres_combat(self,secondes):
         if not self.fin or self._drones_amarres or not self.flotte:return
         if self.fin=="perdu":return
-        self.ordres["drones"]="bord"
+        for g in self.groupes:self._affecter(g,"bord")
         for _ in range(secondes):
             self._mouvement_bord((0.,0.));self._voler_drones();self._etat_drones()
             if self._drones_amarres or not self.flotte:break
@@ -480,15 +521,20 @@ class Combat3D(Bataille):
         self._etat_drones()
         for p in self.flotte:
             d=self.carriere.drones_3d[self._ids_drones[id(p)]]
-            if not self._drones_amarres or self.fin=="perdu":
+            if not self._groupe_de[id(p)].amarre or self.fin=="perdu":
                 d["statut"]="abandonné";self.sim.noter("Drone non récupéré : "+p.nom)
 
     def vue_drones(self):
         r=super().vue_drones()
-        for x in r:
-            p=next(p for p in self.flotte if self._numeros[id(p)]==x["n"])
-            x["reserve"]=round(self.carriere.drones_3d[self._ids_drones[id(p)]]["reserve"],3)
-            x["amarre"]=self._drones_amarres
+        for x,p in zip(r,self.flotte):
+            x["reserve"]=round(self._reserve(p),3)
+            x["amarre"]=self._groupe_de[id(p)].amarre
+        return r
+
+    def vue_groupes(self):
+        r=super().vue_groupes()
+        if self.flotte:
+            for x,g in zip(r,self.groupes):x["reserve"]=round(min(map(self._reserve,g.plans)),2)
         return r
 
     def rendre(self):

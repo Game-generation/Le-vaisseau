@@ -193,9 +193,24 @@ class Combat:
         rangs = list(TECHNOS.values())
         return rangs[min(len(rangs) - 1, TECHNOS[self.techno]["niveau"] - (not self.eclaire))]
 
+    # Un seul groupe ici ; escadrille.py en mène plusieurs, chacun sa mission.
+    def _poids(self, mission):
+        """Nos drones en mission, chacun compté pour ce qu'il y vaut sur 1000."""
+        return self._en_mission(mission) * self.profil[mission]
+
+    def _en_mission(self, mission):
+        return self.drones if self.ordres["drones"] == mission else 0
+
+    def _dehors(self):
+        return bool(self.drones) and self.ordres["drones"] != "bord"
+
+    def _protection(self):
+        """Ce que vaut la liaison des drones sortis contre un intrus."""
+        return self.profil["protection"]
+
     def defense(self):
         """Missiles que l'adversaire peut engager par salve. Drones d'attaque et piratage l'occupent."""
-        occupee = self.drones * self.profil["attaque"] * self.guidage // 1000 // ECHELLE if self.ordres["drones"] == "attaque" else 0
+        occupee = self._poids("attaque") * self.guidage // 1000 // ECHELLE
         return max(0, self.lui["defense"] + self.renfort - occupee - (self.controle >= BROUILLE))
 
     def bilan_piratage(self):
@@ -204,10 +219,10 @@ class Combat:
         adresse = 500 + self.p.efficacite(uid, "signal") // 2 if uid else 0
         force = CYBERS[self.cyber]["force"] * adresse // ECHELLE * self.p.modules["com"] // ECHELLE
         prise = force if self.distance() < 16000 else force * 6 // 10
-        ouverte = (self.drones and o["drones"] != "bord") or o["piratage"] == "attaquer"
+        ouverte = self._dehors() or o["piratage"] == "attaquer"
         pression = self.lui["intrusion"] * ECHELLE // self._part("piratage", "chiffrement") if ouverte else -50
         if ouverte and o["piratage"] != "attaquer":  # la liaison des drones vaut ce que vaut leur protection
-            pression = pression * (1500 - self.profil["protection"]) // ECHELLE
+            pression = pression * (1500 - self._protection()) // ECHELLE
         return prise if o["piratage"] == "attaquer" else 0, pression - (force * 3 // 2 if o["piratage"] == "proteger" else force // 4)
 
     def qualite(self, avec_ia=True):
@@ -237,11 +252,11 @@ class Combat:
 
     def brouillage(self):
         """Part de ses missiles que nos drones brouilleurs détournent."""
-        return min(400, self.drones * self.profil["brouillage"] * self.guidage // ECHELLE // 10) if self.ordres["drones"] == "brouillage" else 0
+        return min(400, self._poids("brouillage") * self.guidage // ECHELLE // 10)
 
     def leurrage(self):
         """Chance, sur 1000, qu'un missile suive un leurre."""
-        drones = 60 * self.drones if self.ordres["drones"] == "leurre" else 0
+        drones = 60 * self._en_mission("leurre")
         return min(900, 200 * min(2, self.ordres["leurres"]) * self._part("leurres") // ECHELLE + drones)
 
     def surchauffe(self):
@@ -532,13 +547,14 @@ class Combat:
             o["laser"] = False
         self._juger()
 
-    def risque(self, mission):
+    def risque(self, mission, profil=None):
         """Chance, sur 1000, de perdre un drone en deux minutes de cette mission."""
-        return MISSIONS[mission]["perte"] * (1500 - (self.profil["esquive"] + self.profil["blindage"]) // 2) // ECHELLE
+        profil = profil or self.profil
+        return MISSIONS[mission]["perte"] * (1500 - (profil["esquive"] + profil["blindage"]) // 2) // ECHELLE
 
-    def chasse(self):
+    def chasse(self, profil=None):
         """Chance, sur 1000, qu'un drone abatte le missile qu'il vise."""
-        return (350 + self.profil["interception"] // 2) * self.guidage // ECHELLE
+        return (350 + (profil or self.profil)["interception"] // 2) * self.guidage // ECHELLE
 
     def _jouer_drones(self, o):
         perdus = sum(self._reussit(self.risque(o["drones"]), "drone", self.pas, i) for i in range(self.drones))
@@ -549,6 +565,14 @@ class Combat:
                         f"il en reste {self.drones}.")
         if not self.drones:
             o["drones"] = "bord"
+
+    def _drones_retournes(self):
+        """L'intrus l'emporte : combien de drones sortis il nous prend."""
+        if not self._dehors():
+            return 0
+        n, self.drones, self.eclaire = self.drones, 0, False
+        self.ordres["drones"] = "bord"
+        return n
 
     def _jouer_piratage(self, gain, variation):
         avant = self.controle
@@ -561,9 +585,8 @@ class Combat:
         if self.intrusion < ECHELLE:
             return
         self.intrusion = 0
-        if self.ordres["drones"] != "bord" and self.drones:
-            n, self.drones, self.eclaire = self.drones, 0, False
-            self.ordres["drones"] = "bord"
+        n = self._drones_retournes()
+        if n:
             self._noter(f"PIRATAGE : vos drones changent de camp ({n}).")
             self._abimer(self.ordres["flanc"], 50 * n, "Drones retournés")
         if self.ia_active():

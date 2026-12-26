@@ -1,6 +1,6 @@
 # Combat spatial : capteurs, suivi, contre-mesures, élan
 
-Code : `vaisseau/veille.py` (les appareils et la solution de tir), `vaisseau/regards.py` (le contact perdu, les leurres), `vaisseau/espace.py` (la bataille), `vaisseau/combat3d.py` (le lien avec la coque). Essais : `tests/test_veille.py`.
+Code : `vaisseau/veille.py` (les appareils et la solution de tir), `vaisseau/regards.py` (le contact perdu, les leurres), `vaisseau/espace.py` (la bataille), `vaisseau/combat3d.py` (le lien avec la coque). `vaisseau/escadrille.py` (les groupes de drones). Essais : `tests/test_veille.py`, `tests/test_groupes.py`.
 
 ## Les appareils
 
@@ -40,13 +40,27 @@ Le **suivi des armes** partage les mêmes canaux : pour nos missiles, contre les
 - **Missile.** La moitié de ses dégâts vient de sa charge, l'autre de sa masse et du carré de sa vitesse d'arrivée. La référence est de 300 kg à 45 km/s ; le plafond est le double. Une charge nucléaire ne dépend pas de l'élan.
 - **Obus.** Sa vitesse s'ajoute à celle à laquelle la cible vient à sa rencontre. Un canon frappe donc plus fort en se croisant qu'en poursuivant. Un laser n'y gagne rien.
 
+## Les groupes de drones
+
+Jusqu'à quatre groupes, A à D. Chacun a sa mission, sa place, son élan et vole au rythme de son propre plus lent : un éclaireur n'attend plus une brute.
+
+- **Séparer** est possible partout : le nouveau groupe part de la même place, avec le même élan. **Réunir** demande d'être au hangar, ou à moins de 50 km et de 0,5 km/s l'un de l'autre.
+- **Chaque règle ne compte que les drones de sa mission.** Ceux en attaque occupent sa défense, ceux en brouillage détournent ses missiles, ceux en interception visent la salve la plus proche d'eux.
+- **Les éclaireurs s'écartent de l'axe**, de 20 % de la distance : vu d'ailleurs, l'ennemi se mesure mieux. Deux groupes d'éclaireurs prennent chacun un côté.
+- **L'officier des drones, ou l'IA, sépare de lui-même** : d'un côté ceux qui n'ont que des yeux, de l'autre les armés. À partir de quatre drones, la moitié escorte et l'autre frappe. Si vous répartissez vous-même, il garde vos groupes et ne propose plus que des missions.
+- **Liaison coupée**, tous les groupes sortis suivent la conduite réglée d'avance. Un intrus prend les drones de série un groupe à la fois, le plus proche de lui.
+- **La réserve paie trois fois** : partir, s'arrêter, rentrer. Dans la carrière, un groupe ne prend donc pas plus du tiers de sa réserve en vitesse, puis se laisse porter. Il rentre de lui-même quand il lui reste juste de quoi s'arrêter et revenir en un quart d'heure. Avant, il brûlait tout en moins d'une minute et dérivait, perdu.
+
+Ce que cela change, sur 24 batailles par cas : contre un chasseur, 1,3 drone de série sur 4 revient, contre aucun avant ; avec deux éclaireurs et deux drones armés, 4,0 sur 4 contre 3,3. Les victoires ne bougent pas de plus de deux batailles.
+
 ## Ce que cela coûte au calcul
 
-Bataille pure, douze parties, huit drones, douze tubes, jusqu'à 117 missiles en vol : 0,121 ms par seconde simulée, contre 0,114 ms avant. Le tableau envoyé à la page prend 0,54 ms, contre 0,49 ms.
+Bataille pure, douze parties, huit drones, douze tubes, jusqu'à 117 missiles en vol : 0,121 ms par seconde simulée, contre 0,114 ms avant. Le tableau envoyé à la page prend 0,54 ms, contre 0,49 ms. Les groupes de drones y ajoutent environ 3 %.
 
 ## Ce qui manque
 
-- Les drones volent en une seule formation, avec une seule mission à la fois.
+- L'adversaire « groupe de drones » vole encore d'un bloc : seuls nos drones se séparent.
+- Un drone construit n'a que 1 à 7 km/s de réserve. Dans la carrière, il agit à quelques centaines de km du bord : il escorte, regarde de côté, ou frappe un ennemi qui passe tout près. Il ne va pas chercher un vaisseau à 20 000 km.
 - Une bataille oppose un vaisseau à un adversaire, avec ses renforts comptés comme des tubes en plus.
 - Les armes ne tirent pas encore sur la batterie : seuls les capteurs en dépendent.
 - Les chiffres (veilleur, solution, brouillage) sont des choix d'équilibre, pas des mesures.
