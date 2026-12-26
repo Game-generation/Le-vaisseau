@@ -44,6 +44,13 @@ class Bidouillage(unittest.TestCase):
         self.assertEqual(c.vaisseau.serie("radiateur", "evacue"), froid)
         self.assertEqual(PI.version(t), 2)
 
+    def test_une_machine_allegee_allege_le_vaisseau_mais_pas_son_blindage(self):
+        c = Carriere()
+        case, t = machine(c, "recycleur")
+        seule, total = c.vaisseau.masse_tuile(t) - PI.tonnes_blindage(t), c.vaisseau.masse()
+        c.vaisseau.retoucher(case, modification("bidouillage", {"masse": -20}))
+        self.assertAlmostEqual(total - c.vaisseau.masse(), seule * .2 * c.vaisseau.facteur(None, "masse"))
+
     def test_un_echec_fragilise_jusqu_au_remplacement(self):
         c = Carriere()
         case, t = machine(c, "recycleur")
