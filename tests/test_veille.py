@@ -2,14 +2,21 @@
 import json
 import unittest
 
+from chantier import bord3d as B3
+from chantier import quarts as Q
+from chantier.carriere import Carriere
 from objets import atelier
 from objets.catalogue import OBJETS
-from tests.test_espace import BORD, bataille, calme
+from .test_espace import BORD, bataille, calme
 from vaisseau import espace as E
 from vaisseau import veille as V
 from vaisseau.arsenal import MISSILES, SEC, arme, elan_missile, elan_obus
+from vaisseau.combat3d import Combat3D
 from vaisseau.moteur import OrdreInvalide
+from vaisseau.partie_hybride import PartieHybride
 from vaisseau.regards import SOSIE, equipement
+
+from .aide import officiers
 
 DEPART = {"thermographie", "telescopes", "radar"}
 AVANCE = {"peinture_absorbante", "infrarouge_froid", "radar_balayage", "leurres_calibres", "leurres_actifs", "brouillage_cible", "contre_autodirecteur"}
@@ -271,3 +278,29 @@ class Fin(unittest.TestCase):
         for adversaire in E.FICHES:
             t = [E.derouler(avec(AVANCE | DEPART, graine=adversaire, adversaire=adversaire, renfort=2)).tableau() for _ in range(2)]
             self.assertEqual(json.dumps(t[0]), json.dumps(t[1]))
+
+
+class ABord(unittest.TestCase):
+    def test_dans_la_coque_l_appareil_tient_a_sa_machine(self):
+        c = officiers(Carriere("a"))
+        Q.activer(c)
+        c.partir()
+        while c.etape():
+            c.choisir(0)
+        B3.ouvrir(c)
+        b = Combat3D(PartieHybride(c), "chasseur")
+        self.assertEqual({OBJETS[x["objet"]].details["canal"] for x in b.appareils}, {"thermique", "optique", "radar"})
+        self.assertGreater(b.jet_montre(), 0)
+        x, uid = b.appareils[0], b.ids_capteurs[0]
+        machine = b.sim.machines[uid]
+        machine.objet.etat = 0
+        b._relire()
+        self.assertEqual(x["etat"], 0)                         # la machine détruite emporte son appareil
+        json.dumps(b.tableau())
+        b.actif = True
+        b.avancer(20)
+        self.assertGreater(b.chaleur_capteurs(), 0)
+
+
+if __name__ == "__main__":
+    unittest.main()
