@@ -79,7 +79,7 @@ def meuble(c,o,regard,ajouter,symbole="?",profondeur=.45):
         r._rect(14,6,8,25,"#d6e0e9")
         r._rect(7,15,22,6,"#708da5")
         r._rect(16,12,4,5,"#84cbd0")
-    elif k in ("lance_missiles","antimissile","arme"):
+    elif k in ("lance_missiles","affut_missiles","antimissile","arme"):
         r._rect(2,2,32,32,"#394a5a")
         for i in range(3):
             r._rect(5+i*9,6,7,24,"#a4aebb")
