@@ -340,7 +340,7 @@ def force(c, niveau, onu):
     return min(3, niveau, *([0 if c.personnes() < 15 else 1 if c.personnes() < 40 else 2 if c.personnes() < 80 else 3] if onu else []))
 
 
-DETOUR = 240     # jours : au-delà, personne ne confie un travail ordinaire
+DETOUR = 300     # jours : au-delà, personne ne confie un travail ordinaire. Mars en demande autant à La Parole
 
 
 def _a_portee(c):

@@ -341,7 +341,7 @@ class Flotte(unittest.TestCase):
         c = Carriere()
         n = a_portee(c)
         for ligne, mot in (("missions", "propose"), ("vaisseaux", "aviso"), ("vaisseau aviso", "Il manque"), ("vaisseau amiral", "Modèles connus"), ("capitaine", "Grade suivant"),
-                           (f"accepter {n}", "Garant"), ("missions", "Acceptée"), ("renoncer", "rendue"), ("promotion", "première mission"), ("obtenir cargo", "Il vous manque"), ("embarquer cargo", "aucun autre"),
+                           (f"accepter {n}", "Client"), ("missions", "Acceptée"), ("renoncer", "rendue"), ("promotion", "première mission"), ("obtenir cargo", "Il vous manque"), ("embarquer cargo", "aucun autre"),
                            ("restaurer cargo", "aucun autre"), ("vendre cargo", "aucun autre")):
             self.assertIn(mot, executer(c, ligne)[1], ligne)
         c = riche("aviso")

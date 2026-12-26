@@ -6,7 +6,7 @@ Trois commandes suffisent :
 - `vol` : toutes les façons de faire le voyage, avec leur durée et ce qu'elles brûlent ;
 - `vol MOTEUR ALLURE [APPOINT]` : en choisir une, qui reste choisie. `vol auto` laisse faire le pilote.
 
-Sans choix de votre part, La Parole essaie la longue dérive, puis la demi-dérive, puis la poussée continue. Elle garde la première que permettent les vivres et le carburant, sans dépasser 60 jours. Si le trajet est plus long, elle passe au plein débit. Les autres vaisseaux volent en poussée continue. Si une allure est impossible, le pilote prend la plus rapide qui passe.
+Sans choix de votre part, La Parole essaie la longue dérive, puis la demi-dérive. Elle garde la première que permettent les vivres et le carburant, sans dépasser 60 jours ni trois fois le trajet le plus court. Si le trajet est plus long, elle passe au plein débit. Les autres vaisseaux volent en poussée continue. Si une allure est impossible, le pilote prend la plus rapide qui passe.
 
 ## 1. Cinq caractéristiques
 
@@ -101,9 +101,21 @@ Trois autres ne se montent pas sur votre vaisseau : la **voile à micro-ondes**,
 - le Soleil courbe la route de tout le monde ;
 - le moteur ne donne jamais plus que sa poussée, divisée par la masse du moment.
 
-La plupart des voyages ont donc trois temps : une poussée au départ, une route sur l'erre, une poussée pour arriver. La date change alors tout. Pour La Parole, de la Lune à Mars : 194 jours et 668 t de gaz en partant au jour 18, 165 jours et 190 t au jour 600. Le port facture le gaz réellement brûlé, donc attendre une bonne date se paie en temps mais économise des crédits.
+La plupart des voyages ont donc trois temps : une poussée au départ, une route sur l'erre, une poussée pour arriver. La date change alors tout. Pour La Parole, de la Lune à Mars, au plus vite :
 
-Dans la partie minute par minute, le pilote vole ce même trajet et le corrige. S'il n'a plus assez d'ergols pour la route prévue, il arrive plus tard, pour garder de quoi freiner. La carte et l'onglet Mission montrent ce vol réel : la place du vaisseau, la distance du port, la vitesse par rapport à lui, l'heure d'arrivée et le gaz restant (`detours.position`).
+| Départ | Durée | Gaz brûlé, sur 650 t |
+|---|---|---|
+| jour 15 | 309 jours | 438 t |
+| jour 45 | 275 jours | 455 t |
+| jour 65 | 260 jours | 536 t |
+| jour 95 | 231 jours | 542 t |
+| jours 105 à 115 | impossible | plus que le plein |
+
+Mars se rapproche tous les 780 jours environ. La première mission, vers la Lune, prend 27 jours : elle laisse deux mois pour partir. Ensuite, il faut attendre le retour de Mars. Vénus et la Ceinture demandent la bonne date, et pour la Ceinture une dizaine de soutes de plus : le trajet y dure plus que les 448 jours de vivres du bord. Le port facture le gaz réellement brûlé, donc attendre une bonne date se paie en temps mais économise des crédits.
+
+**L'inclinaison.** L'orbite de Mars penche de 1,85°. Quand l'arrivée est presque à l'opposé du départ, viser droit dessus obligerait à passer par-dessus le Soleil, pour 6 km/s de plus. Le pilote part donc dans le plan de son orbite et corrige l'inclinaison en chemin, là où elle coûte peu (`transferts._dans_le_plan`).
+
+Dans la partie minute par minute, le pilote vole ce même trajet et le corrige. S'il n'a plus assez d'ergols pour la route prévue, il arrive plus tard, pour garder de quoi freiner. S'il manque de peu son arrivée à la Lune, il finit sur place en quelques heures ou quelques jours, au lieu d'attendre un tour complet. La carte et l'onglet Mission montrent ce vol réel : la place du vaisseau, la distance du port, la vitesse par rapport à lui, l'heure d'arrivée et le gaz restant (`detours.position`).
 
 **Prendre du temps en route**, c'est couper les moteurs (`detours.retarder`). Le récit dit combien de temps ils se taisent, le vol dit ce que cela coûte. Sur l'erre, rien : on garde son élan. Pendant une poussée, à peu près le temps perdu. Pendant le freinage, on ne coupe pas, car on manquerait le port : le travail se finit à quai, le vaisseau amarré. Le prix est écrit à côté du choix.
 
@@ -208,7 +220,7 @@ Certaines technologies permettent ce que la science actuelle ne sait pas faire :
 - Les pleins sont toujours complets. On ne part pas encore avec des réservoirs à moitié vides pour alléger le vaisseau.
 - La distance d'un trajet est celle des deux ports à mi-parcours, car le vaisseau garde la vitesse du monde qu'il quitte et prend celle du monde qu'il rejoint. Cela ne sert plus qu'aux voiles, aux lanceurs restés au port et aux voyages en plusieurs parties. Les autres suivent la partie 4.
 - Un voyage à étape et une escorte ont encore une distance fixée par la mission, et leur durée en sort. Le vaisseau ne s'arrête pas vraiment à l'étape.
-- L'attraction des planètes n'agit pas sur le vol : seul le Soleil courbe la route. Les ports sont supposés au bord de leur puits.
+- L'attraction des planètes n'agit pas sur le vol : seul le Soleil courbe la route. Une seule exception : près de la Lune, la Terre entraîne ensemble le vaisseau et son port. Les ports sont supposés au bord de leur puits.
 - Une escale en route tombe à un moment du voyage, pas à un endroit.
 - Les gyroscopes ne saturent jamais et leur courant n'est pas compté.
 - En texte, on ne change de vol qu'aux arrêts du récit. Le jeu en tuiles pourra le faire à tout moment.
