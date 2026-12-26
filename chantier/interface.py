@@ -32,6 +32,7 @@ from . import machines as M
 from . import commandement as COM
 from . import personnel as P
 from . import personnes as PE
+from . import interventions as IV
 from . import pieces as PI
 from . import tenues as TN
 from . import vues as VU
@@ -109,7 +110,7 @@ SERVIR    missions | accepter N | renoncer    ce que ce port propose, au lieu de
           partir | 1, 2, 3                    part en mission, puis répond aux évènements
           sortie                              une journée de réparations dans l'espace, en mission
           reporter                            fait un courrier avant une longue mission, ou la reprend
-""" + "\n".join(x.AIDE for x in (P, AM, COM, EF, SE, CO, OC, FA, TN)) + """
+""" + "\n".join(x.AIDE for x in (P, AM, COM, EF, SE, CO, OC, FA, TN, IV)) + """
 AUTRE     sauver FICHIER | charger FICHIER | aide | quitter"""
 
 
@@ -386,6 +387,8 @@ def ecran_techno(c, k):
         raise Interdit("Le bord n'a jamais entendu parler de cette technologie.")
     t = c.bord.arbre.technos[k]
     lignes = [f"{t.nom}, {DOMAINES[t.domaine].lower()}, palier {t.palier}", _ligne_techno(c, k), f"  Installation : {INSTALLATIONS[t.installation][0]}."]
+    if S.prix_licence(k) and not c.technos[k] and not c.mission:
+        lignes.append(f"  Une copie sans licence se trouve sur les docks : copie {k}. Personne n'en garantit l'origine.")
     if t.vaisseau:
         lignes.append("  À bord : " + (t.texte_vaisseau + " : " if t.texte_vaisseau else "") + ", ".join(libelle_effet(*e) for e in t.vaisseau.items()) + ".")
     if t.texte_monde:
@@ -589,6 +592,7 @@ def ecran_fiche(c, coord):
     lignes[1] = f"État {t['etat'] // 10} %, version {PI.version(t)}. " + lignes[1]
     if t.get("blindage"):
         lignes += PI.decrire(PI.blindage(**t["blindage"]))
+    lignes += IV.histoire(c, t)
     return "\n".join(lignes)
 
 
@@ -702,6 +706,13 @@ def executer(c, ligne):
             return c, f"{r['tuiles']} paroi(s), {r['tonnes']} t de plaques, {r['cout']} crédits. Fin des travaux dans {c.estimer()} jour(s).", True
         if cmd == "tenues":
             return c, TN.commande(c, [a.lower() if i == 0 else a for i, a in enumerate(args)]), True
+        if cmd in ("bidouiller", "inspecter"):
+            return c, IV.commande(c, cmd, case(argument()), " ".join(args[1:])), True
+        if cmd == "remplacer":
+            r = c.remplacer(case(argument()), args[1].lower() if len(args) > 1 else None)
+            return c, f"{r['nom']} : une pièce neuve, {r['cout']} crédits{', ' + str(r['influence']) + ' crédits relationnels' if r['influence'] else ''}. Fin des travaux dans {c.estimer()} jour(s).", True
+        if cmd == "copie":
+            return c, IV.acheter_copie(c, argument()), True
         if cmd == "retirer":
             t = c.retirer(case(argument()))
             return c, f"Démontage commandé : {C.TUILES[t['type']]['nom'].lower()}. La moitié du matériau sera récupérée.", True

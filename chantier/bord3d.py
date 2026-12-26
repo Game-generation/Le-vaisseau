@@ -859,6 +859,8 @@ def projeter_degats(c, reconcilier=True):
         if not equipement:
             continue
         for machine in ici.get(tuple(p), ()):
+            if machine.objet.type == equipement["type"] and machine.objet.modifs != equipement.get("modifs", []):
+                machine.objet.modifs = list(equipement.get("modifs", ()))
             # Une usure de moins d'un point, prise dans le volume, attend d'en faire un entier.
             if machine.objet.type == equipement["type"] and not 0 <= equipement["etat"] - machine.objet.etat < 1:
                 machine.objet.etat = equipement["etat"]

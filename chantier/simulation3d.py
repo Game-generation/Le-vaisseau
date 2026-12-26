@@ -15,6 +15,7 @@ from heapq import heappop,heappush
 
 from .spatial3d import (G,C,PAS,ZERO,AXES,VARIANTES,PROTECTIONS,Plan3D,Vol3D,
     Propulseur,Effort,Objet,Surface,add,sub,mul,dot,cross,unit,norme,pesanteur,dans_cone,montage_compatible)
+from fiches.fiche import facteur
 from .capacites3d import fiche,priorite,passif,propulsion,effort,valider,facteur_regime,limites_regime,maintien
 from . import nutrition3d as N
 from . import parois as PA
@@ -232,7 +233,7 @@ class Simulation3D:
             cases.append((c,cell.type,cell.etat,cell.accessible,
                 tuple((tuple(s.normale),s.etat,s.ouverture,s.sorte,s.materiau) for s in cell.surfaces),
                 tuple((o.uid,o.type,o.etat,o.actif,tuple(o.face),o.masse,
-                    tuple(sorted((k,repr(v)) for k,v in (o.capacites or {}).items()))) for o in cell.objets)))
+                    tuple(sorted((k,repr(v)) for k,v in (o.capacites or {}).items())),repr(o.modifs)) for o in cell.objets)))
         return (tuple(cases),tuple(sorted(self.portes.items())),
             tuple(sorted((self.effets_techno or {}).items())),
             tuple(sorted(self.plan.gens)),float(getattr(self,"facteur_poussee",1.0) or 1.0),
@@ -1291,7 +1292,7 @@ class Simulation3D:
         if self.chaleur>100:
             alertes.append("Surchauffe")
             for m in self.machines.values():
-                if m.capable and m.fiche.get("chaleur"):m.objet.etat=max(0,m.objet.etat-min(20.,self.chaleur-100)*dt/3600)
+                if m.capable and m.fiche.get("chaleur"):m.objet.etat=max(0,m.objet.etat-min(20.,self.chaleur-100)*dt/3600*facteur(m.objet.modifs,"usure"))
         for m in self.machines.values():
             if m.passif:continue
             if not m.capable and m.fiche.get("air"):alertes.append("Recycleur indisponible")

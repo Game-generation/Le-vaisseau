@@ -94,6 +94,7 @@ class Vaisseau:
         self.servent = ((), ())  # aménagements en marche au dernier calcul des effets
         self.cameras = None  # celles de cameras.py ; None tant que personne n'a regardé
         self.effets = {}  # {grandeur: %} des technologies installées, voir savoir.py
+        self.retouchees = set()  # cases dont une pièce a une histoire, voir interventions.py
         self.cases = cases  # {(x, y) ou (x, y, z): {"structure": tuile|None, "equipement": tuile|None}}
         self.etages, self.axe = 1, list(COUCHE)  # étages permis, et sens de la poussée
         self.debattement = 1.0  # tuyères : 0 fixes, 1 comme sur leur fiche, 2 très orientables
@@ -138,10 +139,29 @@ class Vaisseau:
         v.debattement = self.debattement
         v.etages, v.axe, v.tambours = self.etages, list(self.axe), [dict(t) for t in self.tambours]
         v.cameras = None if self.cameras is None else [dict(k) for k in self.cameras]
+        v.retouchees = set(self.retouchees)
         return v
 
+    def retoucher(self, c, modif):
+        """Ajoute une ligne à l'histoire de la tuile visible de cette case."""
+        self.dessus(c).setdefault("modifs", []).append(modif)
+        self.retouchees.add(c)
+
+    def _histoire(self, type_, champ):
+        """Ce que l'histoire des tuiles de ce type change à cette capacité, en moyenne sur celles qui marchent."""
+        plus = [PI.part(t, champ) - 1 for c in self.retouchees for t in self.cases.get(c, {}).values() if t and t["type"] == type_ and t["etat"] >= SEUIL_MARCHE and t.get("modifs")]
+        return 1 + sum(plus) / self.nombre(type_) if any(plus) else 1.0
+
     def facteur(self, type_, champ):
-        """Effet des technologies installées sur une capacité d'un type de tuile."""
+        """Effet des technologies installées et de l'histoire des pièces sur une capacité d'un type de tuile."""
+        return self.serie(type_, champ) * (self._histoire(type_, champ) if self.retouchees else 1)
+
+    def consommation(self, type_):
+        """« energie » seul parle de production ; « capteur.energie », de ce que la tuile consomme."""
+        return (1 + self.effets.get(f"{type_}.energie", 0) / 100) * (self._histoire(type_, "energie") if self.retouchees else 1)
+
+    def serie(self, type_, champ):
+        """Effet des technologies installées seules : il vaut pour toutes les tuiles du type."""
         fiche = C.TUILES.get(type_) or {}
         bonus_reservoir = champ == "tonnes" and fiche.get("carburant") and "tonnes" in fiche
         cles = ("autonomie_ergols", "reservoir.poussee_jours" if bonus_reservoir else None, f"{type_}.tonnes") if champ == "tonnes" else (champ, f"{type_}.{champ}")
@@ -328,8 +348,7 @@ class Vaisseau:
     def bilan(self, charge=0.0, personnes=10):
         actifs = [t for _, t in self.tuiles() if t["etat"] >= SEUIL_MARCHE]
         produite = sum(C.TUILES[t["type"]].get("energie", 0) * self.facteur(t["type"], "energie") for t in actifs if C.TUILES[t["type"]].get("energie", 0) > 0)
-        # « energie » seul parle de production ; « capteur.energie », de ce que la tuile consomme.
-        utilisee = -sum(C.TUILES[t["type"]].get("energie", 0) * (1 + self.effets.get(f"{t['type']}.energie", 0) / 100) for t in actifs if C.TUILES[t["type"]].get("energie", 0) < 0)
+        utilisee = -sum(C.TUILES[t["type"]].get("energie", 0) * self.consommation(t["type"]) for t in actifs if C.TUILES[t["type"]].get("energie", 0) < 0)
         carburants = self.carburants()
         masse, debit = self.masse() + charge + sum(carburants.values()), self.debit()
         poussee = self.somme("poussee")
@@ -339,7 +358,7 @@ class Vaisseau:
             "masse": round(masse, 1), "poussee": poussee,
             "acceleration": poussee / masse if masse else 0,  # kN / t = m/s2
             "energie_produite": round(produite), "energie_utilisee": round(utilisee),
-            "energie_reglable": round(-sum(C.TUILES[t["type"]]["energie"] * (1 + self.effets.get(f"{t['type']}.energie", 0) / 100) for t in actifs if C.TUILES[t["type"]].get("source") == "reseau" and C.TUILES[t["type"]].get("jet"))),  # les moteurs électriques se contentent de ce qui reste
+            "energie_reglable": round(-sum(C.TUILES[t["type"]]["energie"] * self.consommation(t["type"]) for t in actifs if C.TUILES[t["type"]].get("source") == "reseau" and C.TUILES[t["type"]].get("jet"))),  # les moteurs électriques se contentent de ce qui reste
             "chaleur": self.somme("chaleur"),
             "evacuation": round(sum(C.TUILES[t["type"]].get("evacue", 0) * self.facteur(t["type"], "evacue") * self._matiere(t["materiau"], "conduction") for t in actifs) * self.facteur(None, "conduction")),
             "air": self.somme("air"), "couchages": self.somme("couchages"), "passagers": self.somme("passagers"),
@@ -427,4 +446,6 @@ class Vaisseau:
             v.placer(c, t["type"], t["materiau"], t.get("config", "fixe"), t.get("face", "sol"))
             v.cases[c][t["couche"]]["etat"] = t["etat"]
             v.cases[c][t["couche"]].update({k: t[k] for k in HISTOIRE if k in t})
+            if t.get("modifs"):
+                v.retouchees.add(c)
         return v

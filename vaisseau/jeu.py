@@ -31,6 +31,7 @@ from chantier import vivres as VI
 from chantier import interface as I
 from chantier import objets_bord as OB
 from chantier import propulsions as PR
+from chantier import interventions as IV
 from chantier import quarts as Q
 from chantier import travaux as T
 from chantier import vie as V
@@ -346,6 +347,8 @@ class Jeu:
             nom, moyen, delai = Q.ordonner(c, nom, d["ordre"], bool(d.get("ensuite")))
             if moyen == "messager":
                 self._ecrire(f"L'intercom est muet : l'ordre atteindra {nom} dans {delai} minutes.")
+            if d["ordre"].get("quoi") == "bidouiller":
+                self._ecrire(IV.annoncer(c, nom, d["ordre"]["case"]))
         elif quoi == "ordonner_a_tous":
             poste = d.get("poste") or None
             ordre = d["ordre"] if d["ordre"].get("quoi") != "rassembler" else {"quoi": "aller", "case": c.vie["quarts"]["gens"][c.capitaine["nom"]]["case"]}
@@ -616,7 +619,7 @@ def _phase(p, f):
 
 def dire_ordre(o):
     x = tuple(o.get("case", ()))
-    return {"aller": f"aller en {x}", "reparer": f"réparer en {x}", "tache": "faire : " + V.TACHES[o["tache"]]["nom"].lower() if o["quoi"] == "tache" else "",
+    return {"aller": f"aller en {x}", "reparer": f"réparer en {x}", "bidouiller": f"bidouiller en {x}", "inspecter": f"inspecter en {x}", "tache": "faire : " + V.TACHES[o["tache"]]["nom"].lower() if o["quoi"] == "tache" else "",
             "soigner": f"soigner {o.get('cible')}", "eteindre": "éteindre le feu", "ranger": "ranger" + (f" en {x}" if x else " ce qui traîne"), "porter": f"porter {o.get('cible')}", "parler": f"parler à {o.get('cible')}", "etudier": "étudier", "repos": "se reposer"}[o["quoi"]].replace("(", "").replace(")", "")
 
 

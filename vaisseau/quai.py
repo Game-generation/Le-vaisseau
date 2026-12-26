@@ -100,6 +100,20 @@ def travailler(c, d):
             del c.travaux[avant:]
             raise
         return f"À démonter : {len(cases)} tuile(s)."
+    if faire == "remplacer":
+        cases = [k for k in cases if (la := p.cases.get(k)) and la["equipement"]] or [k for k in cases if p.dessus(k)][:1]
+        if not cases:
+            raise Interdit("Il n'y a rien ici.")
+        avant, credits, stock, influence = len(c.travaux), c.credits, dict(c.stock), c.relations["ONU"]
+        try:
+            r = [c.remplacer(k) for k in cases]
+        except Interdit:   # tout est accepté, ou rien ne change
+            del c.travaux[avant:]
+            c.credits, c.relations["ONU"] = credits, influence
+            c.stock.clear()
+            c.stock.update(stock)
+            raise
+        return f"À remplacer par du neuf : {len(r)} pièce(s), {sum(x['cout'] for x in r)} crédits, {round(sum(x['heures'] for x in r))} heures de travail."
     if faire == "blinder":
         mm = d.get("mm", 50)
         if isinstance(mm, bool) or not isinstance(mm, int):
