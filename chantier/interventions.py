@@ -89,7 +89,7 @@ def chance(c, nom, tuile, projet):
 
 
 def _avis(n):
-    return "presque sûr de son coup" if n >= 80 else "confiant" if n >= 60 else "partagé" if n >= 40 else "inquiet"
+    return "très bonnes" if n >= 80 else "bonnes" if n >= 60 else "moyennes" if n >= 40 else "faibles"
 
 
 def refus(c, nom, quoi, case):
@@ -112,7 +112,7 @@ def annoncer(c, nom, case):
     if _inspire(c, nom, tuple(case)):
         return f"{nom} ne vous écoute déjà plus."
     p = idee(c, t)
-    return f"{nom} va tenter sa chance sur {p['mots']}, et se dit {_avis(chance(c, nom, t, p))}. Un échec fragiliserait la pièce."
+    return f"{nom} va tenter sa chance sur {p['mots']}. Ses chances, à son avis : {_avis(chance(c, nom, t, p))}. Un échec fragiliserait la pièce."
 
 
 def finir(c, nom, quoi, case):
