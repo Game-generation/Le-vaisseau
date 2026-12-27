@@ -151,6 +151,18 @@ def lancer(p, v, port, vport, reste, a, elan, frein=0.0):
     return *_deux(p, v, port, vport, reste, a)[:3], 0.0, 0.0
 
 
+@lru_cache(256)
+def bref(p, v, port, vport, reste):
+    """(élan au départ, élan à l'arrivée, m/s à donner en route pour l'inclinaison), si toutes les poussées sont brèves, ou None.
+
+    Corriger l'inclinaison en route n'est pas toujours le mieux : on essaie aussi de viser la vraie place dès le départ."""
+    un, deux, dv, fin = _deux(p, v, port, vport, reste, BREF)
+    r = [(dv, fin, max(0.0, deux * BREF - norme(fin)))] if un < inf else []
+    if x := joindre(p, port, reste, cross(p, v)):
+        r.append((sub(x[0], v), sub(vport, x[1]), 0.0))
+    return min(r, key=lambda z: norme(z[0]) + norme(z[1]) + z[2], default=None)
+
+
 def prevoir(p, v, port, vport, reste, a, n=12):
     """[(seconde, place)] de la route que deux_poussees a trouvée : pousser, filer, freiner. n points pour chaque partie."""
     un, deux, dv = deux_poussees(p, v, port, vport, reste, a)

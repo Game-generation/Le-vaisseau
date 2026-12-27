@@ -111,13 +111,15 @@ def couper(c, jours):
         if jours < 0:
             return {**au_quai, "refus": "le moteur donne déjà tout ce qu'il peut"}
         return {"jours": jours, "tonnes": {}, "refus": None, "passage": None, "coupe": jours, "arrivee": arrivee + jours * JOUR}
+    if solaire.get("plongee"):   # au bas de la plongée, une poussée manquée ne se rattrape pas
+        return au_quai if jours > 0 else {**au_quai, "refus": "on tourne déjà au plus près de la planète"}
     un, deux, _ = TF.deux_poussees(p, v, *port(arrivee), arrivee - t, a)
     prevu = min(un + deux, arrivee - t)
     debut = max(t, float(solaire.get("coupe") or 0.0))   # déjà éteints : la nouvelle coupure suit l'autre
     fin = debut + max(0, jours) * JOUR
     if jours < 0 and solaire.get("finit"):
         return {**au_quai, "refus": "on freine déjà"}
-    if solaire.get("finit") or jours > 0 and arrivee - min(deux, prevu) < fin:
+    if solaire.get("finit") or jours > 0 and arrivee - max(min(deux, prevu), _plongee_a_venir(solaire)) < fin:
         return au_quai
     q, w = TF.propager(p, v, fin - t) if fin > t else (p, v)
     choix = None
@@ -138,6 +140,12 @@ def couper(c, jours):
     h, pousse = choix
     cout = round(max(0.0, pousse - prevu) * par_seconde, 1)
     return {"jours": round((h - arrivee) / JOUR, 1), "tonnes": {ergol: cout} if cout else {}, "refus": None, "passage": None, "coupe": max(0, jours), "arrivee": h}
+
+
+def _plongee_a_venir(solaire):
+    """Secondes, avant l'arrivée, où le vaisseau commence à tomber vers la planète. 0 s'il va droit au port."""
+    fin, dure = solaire.get("bas") or (None, 0.0)
+    return dure if fin == solaire["arrivee"] else 0.0
 
 
 def retarder(c, jours, devis=None):
@@ -210,6 +218,8 @@ def prevoir(c, dire_retard=True):
 def _voler(c, solaire, jours, ecart_km):
     if "passage" in solaire:
         return _refus("on se détourne déjà")
+    if solaire.get("plongee"):
+        return _refus("on tourne au plus près de la planète")
     pilote = _pilote(c)
     if not pilote:
         return _refus("aucun moteur ne répond")
@@ -217,7 +227,7 @@ def _voler(c, solaire, jours, ecart_km):
     t, arrivee, p, v = float(solaire["secondes"]), solaire["arrivee"], tuple(solaire["position"]), tuple(solaire["vitesse"])
     duree = jours * JOUR if jours else _duree(a, ecart_km * 1000)
     un, deux, dv = TF.deux_poussees(p, v, *port(arrivee), arrivee - t, a)
-    if solaire.get("finit") or un + deux > arrivee - t or duree > 0.6 * (arrivee - t - deux):
+    if solaire.get("finit") or un + deux > arrivee - t or duree > 0.6 * (arrivee - t - max(deux, _plongee_a_venir(solaire))):
         return _refus("trop près du port : il faut déjà freiner")
     # Où notre route nous mène dans ce délai, poussée en cours comprise, puis l'écart sur le côté.
     q, w = TF.propager(p, v, duree)
@@ -273,11 +283,23 @@ def position(c):
     solaire.update(avant)   # regarder ne change rien au vol
     pousse = guide and norme(guide[1]) / 9.80665 >= B3.poussee_mini(c)
     _, vport = B3._port(c, c.mission["contenu"]["vers"], jour0 + t / JOUR)
-    r["phase"] = "moteurs coupés" if float(solaire.get("coupe") or 0.0) > t else "sur l'erre" if not pousse else "montée en spirale" if solaire.get("spirale") else "freinage" if dot(guide[1], sub(v, tuple(vport))) < 0 else "accélération"
-    if pilote:
+    r["phase"] = "moteurs coupés" if float(solaire.get("coupe") or 0.0) > t else "sur l'erre" if not pousse else "montée en spirale" if solaire.get("spirale") else "poussée au plus près de la planète" if solaire.get("plongee") else "freinage" if dot(guide[1], sub(v, tuple(vport))) < 0 else "accélération"
+    if pilote and solaire.get("plongee"):
+        r["route"] = _autour(c, solaire, jour0, t, pilote)
+    elif pilote:
         lieu, vlieu = cible(solaire, fin) if but else pilote[2](fin)
         x = solaire.get("spirale")
         r["route"] = [(jour0 + (t + s) / JOUR, q) for s, q in _tours(c, solaire, x, fin - t)] if x else [(jour0 + (t + s) / JOUR, q) for s, q in TF.prevoir(p, v, lieu, vlieu, fin - t, pilote[1])]
+    return r
+
+
+def _autour(c, solaire, jour0, t, pilote, n=60):
+    """[(jour, place)] de la plongée qui reste, puis de la route qui suit."""
+    x, fin = solaire["plongee"], B3.sortie_de_plongee(c, solaire)
+    passe = t - x["debut"]
+    r = [(jour0 + (x["debut"] + s) / JOUR, add(tuple(B3._port(c, x["lieu"], jour0 + (x["debut"] + s) / JOUR)[0]), PU.plongee(x, s)[0])) for s in (passe + (x["duree"] - passe) * i / n for i in range(1, n + 1))]
+    if x["sens"] > 0 and solaire["arrivee"] - fin["secondes"] > 3600.0:
+        r += [(jour0 + (fin["secondes"] + s) / JOUR, q) for s, q in TF.prevoir(tuple(fin["position"]), tuple(fin["vitesse"]), *pilote[2](solaire["arrivee"]), solaire["arrivee"] - fin["secondes"], pilote[1])]
     return r
 
 

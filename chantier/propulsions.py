@@ -26,6 +26,7 @@ from . import parois as PA
 from . import procedes as PCD
 from . import puits as PU
 from . import transferts as TF
+from .spatial3d import norme
 from .vaisseau import SEUIL_MARCHE, Interdit
 
 G = 9.80665
@@ -437,8 +438,45 @@ def _transferts(c, mission, a, y, m, vivres, tolere, ici=None, lance=(0.0, 1.0),
             besoins[d] = 1000 * sum(TF.deux_poussees(tuple(p), tuple(v), tuple(port), tuple(vport), d * JOUR, 1000.0)[:2])
         return besoins[d]
 
+    def frolant(d, k):
+        """Le même vol, en plongeant près des planètes pour y pousser, ou None si ce moteur est trop faible ou n'y gagne rien."""
+        de, vers = None if ici else mission["de"], mission["vers"]
+        if lance[0] or not {de, vers} & PU.PLONGE or a * k < 0.01:
+            return None
+        ejection, brule, tenue, avant, apres = y["ejection"] * 1000 * jet(regimes, k), 0.0, min(a * k, tolere(d * 12)), 0.0, 0.0
+        for _ in range(4):
+            force = min(PLEIN * a * k * m / (m - min(brule, 0.8 * m) / 2), tenue)
+            reste = d * JOUR - avant - apres
+            if reste < JOUR:
+                return None
+            p1, v1 = _port(c, de, jour + avant / JOUR) if avant else (p, v)
+            port, vport = _port(c, mission["vers"], jour + d - apres / JOUR)
+            x = TF.bref(tuple(p1), tuple(v1), tuple(port), tuple(vport), reste)
+            if not x:
+                return None
+            un, deux, penche = norme(x[0]), norme(x[1]), x[2]
+            ici_bas, la_bas = PU.plonger(de, un, force), PU.plonger(vers, deux, force)
+            if not ici_bas and not la_bas:
+                return None
+            avant, apres = (z.secondes if z else 0.0 for z in (ici_bas, la_bas))
+            un, deux = ici_bas.elan if ici_bas else un, la_bas.elan if la_bas else deux
+            brule = m * (1 - exp(-(un + penche + deux) / ejection))
+        pousse, freine = un / force, deux / force
+        # Une poussée donnée loin de la planète doit rester brève, puisqu'on l'a comptée ainsi.
+        if any(t > 0.02 * d * JOUR for t, z in ((pousse, ici_bas), (freine, la_bas)) if not z):
+            return None
+        longue = max(PU.plus_longue(lieu, z, force) if z else t for t, z, lieu in ((pousse, ici_bas, de), (freine, la_bas, vers)))
+        if longue > y["duree"] * 3600:
+            return None
+        return {"elan": 0.0, "jours": d, "jours_bord": d, "carburant": brule, "derive": 1 - (pousse + freine) / JOUR / d, "acceleration": tenue, "vitesse": max(un, deux) / LUMIERE, "poussee": longue / 3600,
+                "pousse": pousse / JOUR, "freine": freine / JOUR, "debit": k, "jet": jet(regimes, k), "plongees": {"depart": bool(ici_bas), "arrivee": bool(la_bas)}}
+
     def route(d, k):
-        """Le vol en d jours, à ce débit, ou None s'il est impossible."""
+        """Le vol en d jours, à ce débit, droit ou en plongeant : le moins gourmand des deux. None s'il est impossible."""
+        r = [z for z in (droit(d, k), frolant(d, k)) if z]
+        return min(r, key=lambda z: z["carburant"], default=None)
+
+    def droit(d, k):
         fort = min(1.7 * a * k * exp(lance[0] / lance[1]), tolere(d * 12))   # au plus, réservoirs presque vides
         if 0.7 * besoin(d) - lance[0] > fort * d * JOUR:
             return None   # très loin du compte : inutile de chercher la route
@@ -456,7 +494,8 @@ def _transferts(c, mission, a, y, m, vivres, tolere, ici=None, lance=(0.0, 1.0),
     delais = [0.2 * 1.06 ** i for i in range(int(log(max(DELAI_MAX, 1.1 * vivres) / 0.2) / log(1.06)) + 1)]
     def payable(d, k):
         """Faux si même un moteur sans limite viderait les réservoirs à ce débit : inutile de chercher la route."""
-        return m * (1 - exp(-max(0.0, 0.7 * besoin(d) - lance[0]) / (y["ejection"] * 1000 * jet(regimes, k)))) <= MARGE * y["tonnes"]
+        part = 0.35 if a * k >= 0.01 else 0.7   # un moteur fort peut plonger près des planètes
+        return m * (1 - exp(-max(0.0, part * besoin(d) - lance[0]) / (y["ejection"] * 1000 * jet(regimes, k)))) <= MARGE * y["tonnes"]
 
     # Au débit de base d'abord ; si rien ne passe, ou si rien n'est payé par les réservoirs, à puissance égale mais plus fort.
     r, sobres, k = [], [], 1.0
@@ -585,6 +624,8 @@ def plans(c, mission, appoint=None):
                       "refus": " ; ".join(x for x in manque if x) or None})
             if vrai and vols[0].get("spirale"):
                 r[-1]["spirale"] = vols[0]["spirale"]
+            if vrai and vols[0].get("plongees"):
+                r[-1]["plongees"] = vols[0]["plongees"]
             if coup:
                 r[-1] |= {"appoint": appoint, "lance": {"carburant": z["carburant"], "tonnes": round(pris, 2), "elan": round(coup), "acceleration": min(z["poussee"] / m, tolere(z["duree"]))}}
     return sorted(r, key=lambda p: (p["jours"] or inf, sum(p["tonnes"].values())))
@@ -731,7 +772,7 @@ def suites(c):
         return []
     mi, r = c.mission, []
     plan, mission, ici = mi["plan"], mi["contenu"], situer(mi["plan"], instant(c))
-    if ici["phase"] == "mise en orbite" and ici["troncon"] == len(plan["vol"]) - 1:
+    if ici["phase"] == "mise en orbite" and ici["troncon"] == len(plan["vol"]) - 1 or (c.vie.get("solaire") or {}).get("plongee"):
         return []
     pleins, tolere, fusion = reste(c), limite(c, mission), caracteristiques(c, "fusion")
     m = c.vaisseau.masse() + c.charge() + sum(pleins.values())
@@ -799,6 +840,9 @@ def suites(c):
             r[-1].pop("spirale", None)
             if vol and vol.get("spirale"):
                 r[-1]["spirale"] = vol["spirale"]
+            r[-1].pop("plongees", None)
+            if vol and vol.get("plongees"):
+                r[-1]["plongees"] = vol["plongees"]
     return sorted(r, key=lambda p: (p["refus"] is not None, p["jours"] or 0, sum(p.get("tonnes", {}).values())))
 
 

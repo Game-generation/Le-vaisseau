@@ -14,7 +14,7 @@ Sans choix de votre part, La Parole essaie la longue dérive, puis la demi-déri
 |---|---|
 | **Poussée** (kN) | l'accélération, donc la durée du voyage |
 | **Vitesse d'éjection** (km/s) | la sobriété : deux fois plus vite, deux fois moins de carburant |
-| **Durée** | combien de temps il pousse d'affilée avant de devoir s'arrêter |
+| **Durée** | combien de temps il pousse d'affilée avant de devoir s'arrêter. Éteint, il refroidit aussi longtemps qu'il a brûlé |
 | **Allumage** | le temps pour l'allumer ou le couper, ce qui compte en combat |
 | **Carburant** | sa sorte, et les tonnes que contiennent les réservoirs |
 
@@ -116,6 +116,10 @@ La plupart des voyages ont donc trois temps : une poussée au départ, une route
 Tous les jours ne se valent pas dans cette fenêtre. La Lune tourne autour de la Terre à 1 km/s : selon le jour du mois, cette vitesse aide ou gêne, et partir au jour 75 ou 105 est impossible. Ce sont des prévisions : un vol joué en entier arrive plus tard, d'un dixième environ, car le pilote ménage ses ergols.
 
 **De la Terre à la Lune, on monte.** On ne quitte pas la Terre pour aller à la Lune. Un moteur plus faible que l'attraction tourne autour de la Terre en élargissant son orbite : chaque mètre par seconde donné le fait passer à une orbite plus haute et plus lente. Le port de la Terre est à 100 000 km de son centre : il faut 0,98 km/s pour rejoindre la Lune (`puits.spirale`). L'élan compté est celui que les moteurs donnent vraiment dans le vol. Moteurs coupés, on tourne sans monter, et l'on arrive d'autant plus tard. Un détour se paie d'avance. Au-delà d'un centième de m/s², le moteur l'emporte et le vol est presque droit : le calcul autour du Soleil suffit.
+
+**Près d'une planète, un moteur fort plonge.** Une poussée rapporte d'autant plus que le vaisseau va vite. Un moteur assez fort freine donc un peu au port, tombe vers la planète, pousse au plus bas, là où il va le plus vite, puis s'en va. À l'arrivée, il fait le même geste à l'envers. Le port de la Terre est assez haut pour que la chute dure un jour ou deux. Une longue poussée se partage entre plusieurs passages, et la durée du moteur ne compte que pour la plus longue. Le vaisseau garde un seul cap pendant tout le geste : freiner en haut et accélérer en bas, c'est pousser du même côté. Le plan choisit entre cette route et la route droite, selon ce qu'elles brûlent.
+
+Personne n'a décidé quels moteurs y gagnent : c'est le calcul qui le dit. Une Parole où l'on monte six cœurs chauffés et 1 100 t d'hydrogène atteint Mars depuis la Terre en 275 jours en plongeant aux deux bouts, alors que ses réservoirs n'y suffisent pas en route droite, aux mêmes dates. Un moteur ionique ou à fusion pousse trop peu : le vaisseau aurait fait plusieurs tours avant qu'il ait fini. Rien ne change pour lui. On plonge près de la Terre, de Vénus et de Mars. Pas près de la Lune, dont le port tourne avec elle, ni près d'un astéroïde, trop léger. Tout près de la planète, on ne peut ni couper les moteurs, ni se détourner, ni changer d'allure.
 
 Mars se rapproche tous les 780 jours environ. La première mission, vers la Lune, finit vers le jour 28 : elle laisse trois mois pour partir. Ensuite, il faut attendre le retour de Mars. Vénus s'atteint de la Lune vers les jours 313 à 337. La Ceinture demande une dizaine de soutes de plus : le trajet y dure plus que les 448 jours de vivres du bord. Quand aucun départ n'est possible, le refus dit dans combien de jours les planètes seront au mieux (`meilleur_depart`), et l'écran `vol` cherche le prochain jour où l'on peut vraiment partir (`prochain_depart`). Le port facture le gaz réellement brûlé, donc attendre une bonne date se paie en temps mais économise des crédits.
 
@@ -226,7 +230,7 @@ Certaines technologies permettent ce que la science actuelle ne sait pas faire :
 - Les pleins sont toujours complets. On ne part pas encore avec des réservoirs à moitié vides pour alléger le vaisseau.
 - La distance d'un trajet est celle des deux ports à mi-parcours, car le vaisseau garde la vitesse du monde qu'il quitte et prend celle du monde qu'il rejoint. Cela ne sert plus qu'aux voiles, aux lanceurs restés au port et aux voyages en plusieurs parties. Les autres suivent la partie 4.
 - Un voyage à étape et une escorte ont encore une distance fixée par la mission, et leur durée en sort. Le vaisseau ne s'arrête pas vraiment à l'étape.
-- Hors du trajet Terre-Lune, l'attraction des planètes n'agit pas sur le vol : seul le Soleil courbe la route, et les ports sont supposés au bord de leur puits. `chantier/puits.py` calcule déjà ce qu'un moteur fort gagnerait à plonger près d'une planète, mais le pilote ne le fait pas encore.
+- L'attraction d'une planète agit sur la montée de la Terre à la Lune et sur les plongées. Un moteur trop faible pour plonger part encore du port sans rien payer pour quitter la planète, alors qu'il lui faudrait un à deux kilomètres par seconde de plus. Pendant une plongée, la place du vaisseau suit l'orbite calculée d'avance : seul l'élan donné vient des moteurs, et une poussée manquée retarde sans dévier.
 - Un moteur qui change d'ergol d'un régime à l'autre ne vole qu'avec le premier. La poussée forte au freinage est calculée (`transferts.lancer`), pas encore volée.
 - Une escale en route tombe à un moment du voyage, pas à un endroit.
 - Les gyroscopes ne saturent jamais et leur courant n'est pas compté.
