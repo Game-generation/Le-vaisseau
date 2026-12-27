@@ -5,8 +5,8 @@
 ```
 python3 -m technologies 7                 # résumé de la partie n° 7
 python3 -m technologies 7 fiche titane    # une technologie en détail
-python3 -m technologies 7 depart          # ce qui existe en 2155 et ce qui reste à découvrir
-python3 -m technologies 7 siecle          # la chronique du monde, de 2155 à 2255
+python3 -m technologies 7 depart          # ce qui existe au départ et ce qui reste à découvrir
+python3 -m technologies 7 siecle          # la chronique du monde, de 2156 à 2256
 python3 -m technologies page dossier      # la page pour parcourir l'arbre
 python3 -m unittest                       # les tests
 ```
@@ -29,7 +29,7 @@ Les prérequis écrits ne bougent jamais. La graine de la partie décide du rest
 - ce qui aide la recherche, et combien d'heures elle demande ;
 - les **impasses** (19 à 31 pistes selon la partie), que l'on ne reconnaît qu'en ayant payé 40 % de l'étude ; l'échec éclaire une piste voisine ;
 - les technologies **fermées**, qu'aucun chemin n'atteint dans ce monde ;
-- ce que le monde sait déjà en 2155, soit environ 620 technologies (tout ce qui est acquis ou courant, et 40 % du récent ; rien au-delà), avec des trous différents dans l'armement, la défense, la guerre électronique et les drones ;
+- ce que le monde sait déjà au départ, soit environ 620 technologies (tout ce qui est acquis ou courant, et 40 % du récent ; rien au-delà), avec des trous différents dans l'armement, la défense, la guerre électronique et les drones ;
 - où chacune est née : surtout sur Terre (50 %), puis Mars (25 %), la Lune et la Ceinture (10 % chacune) et Vénus (5 %). Ce qui est acquis ou courant s'est répandu partout, le récent n'est encore que dans son port d'origine ;
 - la filière de la première nef interstellaire ;
 - la façon dont les branches cachées se révèlent.
@@ -108,9 +108,9 @@ La liste est dans `donnees/principes.cfg`. Les forces sont des choix de jeu.
 
 ## Les nefs
 
-Sur les 30 parties vérifiées, la première nef part en 2155 à 10 % de la lumière au moins, plus vite si le tirage de 2155 l'aide, et arrive à Alpha du Centaure entre 2187 et 2202. Le système solaire l'apprend 4,3 ans plus tard. Les nefs à 50 % partent seulement ensuite, vers des étoiles à 6,5 à 10,4 années-lumière d'Alpha du Centaure. Viennent 80, 90, puis 99 % en fin d'arbre. Selon la partie, les 99 % viennent d'une annihilation dirigée, d'un faisceau de particules, d'un chapelet de projectiles ou d'une fusée photonique.
+Sur les 30 parties vérifiées, la première nef part en 2157 à 10 % de la lumière au moins, plus vite si le tirage de départ l'aide, et arrive à Alpha du Centaure entre 2193 et 2204. Le système solaire l'apprend 4,3 ans plus tard. Les nefs à 50 % partent seulement ensuite, vers des étoiles à 6,5 à 10,4 années-lumière d'Alpha du Centaure. Viennent 80, 90, puis 99 % en fin d'arbre. Selon la partie, les 99 % viennent d'une annihilation dirigée, d'un faisceau de particules, d'un chapelet de projectiles ou d'une fusée photonique.
 
-Sur ces 30 parties, le monde trouve seul les 50 % entre 2196 et 2218. Il trouve seul les 99 % dans 25 parties sur 30 avant 2255 ; dans les autres, il faut que quelqu'un l'aide.
+Sur ces 30 parties, les premières nefs à 50 % partent entre 2206 et 2231. En un siècle, le monde trouve seul les 99 % dans 27 parties sur 30 ; dans les autres, il faut que quelqu'un l'aide.
 
 ## Ajouter une technologie
 

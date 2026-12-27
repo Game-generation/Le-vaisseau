@@ -19,11 +19,11 @@ Les délais de message viennent de la vitesse de la lumière. Les trajets suppos
 
 Ces semaines de route sont le cœur du jeu. C'est là que l'équipage vit.
 
-**Vers les étoiles.** La civilisation ensemence les étoiles. Le premier vaisseau interstellaire, *L'Aurore*, part vers 2155. La Parole peut l'escorter jusqu'à l'orbite de Neptune : c'est la cinquième mission écrite.
+**Vers les étoiles.** La civilisation ensemence les étoiles. Le premier vaisseau interstellaire, *L'Aurore*, part vers 2157. La Parole peut l'escorter jusqu'à l'orbite de Neptune : c'est la cinquième mission écrite.
 
 | Étape | Vitesse, après la poussée | Durée du voyage | Date possible |
 |---|---|---|---|
-| L'Aurore, vers Alpha du Centaure | au moins 10 % de la lumière | 44 ans, plus l'élan et le freinage | départ vers 2155, arrivée vers 2200 |
+| L'Aurore, vers Alpha du Centaure | au moins 10 % de la lumière | 44 ans, plus l'élan et le freinage | départ vers 2157, arrivée vers 2200 |
 | Premières exoplanètes, jusqu'à 10 années-lumière d'Alpha | 50 % | 20 ans au plus | à partir de 2220 environ |
 | Fin des technologies | jusqu'à 99 % | 10 ans pour 10 années-lumière, mais un an et demi à bord | selon les technologies |
 
@@ -66,7 +66,7 @@ Aucun événement n'est tiré d'une liste. Chaque mois, chaque faction regarde s
 
 **Tout a une cause.** Chaque fait retient ceux qui l'ont rendu possible. Seuls les accidents viennent du hasard. La commande `pourquoi N` remonte la chaîne, sauf si l'auteur d'un faux est encore caché.
 
-**L'Incident lui-même.** Chaque partie simule dix ans d'histoire, de 2145 à 2155. L'Incident de Pallas a toujours lieu en janvier 2151, avec 1 312 morts. Son auteur et ses causes changent d'une partie à l'autre. On peut le découvrir.
+**L'Incident lui-même.** Chaque partie simule près de douze ans d'histoire, de 2145 à octobre 2156. L'Incident de Pallas a toujours lieu en janvier 2151, avec 1 312 morts. Son auteur et ses causes changent d'une partie à l'autre. On peut le découvrir.
 
 **Les missions naissent des faits.** Après les missions écrites, ou entre elles, l'ONU vous confie la nouvelle la plus lourde du moment. Vous pouvez :
 

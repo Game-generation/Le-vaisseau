@@ -26,7 +26,7 @@ INFRAS = {
 }
 FABRIQUE = {"métaux": "mine", "eau": "mine", "azote": "mine", "carburant": "mine", "pièces": "usine", "médicaments": "usine", "vivres": "serre", "énergie": "centrale"}
 MINES = {"métaux": "mine de métaux", "eau": "captage de glace", "azote": "captage d'azote", "carburant": "puits de carburant"}
-# Ce qui tourne déjà en 2155 : ressource -> [(lieu, combien de propriétaires, qui en est toujours)].
+# Ce qui tourne déjà au départ : ressource -> [(lieu, combien de propriétaires, qui en est toujours)].
 DEPART = {"métaux": [("Ceinture", 3, ("ceres", "derive"))], "eau": [("Ceinture", 2, ("glaciers",))], "azote": [("Vénus", 2, ("aphrodite",))], "carburant": [("Lune", 2, ("regolithe",)), ("Confins", 1, ("titan",))],
           "pièces": [("Mars", 2, ("usines",)), ("Terre", 2, ()), ("Lune", 1, ("regolithe",))], "vivres": [("Terre", 3, ()), ("Mars", 1, ())], "médicaments": [("Terre", 3, ())], "énergie": [("Terre", 3, ())]}
 VILLES = {
@@ -861,7 +861,7 @@ def _razzia(s, m, r, corps):
 
 
 def decouvrir_le_systeme(s, r):
-    """Ce que l'on croit savoir des astres en 2155 : les grands sont connus, un petit sur quatre a été sondé."""
+    """Ce que l'on croit savoir des astres au départ : les grands sont connus, un petit sur quatre a été sondé."""
     s["astres"] = {}
     for id_, c in generer(s["graine"]).items():
         grand = c.rayon > 100
@@ -871,7 +871,7 @@ def decouvrir_le_systeme(s, r):
 
 
 def peupler(s, m, r):
-    """Les habitats de 2155. Ils suivent les mêmes règles que les suivants : un acteur, un astre, une façon d'y vivre."""
+    """Les habitats du départ. Ils suivent les mêmes règles que les suivants : un acteur, un astre, une façon d'y vivre."""
     corps = generer(s["graine"])
     combien = {"Lune": (5, 8), "Vénus": (3, 5), "Mars": (6, 10), "Ceinture": (6, 10), "Confins": (2, 4), "Terre": (4, 7)}
     for l, bornes in combien.items():
@@ -901,7 +901,7 @@ def cacher(s, m, r):
 
 
 def equiper(s, m, r):
-    """Mines, usines et ports de 2155, avec leurs propriétaires."""
+    """Mines, usines et ports du départ, avec leurs propriétaires."""
     corps = generer(s["graine"])
     for ressource, sites in DEPART.items():
         type_ = FABRIQUE[ressource]

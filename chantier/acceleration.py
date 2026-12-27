@@ -20,7 +20,7 @@ from . import pesanteur as PS
 from . import vie as V
 from .spatial3d import DEBOUT
 
-COURANT = 1.2           # siège couché, pantalon anti-g, masque à oxygène sous pression : tout équipage de 2155 en dispose
+COURANT = 1.2           # siège couché, pantalon anti-g, masque à oxygène sous pression : tout équipage de l'époque en dispose
 SECURITE = 0.8          # l'IA de bord s'arrête à cette part de la moyenne
 BREF = 0.5 ** (1 / 0.35) * 3600  # secondes que l'on tient exactement au seuil
 FOUDROYANT = 1.2        # à cette part, il ne reste que la réserve d'oxygène du cerveau

@@ -28,7 +28,7 @@ CENTAURE = 4.34
 MONDES_VOISINS = (  # (étoile, depuis le Soleil, depuis Alpha du Centaure) ; planètes déjà connues en 2026
     ("l'étoile de Barnard", 5.96, 6.5), ("Epsilon Indi", 11.87, 9.7), ("Ross 128", 11.01, 10.4), ("Gliese 887", 10.72, 10.4),
 )
-# Deux d'entre elles connues dès 2155 donnent 1 % de la lumière en plus à la première nef, quatre 2 %.
+# Deux d'entre elles connues dès le départ donnent 1 % de la lumière en plus à la première nef, quatre 2 %.
 ATOUTS_DEPART = ("bouclier_poussiere", "fusion_d_he3", "fusion_compacte", "conversion_directe", "striction_magnetique", "fusion_inertielle", "nanotubes", "voile_magnetique")
 # On ne lance pas de nef à 50 % de la lumière avant de savoir comment la première est arrivée.
 ATTEND_ARRIVEE = ("nef_demi_lumiere",)

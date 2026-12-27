@@ -39,15 +39,15 @@ Le plancher de chaque étage est du côté de l'étage inférieur. La pesanteur 
 
 Quelques chiffres, à vide de tout dégât : 2 083 t chargée, dont 710 t d'ergols, 720 d'énergie produite dont 144 pour le bord, 11 couchages, 448 jours de vivres.
 
-- **Le moteur est le plus ancien qui tienne le trajet.** Une fission sert de plusieurs façons, et le calcul de vol les départage. Ergols qu'il faut à ce vaisseau, de la Lune à Mars, en partant au jour 95 :
+- **Le moteur est le plus ancien qui tienne le trajet.** Une fission sert de plusieurs façons, et le calcul de vol les départage. Ergols qu'il faut à ce vaisseau, de la Lune à Mars, en partant au jour 115 :
 
-  | Usage de l'énergie | 180 jours | 210 jours | 240 jours |
+  | Usage de l'énergie | 180 jours | 210 jours | 260 jours |
   |---|---|---|---|
-  | chimique, sans fission | plus de 8 000 t | 5 000 t | 4 140 t |
-  | nucléaire thermique : le réacteur chauffe de l'hydrogène | 1 940 t | 1 380 t | 1 200 t |
-  | nucléaire électrique : il alimente des moteurs ioniques | poussée trop faible | poussée trop faible | 542 t, en 231 jours |
+  | chimique, sans fission | 14 000 t | 6 900 t | 4 600 t |
+  | nucléaire thermique : le réacteur chauffe de l'hydrogène | 2 640 t | 1 650 t | 1 250 t |
+  | nucléaire électrique : il alimente des moteurs ioniques | poussée trop faible | poussée trop faible | 502 t |
 
-  La fission thermique va donc plus vite, mais demande deux à trois fois le poids des ergols embarqués, en hydrogène, vingt fois plus encombrant. L'électrique tient dans la coque et peut corriger son cap tout du long. Un vaisseau plus gros ou plus pressé ferait l'autre choix : le moteur nucléaire thermique est au chantier.
+  La fission thermique va donc plus vite, mais demande deux à quatre fois le poids des ergols embarqués, en hydrogène, vingt fois plus encombrant. L'électrique tient dans la coque et peut corriger son cap tout du long. Un vaisseau plus gros ou plus pressé ferait l'autre choix : le moteur nucléaire thermique est au chantier.
 - **Coque et ponts sont en aluminium** (`contenu.ACIER_DEPART` garde les exceptions). C'est plus de mille tonnes de moins, sans quoi Mars reste hors d'atteinte. En échange, une paroi résiste deux fois moins qu'en acier, et des bottes magnétiques n'y tiendraient pas : changer un pont se fait au chantier.
 - **On flotte.** La poussée va de trois cent-millièmes à un dix-millième de g : bien trop peu pour marcher.
 - **L'eau** (`chantier/eau.py`) : 18 000 L, 250 L demandés par jour à dix. Deux recycleurs en traitent 400 L par jour au plus, dont 92 % reviennent : la réserve tient environ 900 jours. Avec un seul en marche, elle baisse vite ; sans aucun, elle dure 72 jours. La commande `eau` montre l'état et règle la consigne.

@@ -2,7 +2,7 @@
 
 Version 0.5, 24 décembre 2026. Ce sont des propositions à discuter ; rien n'est encore codé.
 
-En 2155, vous commandez un vaisseau et son équipage. La partie suit cet équipage, et lui seul. Les machines savent fabriquer n'importe quelle nouvelle, image ou voix. Ce qu'un humain a vu lui-même, et accepte de répéter devant vous, est donc devenu rare et cher. Vous gardez le vaisseau en état, vous gagnez de quoi le faire évoluer, et vous décidez qui croire.
+En 2156, vous commandez un vaisseau et son équipage. La partie suit cet équipage, et lui seul. Les machines savent fabriquer n'importe quelle nouvelle, image ou voix. Ce qu'un humain a vu lui-même, et accepte de répéter devant vous, est donc devenu rare et cher. Vous gardez le vaisseau en état, vous gagnez de quoi le faire évoluer, et vous décidez qui croire.
 
 **Pourquoi un vaisseau habité ?** La plupart des vaisseaux sont des drones. Ils supportent des accélérations qui tueraient un humain et réagissent bien plus vite. Un équipage apporte deux choses qu'ils n'ont pas : une **autorité**, que l'on reconnaît et qui répond de ses actes, et un bord qui **ne peut pas être entièrement piraté**, car quelqu'un peut couper les réseaux et prendre les commandes. Le vaisseau emploie lui-même des drones. La guerre spatiale reste rare au début.
 
@@ -179,8 +179,8 @@ Les lieux sont la Terre, la Lune, Vénus, Mars et la Ceinture, avec Alpha du Cen
 
 ## 8. Choix ouverts
 
-1. **Les étoiles** : **décidé**, un premier vaisseau part vers 2155 et atteint Alpha du Centaure vers 2200, puis viennent les exoplanètes.
-2. **Fin de partie** : proposition, la partie va jusqu'en 2255. Pour garder un seul équipage, l'ONU fait dormir ses témoins entre deux époques : ils se réveillent pour dire ce qu'ils ont vu. À confirmer.
+1. **Les étoiles** : **décidé**, un premier vaisseau part vers 2157 et atteint Alpha du Centaure vers 2200, puis viennent les exoplanètes.
+2. **Fin de partie** : proposition, la partie va jusqu'en 2256. Pour garder un seul équipage, l'ONU fait dormir ses témoins entre deux époques : ils se réveillent pour dire ce qu'ils ont vu. À confirmer.
 3. **Taille de l'équipage** : **décidé**, une dizaine de personnes au départ, avec des postes d'officier vacants. Le plus grand vaisseau est prévu pour environ 200 personnes, sans limite fixe.
 4. **Autorité** : proposition, le joueur incarne le capitaine, qui peut être trompé, blessé ou destitué.
 5. **Mort** : proposition, définitive, sans retour à une sauvegarde antérieure.

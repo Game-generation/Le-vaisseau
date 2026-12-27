@@ -9,6 +9,7 @@ from chantier import passes as PAS
 from chantier import travaux as T
 from chantier import voix as VO
 from chantier.carriere import Carriere
+from tests.test_evenements import evenement
 
 CAUSES = {k for x in PAS.HISTOIRES.values() for k in x["tient"]}
 
@@ -68,8 +69,8 @@ class Voix(unittest.TestCase):
 
     def test_deux_personnes_ne_repetent_pas_la_meme_phrase(self):
         c = Carriere(2)
-        c.credits = 50000
-        c.accepter(next(n for n, m in enumerate(c.offres(), 1) if m.get("type") == "evenement"))
+        e = evenement(c, lieu="Lune")
+        c.choisie = json.loads(json.dumps(EV._mission(c, e, "pour", e["pour"], "evacuer")))
         c.partir()
         for f in c.equipage.values():
             f.update(traits=[], confiance=600)

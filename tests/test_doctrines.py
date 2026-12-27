@@ -40,11 +40,12 @@ class Doctrines(unittest.TestCase):
         self.assertGreater(vitesses[0], vitesses[1])
 
     def test_mars_a_sa_part(self):
-        parts = dict.fromkeys(R.PORTS, 0.0)
-        for d in R.DOMAINES:
-            w = R.chances(self.s, d)
-            for l, x in zip(R.PORTS, w):
-                parts[l] += x / sum(w) / len(R.DOMAINES)
+        parts, mondes = dict.fromkeys(R.PORTS, 0.0), [partie(g, mois=60)[0] for g in range(1, 7)]   # un seul monde peut s'écarter de la règle
+        for s in mondes:
+            for d in R.DOMAINES:
+                w = R.chances(s, d)
+                for l, x in zip(R.PORTS, w):
+                    parts[l] += x / sum(w) / len(R.DOMAINES) / len(mondes)
         self.assertTrue(0.12 < parts["Mars"] < 0.35, parts)
         self.assertEqual(max(parts, key=parts.get), "Terre")
 
