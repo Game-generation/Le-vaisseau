@@ -107,74 +107,74 @@ C | trousse_secours_drone | Treuil de secours | drone_secours, +sauvetage_epave,
 C | voix_affranchie | Module d'affranchissement | drones_affranchis, +droits_ia | peut refuser un ordre [politique=autonome masse=10 kw=1 autonomie=15 protection=300]
 C | faux_visage | Signature empruntée | usurpation_identite, +appontage_furtif, +vaisseau_fantome, +usurpation_fine | s'annonce comme un cargo [masse=40 kw=8 signature=-90 brouillage=80]
 # --- Propositions système de combat : défenses supplémentaires (D)
-D | contre_missile_lourd | Contre-missile lourd | antimissile, +interception_relativiste, +tungstene, +antimissile_rapide | un mur contre les grosses salves [genre=antimissile degats=400 portee=12000 cadence=2 munitions=8 missile=800 cinetique=300 masse=1600 kw=10 sur=dbs]
-D | contre_missile_essaim | Contre-missile en essaim | antimissile, +essaim_garde, +microrobotique, +essaim_defense_dense | vingt petits qui se répartissent [genre=antimissile degats=40 portee=2000 cadence=20 munitions=60 missile=600 essaim=700 masse=300 kw=30 sur=dbs]
-D | drone_intercepteur | Drone intercepteur | drones_chasseurs_libres, +drone_haute_acceleration, +antimissile, +guidage_par_drone, +drone_militarise | sort du hangar et fonce [genre=antimissile degats=150 portee=30000 cadence=4 missile=750 essaim=500 masse=600 kw=20 sur=d]
-D | filet_antimissile | Filet antimissile | ecran_debris, +structures_treillis, +ancrage_impact, +survie_modulaire | une toile entre la salve et nous [genre=blindage missile=600 cinetique=400 essaim=300 masse=2000 kw=0 blindage=100 sur=bs]
-D | leurre_thermique_chaud | Leurre thermique brûlant | leurres_thermiques, +controle_vibrations | plus chaud que le vaisseau [genre=leurre niveau=chaud nombre=3 missile=650 faisceau=150 masse=80 kw=15 sur=dbs]
-D | leurre_radar_actif | Leurre radar actif | leurres_actifs, +radar_balayage, +analyse_signaux, +leurres_haute_fidelite | il émet comme un vrai [genre=leurre niveau=actif nombre=3 missile=700 faisceau=200 masse=140 kw=40 sur=dbs]
-D | leurre_sillage | Leurre de sillage | detecteur_sillage, +sillage_masque, +leurres_actifs | une traînée froide qui ment [genre=leurre niveau=sillage nombre=2 missile=500 faisceau=100 masse=100 kw=8 sur=dbs]
-D | leurre_neutrino | Leurre à neutrinos | imagerie_neutrinos, +demarrage_froid | un faux réacteur [genre=leurre niveau=neutrino nombre=1 missile=550 faisceau=100 masse=30000 kw=300 sur=s]
-D | sosie_arme | Sosie armé | usurpation_identite, +leurres_algorithmes, +tir_surveille, +usurpation_fine | le faux tire aussi [genre=leurre niveau=arme nombre=2 missile=800 faisceau=400 masse=900 kw=60 sur=dbs]
-D | bouclier_electrostatique | Bouclier électrostatique | grilles_electrostatiques, +supercondensateurs, +aimants_haute_temperature | dévie les particules chargées de près [genre=bouclier brouilleur=400 cinetique=200 masse=6000 kw=1500 sur=bs]
-D | bouclier_ondes | Bouclier à ondes | ondes_gravitationnelles, +detecteurs_quantiques | annule une part de l'élan adverse [genre=bouclier cinetique=300 missile=300 masse=15000 kw=3000 sur=bs]
-D | bouclier_frontal | Bouclier frontal | bouclier_module, +magnetometrie, +controle_plasma, +bouclier_dense, +bouclier_militarise, +bouclier_econome | concentré là où l'on tire [genre=bouclier brouilleur=800 cinetique=200 missile=100 masse=8000 kw=2000 sur=bs]
-D | blindage_ceramique | Blindage céramique | metallurgie, +alliage_refractaire, +blindage_gradue | léger et résistant à la chaleur [genre=blindage cinetique=450 faisceau=300 masse=700 blindage=120 sur=dbs]
-D | blindage_composite | Blindage composite | composite, +nanotubes, +blindage_gradue, +blindage_epais | couches qui se sacrifient [genre=blindage cinetique=500 missile=200 masse=800 blindage=100 sur=dbs]
-D | blindage_ablatif_lourd | Blindage ablatif lourd | refroidissement_sacrificiel, +bouclier_poussiere, +ancrage_impact, +blindage_epais | fond pour absorber [genre=blindage cinetique=600 faisceau=600 masse=1500 blindage=60 sur=bs]
-D | double_coque_interne | Double coque interne | double_coque, +coque_alveolee, +passages_blindes, +repartition_blindage, +survie_modulaire | un vide entre deux peaux [genre=blindage cinetique=400 missile=250 masse=3000 blindage=90 sur=bs]
-D | paroi_conductrice | Paroi conductrice | metallurgie, +tungstene, +impression_multimateriaux | le courant passe, la foudre aussi [genre=blindage cinetique=200 masse=400 conductrice=1 sur=dbs]
-D | paroi_isolante | Paroi isolante | aerogel, +isolation_multicouche, +films_minces, +conduction_isolante | ni courant ni chaleur ne passe [genre=blindage cinetique=100 thermique=-30 masse=200 isolante=1 sur=dbs]
+D | contre_missile_lourd | Contre-missile lourd | antimissile, interception_relativiste, +tungstene, +antimissile_rapide | un mur contre les grosses salves [genre=antimissile degats=400 portee=12000 cadence=2 munitions=8 missile=800 cinetique=300 masse=1600 kw=10 sur=dbs]
+D | contre_missile_essaim | Contre-missile en essaim | antimissile, essaim_garde, +microrobotique, +essaim_defense_dense | vingt petits qui se répartissent [genre=antimissile degats=40 portee=2000 cadence=20 munitions=60 missile=600 essaim=700 masse=300 kw=30 sur=dbs]
+D | drone_intercepteur | Drone intercepteur | drones_chasseurs_libres, drone_haute_acceleration, +antimissile, +guidage_par_drone, +drone_militarise | sort du hangar et fonce [genre=antimissile degats=150 portee=30000 cadence=4 missile=750 essaim=500 masse=600 kw=20 sur=d]
+D | filet_antimissile | Filet antimissile | ecran_debris, structures_treillis, +ancrage_impact, +survie_modulaire | une toile entre la salve et nous [genre=blindage missile=600 cinetique=400 essaim=300 masse=2000 kw=0 blindage=100 sur=bs]
+D | leurre_thermique_chaud | Leurre thermique brûlant | leurres_thermiques, controle_vibrations | plus chaud que le vaisseau [genre=leurre niveau=chaud nombre=3 missile=650 faisceau=150 masse=80 kw=15 sur=dbs]
+D | leurre_radar_actif | Leurre radar actif | leurres_actifs, radar_balayage, +analyse_signaux, +leurres_haute_fidelite | il émet comme un vrai [genre=leurre niveau=actif nombre=3 missile=700 faisceau=200 masse=140 kw=40 sur=dbs]
+D | leurre_sillage | Leurre de sillage | detecteur_sillage, sillage_masque, +leurres_actifs | une traînée froide qui ment [genre=leurre niveau=sillage nombre=2 missile=500 faisceau=100 masse=100 kw=8 sur=dbs]
+D | leurre_neutrino | Leurre à neutrinos | imagerie_neutrinos, demarrage_froid | un faux réacteur [genre=leurre niveau=neutrino nombre=1 missile=550 faisceau=100 masse=30000 kw=300 sur=s]
+D | sosie_arme | Sosie armé | usurpation_identite, leurres_algorithmes, +tir_surveille, +usurpation_fine | le faux tire aussi [genre=leurre niveau=arme nombre=2 missile=800 faisceau=400 masse=900 kw=60 sur=dbs]
+D | bouclier_electrostatique | Bouclier électrostatique | grilles_electrostatiques, supercondensateurs, +aimants_haute_temperature | dévie les particules chargées de près [genre=bouclier brouilleur=400 cinetique=200 masse=6000 kw=1500 sur=bs]
+D | bouclier_ondes | Bouclier à ondes | ondes_gravitationnelles, detecteurs_quantiques | annule une part de l'élan adverse [genre=bouclier cinetique=300 missile=300 masse=15000 kw=3000 sur=bs]
+D | bouclier_frontal | Bouclier frontal | bouclier_module, magnetometrie, +controle_plasma, +bouclier_dense, +bouclier_militarise, +bouclier_econome | concentré là où l'on tire [genre=bouclier brouilleur=800 cinetique=200 missile=100 masse=8000 kw=2000 sur=bs]
+D | blindage_ceramique | Blindage céramique | metallurgie, alliage_refractaire, +blindage_gradue | léger et résistant à la chaleur [genre=blindage cinetique=450 faisceau=300 masse=700 blindage=120 sur=dbs]
+D | blindage_composite | Blindage composite | composite, nanotubes, +blindage_gradue, +blindage_epais | couches qui se sacrifient [genre=blindage cinetique=500 missile=200 masse=800 blindage=100 sur=dbs]
+D | blindage_ablatif_lourd | Blindage ablatif lourd | refroidissement_sacrificiel, bouclier_poussiere, +ancrage_impact, +blindage_epais | fond pour absorber [genre=blindage cinetique=600 faisceau=600 masse=1500 blindage=60 sur=bs]
+D | double_coque_interne | Double coque interne | double_coque, coque_alveolee, +passages_blindes, +repartition_blindage, +survie_modulaire | un vide entre deux peaux [genre=blindage cinetique=400 missile=250 masse=3000 blindage=90 sur=bs]
+D | paroi_conductrice | Paroi conductrice | metallurgie, tungstene, +impression_multimateriaux | le courant passe, la foudre aussi [genre=blindage cinetique=200 masse=400 conductrice=1 sur=dbs]
+D | paroi_isolante | Paroi isolante | aerogel, isolation_multicouche, +films_minces, +conduction_isolante | ni courant ni chaleur ne passe [genre=blindage cinetique=100 thermique=-30 masse=200 isolante=1 sur=dbs]
 D | brouilleur_omni | Brouilleur omnidirectionnel | brouillage_bruit, radar_balayage, antenne_reseau, +brouillage_radar, +brouillage_puissant, +etalement_ondes | un brouilleur EST un radar militarisé : mêmes techs, taille comparable [genre=durcissement type=balayage taille=300 brouillage=500 intrusion=200 masse=300 kw=150 sur=dbs]
-D | brouilleur_sillage | Brouilleur de sillage | detecteur_sillage, +sillage_masque, +analyse_signaux | noie notre traînée [genre=durcissement brouillage=300 masse=150 kw=40 signature=-40 sur=dbs]
-D | brouilleur_antinuke | Brouilleur anti-ogive | detection_precoce, +contre_autodirecteur, +fusion_donnees | dévie les têtes nucléaires [genre=leurre missile=800 nombre=2 masse=500 kw=100 sur=dbs]
-D | brouilleur_ia | Brouilleur d'IA | ia_rouge, +casse_codes_ia, +analyse_signaux, +contre_ia | aveugle les conduites de tir automatiques [genre=durcissement intrusion=400 brouillage=300 masse=120 kw=60 sur=dbs]
+D | brouilleur_sillage | Brouilleur de sillage | detecteur_sillage, sillage_masque, +analyse_signaux | noie notre traînée [genre=durcissement brouillage=300 masse=150 kw=40 signature=-40 sur=dbs]
+D | brouilleur_antinuke | Brouilleur anti-ogive | detection_precoce, contre_autodirecteur, +fusion_donnees | dévie les têtes nucléaires [genre=leurre missile=800 nombre=2 masse=500 kw=100 sur=dbs]
+D | brouilleur_ia | Brouilleur d'IA | ia_rouge, casse_codes_ia, +analyse_signaux, +contre_ia | aveugle les conduites de tir automatiques [genre=durcissement intrusion=400 brouillage=300 masse=120 kw=60 sur=dbs]
 D | brouilleur_drones | Brouilleur de drones | brouillage_cible, radar_balayage, analyse_signaux, +brouillage_radar, +defense_mobile | dérivé du radar [genre=durcissement type=dirige taille=200 brouillage=600 intrusion=300 masse=200 kw=90 sur=dbs]
-D | pare_surtension | Parasurtenseur | durcissement, +redondance, +supercondensateurs, +surtension_absorbee | encaisse la mort d'un réacteur [genre=durcissement protection=400 masse=60 kw=5 sur=dbs]
-D | filtre_emp | Filtre EMP | durcissement, +impulsion_electromagnetique, +redondance | l'éclair reste dehors [genre=durcissement brouilleur=800 protection=400 masse=150 kw=10 sur=dbs]
-D | reseau_mailles | Réseau en mailles | systeme_cloisonne, +reseau_sondes, +redondance, +zero_trust | une branche coupée, le reste tient [genre=durcissement intrusion=300 masse=250 kw=30 sur=dbs]
-D | garde_ia_avancee | Garde IA avancée | cyber_autonome, +ia_tactique, +logiciel_prouve, +mise_a_jour_sure, +contre_ia | deux IA qui se surveillent [genre=garde_ia intrusion=800 protection=500 masse=40 kw=12 sur=dbs]
-D | coupe_circuit_rapide | Coupe-circuit rapide | arret_urgence, +ordre_humain, +liaison_fragile | un geste, et plus de réseau [genre=garde_ia intrusion=600 masse=8 kw=0 protection=200 autonomie=1 sur=dbs]
+D | pare_surtension | Parasurtenseur | durcissement, redondance, +supercondensateurs, +surtension_absorbee | encaisse la mort d'un réacteur [genre=durcissement protection=400 masse=60 kw=5 sur=dbs]
+D | filtre_emp | Filtre EMP | durcissement, impulsion_electromagnetique, +redondance | l'éclair reste dehors [genre=durcissement brouilleur=800 protection=400 masse=150 kw=10 sur=dbs]
+D | reseau_mailles | Réseau en mailles | systeme_cloisonne, reseau_sondes, +redondance, +zero_trust | une branche coupée, le reste tient [genre=durcissement intrusion=300 masse=250 kw=30 sur=dbs]
+D | garde_ia_avancee | Garde IA avancée | cyber_autonome, ia_tactique, +logiciel_prouve, +mise_a_jour_sure, +contre_ia | deux IA qui se surveillent [genre=garde_ia intrusion=800 protection=500 masse=40 kw=12 sur=dbs]
+D | coupe_circuit_rapide | Coupe-circuit rapide | arret_urgence, ordre_humain, +liaison_fragile | un geste, et plus de réseau [genre=garde_ia intrusion=600 masse=8 kw=0 protection=200 autonomie=1 sur=dbs]
 # --- Propositions système de combat : salles, matériel, personnels, outils de combat
-S | salle_guerre_electronique | Salle de guerre électronique | brouillage_cible, +analyse_signaux, +deception_tactique, +brouillage_capteurs_laser | écouter, mentir, se taire [brouillage+14 leurres+6 capteurs-2]
-S | poste_contre_mesures | Poste des contre-mesures | leurres_calibres, +contre_autodirecteur, +detection_precoce | déploie leurres et antimissiles [antimissile+8 leurres+8]
-S | observatoire_combat | Observatoire de combat | veille_optique, +interferometrie, +spectrometrie_distance | voir sans être vu [capteurs+10 discretion+4]
-S | salle_cryptage_combat | Salle de cryptage de combat | chiffrement_symetrique, +crypto_quantique, +cles_uniques, +steganographie | personne n'écoute nos ordres [piratage+10 transmission+6]
-S | laboratoire_virus | Laboratoire d'armes biologiques | biosecurite, +vecteurs_surs, +genomes_concus_ia | derrière trois portes [piratage+6 soin-4 securite+3]
-S | baie_reparation_rapide | Baie de réparation rapide | controle_avaries, +redondance, +essaim_reparation, +feu_controle, +maintenance_preventive | réparer sous le feu [entretien+8 securite+4 heures-6]
-S | soute_ergols_securisee | Soute à ergols sécurisée | controle_avaries, +passages_blindes, +controle_avaries | le carburant ne brûle pas [securite+8 masse+4]
-S | sas_defense | Sas de défense | passages_blindes, +portes_intelligentes, +armes_non_letales | qui entre, sort [securite+10]
-S | calculateur_salves | Calculateur de salves | salve_coordonnee, +calcul_neuromorphique, +ia_tactique | répartit les missiles [missiles+10 tir+6]
-S | relais_laser_combat | Relais laser de combat | liaison_laser, +codes_correcteurs, +antenne_reseau, +steganographie | la voix du capitaine à 100 000 km [transmission+8 discretion+2]
-S | station_ia_tactique | Station d'IA tactique | ia_tactique, +fusion_donnees, +ia_commandement | prévoit trois coups d'avance [tir+8 manoeuvre+4 ia+6]
-S | infirmerie_campagne | Infirmerie de campagne | triage_combat, +chirurgie_sas, +survivabilite | soigner entre deux salves [soin+12 securite+6]
-S | salle_detente | Salle de détente | mediation, +langue_bord, +animal_bord | abaisser le stress avant la prochaine salve [moral+8 fatigue-10]
-S | morgue | Morgue | recuperation_corps, +cryopreservation, +deuil_bord | les morts restent des gens [moral+3 soin+2]
-S | panneau_alarme | Panneau d'alarme | alerte_illumination, +ecoute_emissions, +detection_precoce | rouge quand on nous vise [securite+6 capteurs+2]
-S | extincteur_automatique | Extincteur automatique | controle_avaries, +systeme_cloisonne, +capteurs_quantiques, +feu_controle | éteint le feu avant l'alarme [securite+8 chaleur-4]
-M | tourelles_laser_coursive | Tourelles laser de coursive | defense_coursives, +laser_combat, +armes_non_letales | aveuglent d'abord [securite+9 brouillage+4] dans=porte
-M | filet_antibrouille | Filet anti-intrusion | systeme_cloisonne, +piege_numerique, +veille_reseau | attrape les virus [piratage+10] dans=baie_intrusion
-M | borne_alarme_sante | Borne d'alerte sanitaire | diagnostic_souffle, +veille_reseau, +triage_combat | prévient l'infirmerie [soin+6 securite+3] dans=poste_triage
-M | console_manoeuvre | Console de manœuvre d'urgence | simulateur_bord, +ia_navigation, +ordre_humain | voler quand la passerelle tombe [manoeuvre+8 securite+3] dans=pilotage
-P | officier_tir | Officier de tir | conduite_tir_assistee, +tir_surveille, +ia_tactique, +formation_operateurs, +formation_equipage | une seule personne dit feu [tir+12 missiles+6] specialite=armement
-P | pilote_evasion | Pilote d'évasion | manoeuvre_evasive, +ia_navigation, +endurance_g, +formation_equipage | n'être jamais où l'on tire [manoeuvre+9 mobilite_g+5] specialite=navigation
-P | medecin_combat | Médecin de combat | triage_combat, +chirurgie_sas, +survivabilite | sous le feu [soin+12 securite+4] specialite=medecine
-P | chirurgien_sas | Chirurgien de sas | chirurgie_sas, +telemedecine, +banques_organes_clones | opérer dans un sas [soin+14] specialite=medecine
-P | ingenieur_energeticien | Ingénieur énergéticien | controle_plasma, +supercondensateurs, +redondance | tenir le courant sous le feu [energie+10 securite+4] specialite=machines
-P | pompier_spatial | Pompier spatial | controle_avaries, +section_sans_air, +equipe_abordage | fermer les vannes [securite+10] specialite=securite
-P | hacker_terrain | Hacker de terrain | intrusion, +outils_specialises, +empreinte_attaquant | sur le pont, pas au clavier [piratage+10 securite+4] specialite=piratage
-P | saboteur | Saboteur | intrusion_materielle, +ingenierie_sociale, +porte_derobee | poser une charge, sourire [piratage+9 appuis+3] specialite=piratage
-P | negociateur_militaire | Négociateur militaire | doctrine_retenue, +ia_diplomatique, +droit_espace | faire cesser le feu [appuis+10 autorite+3] specialite=negociation
-P | psychologue_combat | Psychologue de combat | psychologie_foules, +vaccin_rumeur, +bouclier_cognitif | tenir l'équipage debout [moral+10 soin+4] specialite=medecine
-P | artilleur_lointain | Artilleur lointain | tir_rapproche, +projectiles_relativistes, +imagerie_neutrinos | frapper ce qu'on ne voit pas [tir+10 energie_tir+4] specialite=armement
-P | canonnier_assaut | Canonnier d'assaut | armes_non_letales, +equipe_abordage, +combinaison_blindee | premier dans le sas [securite+8 tir+4] specialite=combat
-P | electronicien_guerre | Électronicien de guerre | analyse_signaux, +brouillage_cible, +retour_envoyeur | lire le ciel radio [brouillage+9 capteurs+3] specialite=transmissions
-P | responsable_sante | Responsable santé | reanimation, +vaccins_minute, +medecine_personnalisee | tout le monde soigné [soin+10 securite+5] specialite=medecine
-O | bombe_emp_poche | Bombe EMP de poche | impulsion_electromagnetique, +supercondensateurs | éteint une salle [sortie+10 conscience_g+4] place=poche
-O | brouilleur_large_bande | Brouilleur large bande | brouillage_cible, +brouillage_capteurs_laser | les capteurs ennemis clignotent [sortie+11] place=poche
-O | bouclier_personnel | Bouclier personnel | combinaison_blindee, +blindage_reactif, +exosquelettes | une plaque devant soi [sortie+15 endurance_g+6] place=corps
-O | pistolet_immobilisant | Pistolet immobilisant | armes_non_letales, +micro_ondes | arrête sans tuer [sortie+7] place=main
-O | seringue_adrenaline | Seringue d'adrénaline | medecine_personnalisee, +facteurs_croissance | tenir debout sous le feu [soin+6 conscience_g+4] place=poche
-O | detecteur_mines | Détecteur de mines | detection_precoce, +radar_passif | vibre près des mines [sortie+8] place=poche
-O | deguisement_signature | Déguisement de signature | usurpation_identite, +champ_mimetique | ressembler à un autre [sortie+9 parole+5] place=corps
-O | scelle_urgence | Sceau d'urgence | protocole_accueil, +quarantaine_sas, +arret_urgence | couper un module du réseau [sortie+6 soin_bord+4] place=poche
+S | salle_guerre_electronique | Salle de guerre électronique | brouillage_cible, analyse_signaux, +deception_tactique, +brouillage_capteurs_laser | écouter, mentir, se taire [brouillage+14 leurres+6 capteurs-2]
+S | poste_contre_mesures | Poste des contre-mesures | leurres_calibres, contre_autodirecteur, +detection_precoce | déploie leurres et antimissiles [antimissile+8 leurres+8]
+S | observatoire_combat | Observatoire de combat | veille_optique, interferometrie, +spectrometrie_distance | voir sans être vu [capteurs+10 discretion+4]
+S | salle_cryptage_combat | Salle de cryptage de combat | chiffrement_symetrique, crypto_quantique, +cles_uniques, +steganographie | personne n'écoute nos ordres [piratage+10 transmission+6]
+S | laboratoire_virus | Laboratoire d'armes biologiques | biosecurite, vecteurs_surs, +genomes_concus_ia | derrière trois portes [piratage+6 soin-4 securite+3]
+S | baie_reparation_rapide | Baie de réparation rapide | controle_avaries, redondance, +essaim_reparation, +feu_controle, +maintenance_preventive | réparer sous le feu [entretien+8 securite+4 heures-6]
+S | soute_ergols_securisee | Soute à ergols sécurisée | controle_avaries, passages_blindes, +controle_avaries | le carburant ne brûle pas [securite+8 masse+4]
+S | sas_defense | Sas de défense | passages_blindes, portes_intelligentes, +armes_non_letales | qui entre, sort [securite+10]
+S | calculateur_salves | Calculateur de salves | salve_coordonnee, calcul_neuromorphique, +ia_tactique | répartit les missiles [missiles+10 tir+6]
+S | relais_laser_combat | Relais laser de combat | liaison_laser, codes_correcteurs, +antenne_reseau, +steganographie | la voix du capitaine à 100 000 km [transmission+8 discretion+2]
+S | station_ia_tactique | Station d'IA tactique | ia_tactique, fusion_donnees, +ia_commandement | prévoit trois coups d'avance [tir+8 manoeuvre+4 ia+6]
+S | infirmerie_campagne | Infirmerie de campagne | triage_combat, chirurgie_sas, +survivabilite | soigner entre deux salves [soin+12 securite+6]
+S | salle_detente | Salle de détente | mediation, langue_bord, +animal_bord | abaisser le stress avant la prochaine salve [moral+8 fatigue-10]
+S | morgue | Morgue | recuperation_corps, cryopreservation, +deuil_bord | les morts restent des gens [moral+3 soin+2]
+S | panneau_alarme | Panneau d'alarme | alerte_illumination, ecoute_emissions, +detection_precoce | rouge quand on nous vise [securite+6 capteurs+2]
+S | extincteur_automatique | Extincteur automatique | controle_avaries, systeme_cloisonne, +capteurs_quantiques, +feu_controle | éteint le feu avant l'alarme [securite+8 chaleur-4]
+M | tourelles_laser_coursive | Tourelles laser de coursive | defense_coursives, laser_combat, +armes_non_letales | aveuglent d'abord [securite+9 brouillage+4] dans=porte
+M | filet_antibrouille | Filet anti-intrusion | systeme_cloisonne, piege_numerique, +veille_reseau | attrape les virus [piratage+10] dans=baie_intrusion
+M | borne_alarme_sante | Borne d'alerte sanitaire | diagnostic_souffle, veille_reseau, +triage_combat | prévient l'infirmerie [soin+6 securite+3] dans=poste_triage
+M | console_manoeuvre | Console de manœuvre d'urgence | simulateur_bord, ia_navigation, +ordre_humain | voler quand la passerelle tombe [manoeuvre+8 securite+3] dans=pilotage
+P | officier_tir | Officier de tir | conduite_tir_assistee, tir_surveille, +ia_tactique, +formation_operateurs, +formation_equipage | une seule personne dit feu [tir+12 missiles+6] specialite=armement
+P | pilote_evasion | Pilote d'évasion | manoeuvre_evasive, ia_navigation, +endurance_g, +formation_equipage | n'être jamais où l'on tire [manoeuvre+9 mobilite_g+5] specialite=navigation
+P | medecin_combat | Médecin de combat | triage_combat, chirurgie_sas, +survivabilite | sous le feu [soin+12 securite+4] specialite=medecine
+P | chirurgien_sas | Chirurgien de sas | chirurgie_sas, telemedecine, +banques_organes_clones | opérer dans un sas [soin+14] specialite=medecine
+P | ingenieur_energeticien | Ingénieur énergéticien | controle_plasma, supercondensateurs, +redondance | tenir le courant sous le feu [energie+10 securite+4] specialite=machines
+P | pompier_spatial | Pompier spatial | controle_avaries, section_sans_air, +equipe_abordage | fermer les vannes [securite+10] specialite=securite
+P | hacker_terrain | Hacker de terrain | intrusion, outils_specialises, +empreinte_attaquant | sur le pont, pas au clavier [piratage+10 securite+4] specialite=piratage
+P | saboteur | Saboteur | intrusion_materielle, ingenierie_sociale, +porte_derobee | poser une charge, sourire [piratage+9 appuis+3] specialite=piratage
+P | negociateur_militaire | Négociateur militaire | doctrine_retenue, ia_diplomatique, +droit_espace | faire cesser le feu [appuis+10 autorite+3] specialite=negociation
+P | psychologue_combat | Psychologue de combat | psychologie_foules, vaccin_rumeur, +bouclier_cognitif | tenir l'équipage debout [moral+10 soin+4] specialite=medecine
+P | artilleur_lointain | Artilleur lointain | tir_rapproche, projectiles_relativistes, +imagerie_neutrinos | frapper ce qu'on ne voit pas [tir+10 energie_tir+4] specialite=armement
+P | canonnier_assaut | Canonnier d'assaut | armes_non_letales, equipe_abordage, +combinaison_blindee | premier dans le sas [securite+8 tir+4] specialite=combat
+P | electronicien_guerre | Électronicien de guerre | analyse_signaux, brouillage_cible, +retour_envoyeur | lire le ciel radio [brouillage+9 capteurs+3] specialite=transmissions
+P | responsable_sante | Responsable santé | reanimation, vaccins_minute, +medecine_personnalisee | tout le monde soigné [soin+10 securite+5] specialite=medecine
+O | bombe_emp_poche | Bombe EMP de poche | impulsion_electromagnetique, supercondensateurs | éteint une salle [sortie+10 conscience_g+4] place=poche
+O | brouilleur_large_bande | Brouilleur large bande | brouillage_cible, brouillage_capteurs_laser | les capteurs ennemis clignotent [sortie+11] place=poche
+O | bouclier_personnel | Bouclier personnel | combinaison_blindee, blindage_reactif, +exosquelettes | une plaque devant soi [sortie+15 endurance_g+6] place=corps
+O | pistolet_immobilisant | Pistolet immobilisant | armes_non_letales, micro_ondes | arrête sans tuer [sortie+7] place=main
+O | seringue_adrenaline | Seringue d'adrénaline | medecine_personnalisee, facteurs_croissance | tenir debout sous le feu [soin+6 conscience_g+4] place=poche
+O | detecteur_mines | Détecteur de mines | detection_precoce, radar_passif | vibre près des mines [sortie+8] place=poche
+O | deguisement_signature | Déguisement de signature | usurpation_identite, champ_mimetique | ressembler à un autre [sortie+9 parole+5] place=corps
+O | scelle_urgence | Sceau d'urgence | protocole_accueil, quarantaine_sas, +arret_urgence | couper un module du réseau [sortie+6 soin_bord+4] place=poche
