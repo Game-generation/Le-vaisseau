@@ -2,7 +2,7 @@
 
 concevoir() ne connaît ni partie ni organisme : on lui donne une origine, un astre, un objectif et un budget.
 Elle partage le budget entre le logement, le travail, le long séjour et la défense, et rend un plan complet.
-habitats.fonder() s'en sert pour tous les habitats du monde, ceux de 2155 comme les suivants.
+habitats.fonder() s'en sert pour tous les habitats du monde, ceux du départ comme les suivants.
 """
 
 from dataclasses import dataclass

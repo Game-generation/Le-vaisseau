@@ -9,7 +9,7 @@ La fiche de chaque machine complète C.TUILES :
   resistance  part d'un choc que la machine encaisse sans dommage, en %.
   usure       état perdu, en pour mille, par cent heures de poussée.
   rayonnement cases autour desquelles on ne dort pas sans risque.
-Puissance du jet, en MW : poussée (kN) x éjection (km/s) / 2. Une unité d'énergie du bord vaut 5 MW.
+Puissance du jet, en MW : poussée (kN) x éjection (km/s) / 2. Une unité d'énergie du bord vaut 0,05 MW, dont un moteur électrique met environ 60 % dans son jet.
 """
 from functools import lru_cache
 from math import cos, hypot, inf, pi, radians, sin, sqrt
@@ -19,7 +19,7 @@ from . import personnes as PE
 from .histoire import tirage
 from .vaisseau import COTE, HAUTEUR, SEUIL_MARCHE, VOISINS, contact, decaler, dire, etage
 
-MW = 5
+MW = 0.05
 MONTAGE = 0.15       # part d'une équipe pour chaque moteur de plus
 JEU = 0.05           # écart au centre que les volants et les petites tuyères tiennent seuls, en cases
 PENCHE = 0.85        # part de la poussée gardée quand les tuyères se penchent à fond pour passer par le centre de masse

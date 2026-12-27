@@ -53,7 +53,7 @@ class Evenements(unittest.TestCase):
 
     def test_un_client_des_confins_paie_aussi(self):
         c = Carriere()
-        c.choisie = json.loads(json.dumps(EV._mission(c, evenement(c, pour="titan"), "pour", "titan", "livrer")))
+        c.choisie = json.loads(json.dumps(EV._mission(c, evenement(c, pour="titan", lieu="Lune"), "pour", "titan", "livrer")))
         c.choisie["etapes"] = [T._etape("Alors ?", [V.choix("Oui", "Bien.")], 0)]
         c.partir()
         avant, influence = c.relations["ONU"], c.mission["contenu"]["influence"]
@@ -63,7 +63,7 @@ class Evenements(unittest.TestCase):
     def test_le_monde_en_garde_la_trace(self):
         for choix, reussi in ((1, True), (3, False)):
             c = Carriere()
-            e = evenement(c)
+            e = evenement(c, lieu="Lune")
             c.choisie = json.loads(json.dumps(EV._mission(c, e, "pour", e["pour"], "evacuer")))
             c.choisie["etapes"] = [T._etape("Alors ?", [V.choix("Oui", "Bien."), V.choix("Bof", "Bon."), V.choix("Non", "Ah.", manque=0.9)], 0)]
             with patch.object(E, "resoudre", return_value="C'est noté.") as r:
@@ -150,7 +150,7 @@ class Variantes(unittest.TestCase):
     def test_un_vaisseau_repris_peut_se_garder(self):
         c = Carriere()
         c.rang = 1
-        c.choisie = json.loads(json.dumps(T._offre(c, "repris", "garantie")))
+        c.choisie = json.loads(json.dumps(T._offre(c, "repris", "garantie", ports=("Lune",))))
         c.partir()
         c.choisir(3)
         self.assertTrue(c.quais[0]["modele"].endswith(":vole"))

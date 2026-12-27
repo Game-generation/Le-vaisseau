@@ -210,7 +210,7 @@ def employer(s, m, qui, regime, habitat, r):
 
 # --- Un mois -----------------------------------------------------------------------------
 def nouveau(s, m, r):
-    """En 2155, quelques États de la Terre détiennent des armes nucléaires depuis deux siècles."""
+    """Au départ, quelques États de la Terre détiennent des armes nucléaires depuis deux siècles."""
     s["armes"] = {"detenteurs": {g: {} for g in REGIMES}, "programmes": {}, "traites": {}}
     etats = sorted((o for o in au(s, "Terre") if org(s, o).genre == "etat"), key=lambda o: (-s["orgs"][o]["influence"], o))
     for o in etats[:6]:

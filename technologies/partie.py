@@ -2,7 +2,7 @@
 
 Ce qui ne bouge jamais : les prérequis écrits dans donnees/.
 Ce que la graine décide : laquelle des voies possibles mène à une technologie, quelques détours en
-plus, ce qui aide la recherche, son coût, les impasses, ce que le monde sait déjà en 2155, la
+plus, ce qui aide la recherche, son coût, les impasses, ce que le monde sait déjà au départ, la
 filière de la première nef, et la façon dont les branches cachées se révèlent.
 """
 
@@ -16,9 +16,9 @@ from .generiques import MAXIMUM  # noqa: F401  (réexporté pour les tests)
 HEURES = (20, 60, 120, 220, 400, 800)
 CHANCE_IMPASSE = 0.35
 CHANCE_DETOUR = 0.25
-CHANCE_CONNUE = 0.4          # une technologie récente (palier 2) est déjà maîtrisée quelque part en 2155 ; au-delà, rien ne l'est
-CHANCE_GENERIQUE = 0.5       # un générique de premier rang est déjà courant en 2155
-# Les armes n'arrivent pas dans le même ordre d'une partie à l'autre : une partie de ce que l'on croirait acquis en 2155
+CHANCE_CONNUE = 0.4          # une technologie récente (palier 2) est déjà maîtrisée quelque part au départ ; au-delà, rien ne l'est
+CHANCE_GENERIQUE = 0.5       # un générique de premier rang est déjà courant au départ
+# Les armes n'arrivent pas dans le même ordre d'une partie à l'autre : une partie de ce que l'on croirait acquis au départ
 # manque encore, et chaque filière militaire avance à son rythme. Rien de tout cela ne touche la voie des étoiles.
 DOMAINES_ARMES = ("armement", "defense", "guerre_electronique", "drones")
 ARMES_ACQUISES = ("antimissile", "guidage_autonome", "tir_rapproche")
@@ -53,7 +53,7 @@ REVELATIONS = {
     "equipe_rouge": (("piege_numerique", "systeme_cloisonne", "logiciel_prouve", "leurres_actifs"), "piratage_subi"),
     "interstellaire": (("voile_solaire", "assistance_gravitationnelle", "interferometrie", "migration_organisee"), "escorte_nef"),
 }
-# Déjà à bord en 2155, mais personne ne sait vraiment les refaire.
+# Déjà à bord au départ, mais personne ne sait vraiment les refaire.
 A_BORD = ("fusion", "moteur_fusion", "tuyere_magnetique", "amarrage_automatique")
 
 
@@ -133,7 +133,7 @@ class Arbre:
         gardees = etoiles.union(ARMES_ACQUISES, *(self.ancetres(t) for t in ARMES_ACQUISES))
         libres = [t for t in ORDRE if TECHNOS[t].domaine in DOMAINES_ARMES and TECHNOS[t].palier and not TECHNOS[t].generique and t not in gardees]
         self.rythme = {t: RYTHME ** r.uniform(-1, 1) for t in libres}
-        self.en_retard = {t for t in libres if r.random() > CHANCE_ARME_CONNUE.get(TECHNOS[t].palier, 1)}   # le monde ne les a pas encore en 2155
+        self.en_retard = {t for t in libres if r.random() > CHANCE_ARME_CONNUE.get(TECHNOS[t].palier, 1)}   # le monde ne les a pas encore au départ
 
     def _connues(self, r):
         connues = set()

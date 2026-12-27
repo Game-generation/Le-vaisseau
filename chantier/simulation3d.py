@@ -1434,7 +1434,8 @@ class Simulation3D:
             "cible_rotation":self.cible_rotation,"horizon":self.horizon,"preparation":self.preparation,
             "mode_repas":self.mode_repas,"repas_fermes":list(self.repas_fermes),"effets_techno":dict(self.effets_techno),"mode_radiateurs":self.mode_radiateurs,"priorite_reparation":self.priorite_reparation,
             "besoins_externes":self.besoins_externes,"pas_max":self.pas_max,
-            "facteur_poussee":self.facteur_poussee,"debits":dict(self.debits),"brules":dict(self.brules)}
+            "facteur_poussee":self.facteur_poussee,"debits":dict(self.debits),"brules":dict(self.brules),
+            "marche":{"eteints":sorted(self.eteints),"demande":self.demande_moteurs,"chaleur":self.chaleur_locale,"regime":self.regime,"rendements":[[list(k),v] for k,v in self._rendements.items()]}}
 
     @classmethod
     def importer(cls,d):
@@ -1456,7 +1457,11 @@ class Simulation3D:
         s.facteur_poussee=float(d.get("facteur_poussee",1.0) or 1.0)
         s.debits=dict(d.get("debits") or {})
         s.brules={k:float(v) for k,v in (d.get("brules") or {}).items()}
-        s.reconcilier();s.alimenter();return s
+        s.reconcilier();s.alimenter()
+        m=d.get("marche") or {}   # ce que le dernier pas a laissé au suivant : sans lui, une partie reprise ne suit plus la même route
+        s.eteints=frozenset(m.get("eteints",()));s.demande_moteurs=float(m.get("demande",0.));s.chaleur_locale=float(m.get("chaleur",0.));s.regime=float(m.get("regime",1.))
+        s._rendements={tuple(k):v for k,v in m.get("rendements",[])}
+        return s
 
     def _restaurer(self,d):
         s=self.importer(d);self.__dict__.update(s.__dict__)

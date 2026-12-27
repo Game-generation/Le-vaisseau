@@ -81,7 +81,7 @@ def interlocuteurs(c, aussi=None):
     """[{id, nom, lieu, camp, genre, delai_min, humeur, org}], du plus utile au moins utile.
 
     aussi : quelqu'un que l'on garde en ligne, même si une parole vient de changer l'ordre de la liste."""
-    s, quand = c.societe, R.mois_du_jour(c.jour)
+    s, quand = c.societe, R.mois_du_jour(c.societe, c.jour)
     nous, r, m = CA.notre_position(c), [], c.mission and c.mission["contenu"]
     port = None if m else c.lieu
 

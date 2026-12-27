@@ -9,6 +9,8 @@ Le monde est un simple dictionnaire, sauvegardé tel quel.
 
 from hashlib import sha256
 
+from technologies.calendrier import MOIS_DE_DEPART, ORIGINE, mois as rang
+
 LIEU = {"ONU": "Terre", "Lune": "Lune", "Vénus": "Vénus", "Mars": "Mars", "Ceinture": "Ceinture"}
 LE = {"ONU": "l'ONU", "Lune": "la Lune", "Vénus": "Vénus", "Mars": "Mars", "Ceinture": "la Ceinture"}
 DE = {"ONU": "de l'ONU", "Lune": "de la Lune", "Vénus": "de Vénus", "Mars": "de Mars", "Ceinture": "de la Ceinture"}
@@ -18,7 +20,7 @@ SUR = {"ONU": "sur Terre", "Lune": "sur la Lune", "Vénus": "sur Vénus", "Mars"
 BESOINS = {"ONU": ("métaux", "Ceinture", "de métaux"), "Lune": ("eau", "Ceinture", "d'eau"), "Vénus": ("pièces", "Mars", "de pièces"), "Mars": ("azote", "Vénus", "d'azote"), "Ceinture": ("vivres", "ONU", "de vivres")}
 CHEFS = ("Adler", "Bose", "Castel", "Dumitru", "Eze", "Falk", "Guerra", "Holm", "Imani", "Jourdan", "Kovac", "Lindqvist", "Mbeki", "Nakano",
          "Ortega", "Pereira", "Qureshi", "Rossi", "Sato", "Tran", "Ulrich", "Vance", "Wolff", "Yilmaz", "Zeman")
-DEBUT, INCIDENT, PARTIE = 2145, 2151, 2155  # la simulation, l'Incident, la prise de commandement
+INCIDENT = rang(2151)  # le mois de l'Incident de Pallas
 MOIS = 30
 PAROLE = "Parole"
 OUBLI = 60       # en mois : au-delà, un fait n'explique plus une situation
@@ -32,13 +34,17 @@ def paire(a, b):
     return "|".join(sorted((a, b)))
 
 
+def annee(mois):
+    return ORIGINE + int(mois // 12)
+
+
 def date(mois):
     noms = ("janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre")
-    return f"{noms[mois % 12]} {DEBUT + mois // 12}"
+    return f"{noms[mois % 12]} {annee(mois)}"
 
 
 def nouveau(graine):
-    """Le monde de 2155, avec les dix ans d'histoire qui l'ont produit."""
+    """Le monde au premier jour de la partie, avec l'histoire qui l'a produit depuis 2145."""
     m = {"graine": str(graine), "mois": 0, "faits": [], "sources": {}, "embargos": {}, "echos": [], "factions": {}}
     for f in LIEU:
         n = tirage(graine, "faction", f)
@@ -46,9 +52,9 @@ def nouveau(graine):
     noms = list(LIEU)
     m["rancunes"] = {paire(a, b): 20 + tirage(graine, "paire", a, b) % 36 for i, a in enumerate(noms) for b in noms[i + 1:]}  # l'hostilité de fond
     m["hostilite"] = dict(m["rancunes"])
-    while m["mois"] < (PARTIE - DEBUT) * 12:
+    while m["mois"] < MOIS_DE_DEPART:
         avancer(m)
-        if m["mois"] == (INCIDENT - DEBUT) * 12:  # le seul fait imposé ; son auteur et ses causes ne le sont pas
+        if m["mois"] == INCIDENT:  # le seul fait imposé ; son auteur et ses causes ne le sont pas
             auteur = max((f for f in LIEU if f != "Ceinture"), key=lambda f: (m["hostilite"][paire(f, "Ceinture")], tirage(graine, "auteur", f)))
             agir(m, "faux_message", auteur, "Ceinture", [paire(auteur, "Ceinture")], morts=1312, lieu="Pallas")
     return m
@@ -65,7 +71,7 @@ def _douce(v, plafond):
 
 
 def entrer_dans_l_ere(m, effets):
-    """effets : {variable de civilisation: points depuis 2155}, venus de l'arbre des technologies."""
+    """effets : {variable de civilisation: points depuis le début de la partie}, venus de l'arbre des technologies."""
     m["ere"] = {k: round(v, 1) for k, v in effets.items() if v}
 
 

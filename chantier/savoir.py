@@ -29,7 +29,7 @@ def cibles(techno):
 
 
 NIVEAUX = {"equipement": 2, "reseau": 2, "carlingue": 3}   # chantier nécessaire
-# Port : (part de l'offre mondiale que l'on y trouve en 2155, en %, champs dont il est spécialiste).
+# Port : (part de l'offre mondiale que l'on y trouve au début de la partie, en %, champs dont il est spécialiste).
 PORTS = {
     "Terre": (75, ("medecine", "genetique", "calcul", "cryptographie", "diplomatie", "societe", "temoignage")),
     "Lune": (60, ("structure", "fabrication", "commerce", "transmissions", "robotique")),
@@ -53,7 +53,7 @@ def _depart(graine):
 
 @lru_cache(maxsize=64)
 def installees_au_depart(graine):
-    """Ce que tout vaisseau de 2155 porte déjà."""
+    """Ce que tout vaisseau porte déjà au début de la partie."""
     return frozenset(Bord(Monde(_arbre(graine))).installees)
 
 
@@ -64,7 +64,7 @@ def nouveau(graine, equipage):
 def exporter(b):
     m = b.monde
     deja = m.arbre.connues_2155
-    return {"mois": m.mois, "connues": {k: list(v) for k, v in m.connues.items() if k not in deja}, "impasses": sorted(m.impasses),
+    return {"debut": m.debut, "mois": m.mois, "connues": {k: list(v) for k, v in m.connues.items() if k not in deja}, "impasses": sorted(m.impasses),
             "soutiens": sorted(m.soutiens), "nefs": [dict(n, atouts=list(n["atouts"])) for n in m.nefs],
             "branches": sorted(b.branches), "etats": b.etats, "detenteurs": {k: sorted(v) for k, v in b.detenteurs.items()}, "installees": sorted(b.installees),
             "file": b.file, "reste": b.reste, "echecs": sorted(b.echecs), "pistes": sorted(b.pistes), "apercues": sorted(b.apercues)}
@@ -73,6 +73,7 @@ def exporter(b):
 def importer(graine, d):
     b = nouveau(graine, ())
     m = b.monde
+    m.debut = d.get("debut", 2155)   # avant que la date de départ ne soit écrite
     m.mois, m.impasses, m.soutiens = d["mois"], set(d["impasses"]), set(d["soutiens"])
     m.connues.update({k: tuple(v) for k, v in d["connues"].items()})
     m.nefs = [dict(n, atouts=tuple(n["atouts"])) for n in d["nefs"]]

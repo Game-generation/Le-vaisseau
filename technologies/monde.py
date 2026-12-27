@@ -7,11 +7,11 @@ chance d'être découverte. Ses effets sur le monde montent ensuite avec son ado
 from math import sqrt
 from random import Random
 
+from .calendrier import ANNEE_DE_DEPART
 from .conditions import CADRES, CONDITIONS, remplies
 from .catalogue import CAMPS, TECHNOS
 from .partie import ORDRE
 
-DEBUT = 2155
 LIEUX = ("Terre", "Lune", "Vénus", "Mars", "Ceinture")
 FOYERS = (50, 10, 5, 25, 10)   # sur cent découvertes d'avant le jeu, ou sans société pour en décider : où elles sont nées
 # Durée moyenne d'attente avant découverte, en mois, selon le palier.
@@ -28,7 +28,7 @@ CENTAURE = 4.34
 MONDES_VOISINS = (  # (étoile, depuis le Soleil, depuis Alpha du Centaure) ; planètes déjà connues en 2026
     ("l'étoile de Barnard", 5.96, 6.5), ("Epsilon Indi", 11.87, 9.7), ("Ross 128", 11.01, 10.4), ("Gliese 887", 10.72, 10.4),
 )
-# Deux d'entre elles connues dès 2155 donnent 1 % de la lumière en plus à la première nef, quatre 2 %.
+# Deux d'entre elles connues dès le départ donnent 1 % de la lumière en plus à la première nef, quatre 2 %.
 ATOUTS_DEPART = ("bouclier_poussiere", "fusion_d_he3", "fusion_compacte", "conversion_directe", "striction_magnetique", "fusion_inertielle", "nanotubes", "voile_magnetique")
 # On ne lance pas de nef à 50 % de la lumière avant de savoir comment la première est arrivée.
 ATTEND_ARRIVEE = ("nef_demi_lumiere",)
@@ -49,7 +49,7 @@ def duree_a_bord(distance, vitesse):
 
 class Monde:
     def __init__(self, arbre):
-        self.arbre, self.mois = arbre, 0
+        self.arbre, self.mois, self.debut = arbre, 0, ANNEE_DE_DEPART
         self.connues = {}        # id : (mois, lieu)
         self.impasses = set()    # impasses reconnues publiquement
         self.soutiens = set()
@@ -69,7 +69,7 @@ class Monde:
 
     @property
     def annee(self):
-        return DEBUT + self.mois / 12
+        return self.debut + self.mois / 12
 
     # --- Découvertes ------------------------------------------------------------------
 
@@ -152,7 +152,7 @@ class Monde:
     # --- Effets -----------------------------------------------------------------------
 
     def effets(self):
-        """{variable: points} depuis 2155. Ce que l'on savait déjà en 2155 fait partie du décor."""
+        """{variable: points} depuis le début de la partie. Ce que l'on savait déjà alors fait partie du décor."""
         total = {}
         for id_, (mois, _) in self.connues.items():
             if id_ in self.arbre.connues_2155:
@@ -173,7 +173,7 @@ class Monde:
     def _premiere_nef(self, r):
         atouts = [t for t in ATOUTS_DEPART if t in self.connues]
         vitesse = (TECHNOS[self.arbre.filiere].monde["croisiere"] + min(2, len(atouts) // 2)) / 100
-        depart = DEBUT + r.randint(3, 11) / 12
+        depart = self.debut + r.randint(3, 11) / 12
         return self._nef(self.arbre.filiere, vitesse, depart, "le Soleil", "Alpha du Centaure", CENTAURE, atouts)
 
     def _nef(self, techno, vitesse, depart, origine, but, distance, atouts=()):

@@ -96,13 +96,14 @@ class Enjeux(unittest.TestCase):
         self.assertEqual(utiles, {k for k, t in T.TYPES.items() if "quete" not in t})
 
     def test_une_mission_du_monde_se_joue_jusqu_au_bout(self):
-        c = Carriere(8)
-        c.credits = 50000
-        for n, m in enumerate(c.offres(), 1):
-            if "raison" in m and not T.obstacles(c, m):
-                c.accepter(n)
-                c.partir()
+        for graine in range(40):
+            c = Carriere(graine)
+            n = next((n for n, m in enumerate(c.offres(), 1) if "raison" in m and not T.obstacles(c, m)), None)
+            if n:
                 break
+        c.credits = 50000
+        c.accepter(n)
+        c.partir()
         while c.mission:
             for i in range(1, 6):
                 try:

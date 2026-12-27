@@ -11,7 +11,7 @@ Le monde ne suit pas de scénario. Des gens veulent quelque chose, prennent la t
 Une partie compte **96 astres**. Les 24 grands sont vrais (pesanteur, température, air, radiations, glace). Les 72 autres, astéroïdes et comètes, sont inventés.
 
 - **Les gisements** ont une richesse réelle et une richesse **annoncée**. Personne ne connaît la première avant d'avoir creusé. Une annonce trop belle ruine celui qui y croit.
-- **La plupart des astres restent déserts.** En 2255, quinze à vingt-deux sont habités. On n'ouvre un site que si quelqu'un le veut, peut le payer, et trouve comment y vivre. On n'habite ni Io ni la surface d'Europe : on y mourrait en un jour.
+- **La plupart des astres restent déserts.** À la fin du siècle, quinze à vingt-deux sont habités. On n'ouvre un site que si quelqu'un le veut, peut le payer, et trouve comment y vivre. On n'habite ni Io ni la surface d'Europe : on y mourrait en un jour.
 
 ## 3. Les personnes
 

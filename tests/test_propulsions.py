@@ -137,11 +137,15 @@ class Voyages(unittest.TestCase):
             self.assertLessEqual(set(x["allures"]), set(PR.ALLURES))
 
     def test_chacune_a_ses_limites(self):
-        v = par(equiper(Carriere(3), "moteur_chimique", "voile_solaire", "voile_laser", "moteur_ionique", "moteur_pulse"))
+        c = equiper(Carriere(3), "moteur_chimique", "voile_solaire", "voile_laser", "moteur_ionique", "moteur_pulse")
+        c.jour = 60   # Mars est au plus près
+        v = par(c)
         self.assertIsNone(v["fusion", "continue"]["refus"])
         self.assertIsNone(v["fusion", "derive"]["refus"])
         self.assertIn("ergols", v["chimique", "continue"]["refus"])
-        self.assertIn("d'affilée", v["chimique", "continue"]["refus"])
+        tard = equiper(Carriere(3), "moteur_chimique")
+        tard.jour = 200
+        self.assertIn("d'affilée", par(tard)["chimique", "continue"]["refus"])   # la route demande plus d'élan que n'en donnent trente minutes
         self.assertIn("vivres", v["voile_solaire", "continue"]["refus"])
         self.assertEqual(v["voile_laser", "continue"]["tonnes"], {})
         self.assertIsNone(v["voile_laser", "relais"]["refus"])
@@ -164,7 +168,7 @@ class Voyages(unittest.TestCase):
     def test_le_capitaine_choisit_et_le_pilote_rattrape(self):
         c = Carriere(3)
         long = c.plan(MARS)
-        self.assertEqual(long["allure"], "longue_derive")  # la plus économe que les vivres permettent
+        self.assertEqual(long["allure"], "continue")  # dériver mangerait presque tous les vivres
         self.assertLess(long["jours_bord"], c.autonomie(MARS))
         self.assertEqual(c.plan(c.mission_suivante())["allure"], "longue_derive")  # vers la Lune, elle passe
         c.modele = "cargo"

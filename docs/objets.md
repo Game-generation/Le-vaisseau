@@ -65,7 +65,7 @@ La même arme se monte **fixe**, **en tourelle** (suit une cible rapide), **jume
 
 ### Armes politiques
 
-Quatre régimes : `nucleaire`, `antimatiere`, `relativiste`, `autonome`. La technologie et l'argent ne suffisent pas, pour personne : ni le bord, ni un port, ni un tiers. Il faut un titre, que donne `societe/arsenal.py` : autorisation, partage, parrain ou vol. La fission militaire est connue de tous dès 2155 ; seul le titre manque.
+Quatre régimes : `nucleaire`, `antimatiere`, `relativiste`, `autonome`. La technologie et l'argent ne suffisent pas, pour personne : ni le bord, ni un port, ni un tiers. Il faut un titre, que donne `societe/arsenal.py` : autorisation, partage, parrain ou vol. La fission militaire est connue de tous dès le départ ; seul le titre manque.
 
 ### Assembler une munition
 
@@ -73,7 +73,7 @@ Un corps, un moteur, une charge, un nez, et ce qui tient encore dedans : réserv
 
 ### Quand une arme arrive
 
-Une partie des technologies militaires de paliers 1 et 2 manque encore au monde en 2155, et chaque filière avance à son rythme, de trois fois plus lent à trois fois plus rapide. Sur seize parties, le laser ultraviolet arrive entre 2155 et 2223, les têtes multiples entre 2155 et 2214. Les antimissiles, le guidage autonome et le tir rapproché sont toujours connus.
+Une partie des technologies militaires de paliers 1 et 2 manque encore au monde au départ, et chaque filière avance à son rythme, de trois fois plus lent à trois fois plus rapide. Sur seize parties, le laser ultraviolet arrive entre 2155 et 2223, les têtes multiples entre 2155 et 2214. Les antimissiles, le guidage autonome et le tir rapproché sont toujours connus.
 
 ## Voir et se cacher
 
@@ -160,11 +160,11 @@ Un même équipement existe en cinq montages (`objets/configurations.py`). Les r
 | `cardan` | comme sanglé, et quand le bas change de côté | × 1,8 | × 1,3 | 1,5 g |
 | `integrale` | tout, dans toutes les directions | × 2,8 | × 1,7 | 8 g |
 
-`fonctionne(config, regime, bas_change)`, `disponibles(sues)`, `moins_chere(regimes, sues)`, `prix(base, config)`, `masse(base, config)`. La paroi de fixation est à part, dans le plan. Les sangles existent dès 2155. Les bottes magnétiques et les sols magnétisés sont à découvrir (`bottes_magnetiques`, qui tiennent sur les portes et les métaux magnétiques, puis `sols_magnetiques`, plus efficaces) : avant cela on vit en apesanteur.
+`fonctionne(config, regime, bas_change)`, `disponibles(sues)`, `moins_chere(regimes, sues)`, `prix(base, config)`, `masse(base, config)`. La paroi de fixation est à part, dans le plan. Les sangles existent dès le départ. Les bottes magnétiques et les sols magnétisés sont à découvrir (`bottes_magnetiques`, qui tiennent sur les portes et les métaux magnétiques, puis `sols_magnetiques`, plus efficaces) : avant cela on vit en apesanteur.
 
 ### Les caméras
 
-Les objets de type `camera` sont les yeux de l'intérieur. Trois existent dès 2155 : la caméra de coursive, la caméra infrarouge et la caméra à volet. Ensuite viennent les caméras intégrées à une porte, un pupitre, un lit de soin ou un casque, les blindées à réserve propre, le champ total, les caméras de robot et les marcheuses, la vision à travers les cloisons, la reconstitution des angles morts et les parois voyantes.
+Les objets de type `camera` sont les yeux de l'intérieur. Trois existent dès le départ : la caméra de coursive, la caméra infrarouge et la caméra à volet. Ensuite viennent les caméras intégrées à une porte, un pupitre, un lit de soin ou un casque, les blindées à réserve propre, le champ total, les caméras de robot et les marcheuses, la vision à travers les cloisons, la reconstitution des angles morts et les parois voyantes.
 
 `objet.details["camera"]` donne à l'écran `portee` (cases), `angle` (degrés), `voit` (`visible`, `thermique`, `noir`), `lit` (reconnaît un visage) et `support` (`tuile`, `mur`, `casque`, `robot`, `drone`). `objets/cameras.py` répond à `voit(fiche, distance, ecart, noir, fumee, cloisons)`, `en_marche(fiche, etat, coupure)` et `integrees(tuile, sues)`. `intime` dit la gêne ressentie par l'équipage, de 0 à 5, et `suppose` la part de l'image qui est déduite et non vue.
 
@@ -194,7 +194,7 @@ Les objets de type `camera` sont les yeux de l'intérieur. Trois existent dès 2
 | `mobilite_g` | l'impossibilité de se déplacer et de travailler |
 | `tenue_g` | l'arrachement des équipements et de la structure |
 
-Les technologies de palier 0 font l'état de départ du vaisseau : leur effet n'est pas ajouté, ce sont les objets portés ou posés qui comptent. Existent dès 2155 : habit compressif, siège couché, masque à pression positive, manœuvre de contraction, antihypertenseurs, vasopresseurs, fixations certifiées. L'antihypertenseur protège le cerveau mais fait s'évanouir plus tôt ; le vasopresseur fait l'inverse. Chaque voie a ensuite ses niveaux : habit intégral, à couches d'eau, puis qui devance la poussée ; respiration assistée, puis masque accordé ; antihypertenseur ciblé, puis chasseurs de caillots ; cadre de poussée, jonctions continues, structure qui se raidit, coque d'un seul cristal. Les moyens exotiques viennent en dernier : cœur auxiliaire, sommeil sous poussée, immersion totale, corps portés par le champ, champ de cohésion.
+Les technologies de palier 0 font l'état de départ du vaisseau : leur effet n'est pas ajouté, ce sont les objets portés ou posés qui comptent. Existent dès le départ : habit compressif, siège couché, masque à pression positive, manœuvre de contraction, antihypertenseurs, vasopresseurs, fixations certifiées. L'antihypertenseur protège le cerveau mais fait s'évanouir plus tôt ; le vasopresseur fait l'inverse. Chaque voie a ensuite ses niveaux : habit intégral, à couches d'eau, puis qui devance la poussée ; respiration assistée, puis masque accordé ; antihypertenseur ciblé, puis chasseurs de caillots ; cadre de poussée, jonctions continues, structure qui se raidit, coque d'un seul cristal. Les moyens exotiques viennent en dernier : cœur auxiliaire, sommeil sous poussée, immersion totale, corps portés par le champ, champ de cohésion.
 
 `endurance_g`, en %, dit ce qu'une salle, un matériel, un métier ou un outil ajoute à l'accélération qu'un corps supporte : siège moulé, cuve d'immersion, respiration liquide, injection, combinaison. Un vaisseau sans équipage n'en a pas besoin. Les voyages se calculent dans `chantier/propulsions.py`.
 

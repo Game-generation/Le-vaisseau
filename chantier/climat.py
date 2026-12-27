@@ -168,7 +168,7 @@ def _soleil(c):
     if s.get("position"):
         ua = dist(s["position"], (0, 0, 0)) / 149597870700.0
     else:
-        ua = dist(orbites.position(c.societe, c.lieu, orbites.mois_du_jour(c.jour)), (0, 0, 0))
+        ua = dist(orbites.position(c.societe, c.lieu, orbites.mois_du_jour(c.societe, c.jour)), (0, 0, 0))
     return SOLEIL / max(0.05, ua) ** 2
 
 

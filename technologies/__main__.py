@@ -3,8 +3,8 @@
 python3 -m technologies 7                 résumé de la partie
 python3 -m technologies 7 fiche titane    une technologie : chemin, effets, installation, camps
 python3 -m technologies 7 file crypto_quantique   ce qu'il faut étudier avant
-python3 -m technologies 7 depart          ce qui existe en 2155, où c'est né, et ce qui reste à découvrir
-python3 -m technologies 7 siecle          la chronique du monde de 2155 à 2255
+python3 -m technologies 7 depart          ce qui existe au départ, où c'est né, et ce qui reste à découvrir
+python3 -m technologies 7 siecle          la chronique du monde, sur un siècle
 python3 -m technologies 7 filiere         les modes de propulsion, de quoi chacun dérive, et ce que l'on en sait
 python3 -m technologies page dossier      écrit la page pour parcourir l'arbre (index.html et donnees.js)
 """
@@ -29,7 +29,7 @@ def depuis(origine):
 
 def resume(m, b):
     a, n = m.arbre, m.nefs[0]
-    print(f"Partie {a.graine} : {len(TECHNOS)} technologies, {len(a.impasses)} impasses, {len(a.fermees)} fermées, {len(m.connues)} connues du monde en 2155.")
+    print(f"Partie {a.graine} : {len(TECHNOS)} technologies, {len(a.impasses)} impasses, {len(a.fermees)} fermées, {len(m.connues)} connues du monde au départ.")
     print(f"Première nef : {nom(n['techno'])}, {n['vitesse']:.0%} de la lumière, partie en {n['depart']:.0f}, arrivée en {n['arrivee']:.0f}.")
     print("Branches ouvertes : " + ", ".join(DOMAINES[d] for d in DOMAINES if d in b.branches))
     print("À étudier :")
@@ -59,7 +59,7 @@ def file(m, b, id_):
 
 def depart(m, b):
     connues, a = m.arbre.connues_2155, m.arbre
-    print(f"# Ce qui existe en 2155 (partie {a.graine})\n")
+    print(f"# Ce qui existe au départ (partie {a.graine})\n")
     print(f"{len(connues)} technologies sur {len(TECHNOS)} existent. Elles sont nées sur "
           + ", ".join(f"{p} ({sum(m.connues[t][1] == p for t in connues)})" for p in LIEUX) + ".\n")
     reste = [t for t in TECHNOS if t not in connues and t not in a.fermees and t not in a.impasses]

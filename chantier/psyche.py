@@ -161,7 +161,7 @@ def eloignement(c):
     if c.mission and not (trajet.get("de") and trajet.get("vers") and c.mission.get("plan")):
         return 0.0                    # un voyage sans itinéraire connu
     ici = CA.notre_position(c)
-    terre = dist(ici, O.position(c.societe, "Terre", O.mois_du_jour(c.jour)))
+    terre = dist(ici, O.position(c.societe, "Terre", O.mois_du_jour(c.societe, c.jour)))
     soleil = dist(ici, (0, 0, 0))
     return min(1.0, 0.75 * min(1, terre / LOIN) + 0.25 * min(1, max(0, soleil - 1) / LOIN))
 

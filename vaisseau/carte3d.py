@@ -20,7 +20,7 @@ def carte(partie,dans=0):
     partie.initialiser_monde()
     partie.avancer_monde()
     s=partie.societe;m=partie.monde
-    maintenant=R.mois_du_jour(partie.jour_monde)
+    maintenant=R.mois_du_jour(partie.societe, partie.jour_monde)
     quand=maintenant+dans/H.MOIS
     corps=generer(partie.graine)
     places={k:R.position(s,k,quand) for k in corps}
