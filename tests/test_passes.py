@@ -207,13 +207,16 @@ class Detours(Bord):
 
     def test_un_moteur_faible_y_va_vraiment(self):
         c = officiers(Carriere("a"))
+        c.jour = 65   # vers Mars : autour de la Terre, un moteur faible paie son détour sans quitter sa spirale
         Q.activer(c)
         B3.ouvrir(c)
         for f in c.equipage.values():
             f.update(traits=[], confiance=600)
         with patch.object(PAS, "SOUVENT", 100), patch.object(PAS, "SITUATIONS", {"obseques": PAS.SITUATIONS["obseques"]}):
             etape = PAS.etape(c, 20)
-        c.partir()
+        mars = {**c.mission_suivante(), "de": "Terre", "vers": "Mars"}
+        with patch.object(type(c), "mission_suivante", lambda _: mars):
+            c.partir()
         while c.etape():
             c.choisir(next(i for i, (_, o) in enumerate(c.choix(), 1) if not o))
         Q.avancer(c, 60, Q.PAS_MAX)

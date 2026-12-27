@@ -492,7 +492,7 @@ def _monter(tout, a, y, m, tolere, regimes, lance):
         brule = m * (1 - exp(-dv / ejection))
         tenue = min(a * k, tolere(dv / a / k / 3600))
         jours = dv / (min(PLEIN_ROUTE * a * k * plein / (m - brule / 2), tenue)) / JOUR
-        z = {"elan": coup, "spirale": tout, "jours": jours, "jours_bord": jours, "carburant": brule, "derive": 0.0, "acceleration": tenue, "vitesse": dv / 2 / LUMIERE, "poussee": jours * 24, "pousse": jours, "freine": 0.0, "debit": k, "jet": jet(regimes, k)}
+        z = {"elan": coup, "spirale": tout, "jours": ceil(jours), "jours_bord": ceil(jours), "carburant": brule, "derive": 0.0, "acceleration": tenue, "vitesse": dv / 2 / LUMIERE, "poussee": jours * 24, "pousse": jours, "freine": 0.0, "debit": k, "jet": jet(regimes, k)}
         if allure == "continue" or k > 1 and brule <= MARGE * y["tonnes"]:
             r[allure] = z
     return r
