@@ -41,14 +41,6 @@ def pieces_mini(p):
     return max(1, ceil(p.mini() / masse(p.tuile) - 1e-6))
 
 
-def debit(v, tuile):
-    """Combien de fois sa poussée ce moteur sait donner en jetant plus d'ergols moins vite. Un procédé changé suit son modèle."""
-    if monte(v, tuile) is MM.defaut(tuile):
-        return C.TUILES[tuile].get("debit", 1)
-    r = [x for x in regimes(v, tuile) if x.carburant is None and x.ejection]
-    return max(1.0, max((x.poussee for x in r), default=0) / r[0].poussee) if r else 1
-
-
 def appliquer(v, effets):
     """Ajoute aux effets des technologies ce que changent le procédé et la taille de chaque moteur. Les pourcentages s'additionnent :
     on calcule celui qui donne le bon produit."""

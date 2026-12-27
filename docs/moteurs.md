@@ -158,4 +158,4 @@ Certaines de ces études ont servi à régler leur propre modèle (fragments, ex
 
 - Ajouter une façon de pousser : une ligne `_p(...)` dans `chantier/modeles_moteurs.py`, et `[tuile.procede+1]` sur sa technologie dans `technologies/donnees/`. Les essais vérifient l'énergie, la technologie et ce tableau.
 - `propulsions.caracteristiques(c, moteur)` rend `regimes`. Le premier est toujours celui des champs `poussee` et `ejection` ; les suivants ne sont pas triés. Chacun : `nom`, `poussee` (kN), `ejection` (km/s), `duree` (h), `allumage` (min), `allumages`, `carburant`, `tonnes`, `source` (`bord`, `moteur`, `dehors`), `impulsions`, `puissance` et `chaleur` (MW). `masse` donne les tonnes du moteur.
-- **Le calcul de vol ne lit pas encore ces régimes.** Il se sert du premier, et de `debit` pour pousser plus fort en jetant moins vite.
+- **Le calcul de vol ne lit qu'une partie de ces régimes** : ceux du même ergol qui poussent plus fort que la fiche. Changer d'ergol en route n'est pas encore volé.

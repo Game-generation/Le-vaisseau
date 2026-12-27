@@ -81,7 +81,7 @@ Trois autres ne se montent pas sur votre vaisseau : la **voile à micro-ondes**,
 | Allure | Ce que l'on fait | Effet, comparé à la poussée continue |
 |---|---|---|
 | `continue` | accélérer la moitié du trajet, freiner l'autre | le plus rapide pour un moteur donné |
-| `rapide` | à puissance égale, jeter plus d'ergols moins vite | Terre-Lune en 3 jours au lieu de 7 pour un aviso, avec sept fois plus de carburant |
+| `rapide` | à puissance égale, jeter plus d'ergols moins vite | Terre-Lune en 25 jours au lieu de 38 pour La Parole, avec deux fois plus de gaz |
 | `derive` | couper les moteurs la moitié du temps | 15 % plus long, 42 % de carburant en moins |
 | `longue_derive` | un élan, un long silence, un freinage | 2,3 fois plus long, 77 % de carburant en moins |
 | `reserves` | brûler 90 % du plein, dériver le reste | s'adapte aux réservoirs et à la durée du moteur |
@@ -89,7 +89,7 @@ Trois autres ne se montent pas sur votre vaisseau : la **voile à micro-ondes**,
 | `relais` | un émetteur lance, les moteurs à fusion arrêtent | un seul émetteur suffit, au départ |
 | `survol` | ne jamais freiner | sondes et drones seulement |
 
-**Le plein débit.** La puissance d'un jet vaut poussée × éjection / 2. À puissance égale, un moteur électrique ou à fusion peut donc pousser k fois plus fort en éjectant k fois moins vite, et brûle alors k² fois plus par seconde. Le pilote cherche le débit le plus fort que paient les réservoirs. Champ `debit` de la fiche : le plus grand k permis.
+**Le plein débit.** La puissance d'un jet vaut poussée × éjection / 2. Un moteur électrique ou à fusion peut donc pousser plus fort en éjectant moins vite, et brûle alors plus d'ergols par seconde. Ce qu'il sait vraiment donner vient de ses régimes ([comment pousse chaque moteur](moteurs.md)) : un moteur ionique ne pousse que 1,5 fois plus fort en jetant deux fois moins vite. Entre deux régimes de même ergol, le pilote passe sans à-coup, et cherche le plus fort que paient les réservoirs (`propulsions.gamme`).
 
 **Aux deux bouts**, le port est une station haute, au bord du puits de la planète : on en part sans devoir s'en arracher, et il ne reste que quatre heures de manœuvres. Un moteur trop faible pour décoller, ou même pour monter d'une orbite basse, peut donc voyager. Les voiles et les vaisseaux lancés par un émetteur comptent encore des jours de sortie d'orbite.
 
@@ -107,14 +107,15 @@ La plupart des voyages ont donc trois temps : une poussée au départ, une route
 
 | Départ | Durée | Gaz brûlé, sur 650 t |
 |---|---|---|
-| jour 25 | 368 jours | 517 t |
-| jour 45 | 328 jours | 528 t |
-| jour 65 | 309 jours | 445 t |
-| jour 85 | 292 jours | 451 t |
-| jour 115 | 260 jours | 502 t |
-| après le jour 120 | impossible | plus que le plein |
+| jour 25 | 368 jours | 607 t |
+| jour 45 | 347 jours | 549 t |
+| jour 65 | 328 jours | 380 t |
+| jour 85 | 309 jours | 452 t |
+| jour 115 | 275 jours | 496 t |
 
-Ce sont des prévisions. Un vol joué en entier depuis le jour 28, prévu en 347 jours, a accosté au jour 383 de route : le pilote ménage ses ergols et arrive plus tard. Il restait 147 t de gaz et près de quatre semaines de vivres, une fois le travail à quai fini.
+Tous les jours ne se valent pas dans cette fenêtre. La Lune tourne autour de la Terre à 1 km/s : selon le jour du mois, cette vitesse aide ou gêne, et partir au jour 75 ou 105 est impossible. Ce sont des prévisions : un vol joué en entier arrive plus tard, d'un dixième environ, car le pilote ménage ses ergols.
+
+**De la Terre à la Lune, on monte.** On ne quitte pas la Terre pour aller à la Lune. Un moteur plus faible que l'attraction tourne autour de la Terre en élargissant son orbite : chaque mètre par seconde donné le fait passer à une orbite plus haute et plus lente. Le port de la Terre est à 100 000 km de son centre : il faut 0,98 km/s pour rejoindre la Lune (`puits.spirale`). L'élan compté est celui que les moteurs donnent vraiment dans le vol. Moteurs coupés, on tourne sans monter, et l'on arrive d'autant plus tard. Un détour se paie d'avance. Au-delà d'un centième de m/s², le moteur l'emporte et le vol est presque droit : le calcul autour du Soleil suffit.
 
 Mars se rapproche tous les 780 jours environ. La première mission, vers la Lune, finit vers le jour 28 : elle laisse trois mois pour partir. Ensuite, il faut attendre le retour de Mars. Vénus s'atteint de la Lune vers les jours 313 à 337. La Ceinture demande une dizaine de soutes de plus : le trajet y dure plus que les 448 jours de vivres du bord. Quand aucun départ n'est possible, le refus dit dans combien de jours les planètes seront au mieux (`meilleur_depart`), et l'écran `vol` cherche le prochain jour où l'on peut vraiment partir (`prochain_depart`). Le port facture le gaz réellement brûlé, donc attendre une bonne date se paie en temps mais économise des crédits.
 
@@ -225,7 +226,8 @@ Certaines technologies permettent ce que la science actuelle ne sait pas faire :
 - Les pleins sont toujours complets. On ne part pas encore avec des réservoirs à moitié vides pour alléger le vaisseau.
 - La distance d'un trajet est celle des deux ports à mi-parcours, car le vaisseau garde la vitesse du monde qu'il quitte et prend celle du monde qu'il rejoint. Cela ne sert plus qu'aux voiles, aux lanceurs restés au port et aux voyages en plusieurs parties. Les autres suivent la partie 4.
 - Un voyage à étape et une escorte ont encore une distance fixée par la mission, et leur durée en sort. Le vaisseau ne s'arrête pas vraiment à l'étape.
-- L'attraction des planètes n'agit pas sur le vol : seul le Soleil courbe la route. Une seule exception : près de la Lune, la Terre entraîne ensemble le vaisseau et son port. Les ports sont supposés au bord de leur puits.
+- Hors du trajet Terre-Lune, l'attraction des planètes n'agit pas sur le vol : seul le Soleil courbe la route, et les ports sont supposés au bord de leur puits. `chantier/puits.py` calcule déjà ce qu'un moteur fort gagnerait à plonger près d'une planète, mais le pilote ne le fait pas encore.
+- Un moteur qui change d'ergol d'un régime à l'autre ne vole qu'avec le premier. La poussée forte au freinage est calculée (`transferts.lancer`), pas encore volée.
 - Une escale en route tombe à un moment du voyage, pas à un endroit.
 - Les gyroscopes ne saturent jamais et leur courant n'est pas compté.
 - En texte, on ne change de vol qu'aux arrêts du récit. Le jeu en tuiles pourra le faire à tout moment.
