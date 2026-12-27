@@ -55,7 +55,7 @@ def _estime(c, jours, ecart_km):
     moteur = plan.get("moteur") or PR.utile(c)[1]
     if not moteur:
         return _refus("aucun moteur ne répond")
-    fiche, m = PR.caracteristiques(c, moteur), PR.masse(c)
+    fiche, m = PR.usage_du_vol(c, plan) if plan.get("moteur") == moteur else PR.caracteristiques(c, moteur), PR.masse(c)
     a = fiche["poussee"] / m
     if not a or not fiche["carburant"] or not fiche["ejection"]:
         return _refus("ce moteur ne permet pas de se détourner")

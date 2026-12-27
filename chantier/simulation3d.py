@@ -338,8 +338,9 @@ class Simulation3D:
             except ValueError:p.regler(p.gaz,p.axe)
             if lu["complet"]:
                 regime=facteur_regime(m.fiche,float(getattr(self,"facteur_poussee",1.0) or 1.0))
-                debit,jet=self.debits.get(o.type,(1.,1.)) if float(self.facteur_poussee or 1.)<=1. else (1.,1.)   # en combat, le régime a sa propre règle
+                debit,jet,*autre=self.debits.get(o.type,(1.,1.)) if float(self.facteur_poussee or 1.)<=1. else (1.,1.)   # en combat, le régime a sa propre règle
                 p.poussee=lu["force"]*1000*regime*debit
+                p.carburant=autre[0] if autre else lu["carburant"]
                 p.ejection=min(C*.999,lu["ejection"]*1000*jet)
                 limites=limites_regime(m.fiche,"combat" if regime>1.0 else "route")
                 declare=float((limites or {}).get("consommation") or regime)
@@ -354,7 +355,7 @@ class Simulation3D:
         self.commandes={p.source:self.commandes.get(p.source,(p.gaz,tuple(p.direction))) for p in nouveaux}
 
     def regler_debit(self,debits):
-        """{type de moteur: (fois sa poussée, fois son éjection)} : le régime que le plan de vol a choisi."""
+        """{type de moteur: (fois sa poussée, fois son éjection[, ergol])} : le régime que le plan de vol a choisi."""
         if debits!=self.debits:
             self.debits=dict(debits);self._propulseurs()
 
