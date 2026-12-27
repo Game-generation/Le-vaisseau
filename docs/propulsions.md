@@ -6,7 +6,7 @@ Trois commandes suffisent :
 - `vol` : toutes les façons de faire le voyage, avec leur durée et ce qu'elles brûlent ;
 - `vol MOTEUR ALLURE [APPOINT]` : en choisir une, qui reste choisie. `vol auto` laisse faire le pilote.
 
-Sans choix de votre part, La Parole essaie la longue dérive, puis la demi-dérive. Elle garde la première que permettent les vivres et le carburant, sans dépasser la moitié de l'autonomie en vivres, ni trois fois le trajet le plus court. Si le trajet est plus long, elle passe au plein débit. Les autres vaisseaux volent en poussée continue. Si une allure est impossible, le pilote prend la plus rapide qui passe.
+Sans choix de votre part, La Parole essaie la longue dérive, puis la demi-dérive. Elle garde la première que permettent les vivres et le carburant, sans dépasser la moitié de l'autonomie en vivres, ni une fois et demie le trajet le plus court. Si le trajet est plus long, elle passe au plein débit. Les autres vaisseaux volent en poussée continue. Si une allure est impossible, le pilote prend la plus rapide qui passe.
 
 ## 1. Cinq caractéristiques
 

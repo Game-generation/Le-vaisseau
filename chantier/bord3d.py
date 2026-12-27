@@ -21,6 +21,7 @@ from . import eau as EAU
 from . import parois as PA
 from . import transferts as TF
 from . import propulsions as PR
+from . import puits as PU
 from . import quarts as Q
 from math import atan2, ceil, inf, log, pi, radians, sin, sqrt
 
@@ -184,6 +185,8 @@ def marge_freinage(c):
     etat = _rendez_vous(c) if c.mission else None
     if etat is None or etat[1] < 100.0 or not c.bord3d.vol.propulseurs:
         return None
+    if (c.vie.get("solaire") or {}).get("spirale"):
+        return elan_restant(c) / max(c.vie["solaire"]["spirale"]["reste"], 1.0)
     # D'une planète à l'autre, le Soleil change notre vitesse en route : la vitesse du moment ne dit pas ce qu'il faudra retirer.
     solaire = c.vie.get("solaire") or {}
     reste, t = etat[1], float(solaire.get("secondes") or 0.0)
@@ -391,6 +394,8 @@ def suivre_vol(c, secondes):
         place, vitesse = _port(c, c.mission["contenu"]["vers"], float(solaire.get("jour0") or c.jour) + solaire["secondes"] / 86400.0)
         sim.vol.position = tuple(place)
         sim.vol._vitesse(tuple(vitesse))
+    elif solaire.get("spirale"):
+        _tourner(c, solaire, sim, float(secondes))
     elif solaire.get("entraine"):
         _entrainer(c, solaire, sim.vol, float(secondes))
     solaire["position"] = list(sim.vol.position)
@@ -493,6 +498,52 @@ def _transfert(c, solaire, vers, a):
     return ("transfert", mul(unit(ecart), a)) if norme(ecart) > 1e-6 else None
 
 
+def _terre_et_lune(c, solaire):
+    jour = float(solaire.get("jour0") or c.jour) + float(solaire.get("secondes") or 0.0) / 86400.0
+    return _port(c, "Terre", jour), _port(c, "Lune", jour)
+
+
+def _monter(c, solaire, vers, a):
+    """De la Terre à la Lune avec un moteur faible : pousser vers l'avant, en tournant autour de la Terre. Voir puits.py.
+    Même réponse que _guidage, ou None si l'on n'y va pas ainsi."""
+    de = c.mission["contenu"].get("de")
+    x = solaire.get("spirale")
+    if "plan" not in c.mission or solaire.get("passage"):
+        return None
+    if x is None:
+        dv = c.mission["plan"].get("spirale") if "arrivee" not in solaire and not float(solaire.get("secondes") or 0.0) else None
+        if dv is None:
+            return None
+        x = solaire["spirale"] = {"de": de, "vers": vers, "reste": dv, "acceleration": a}
+    elif not c.mission["plan"].get("spirale"):   # un moteur fort a pris le relais : il va droit au port
+        solaire.pop("spirale")
+        solaire.pop("arrivee", None)
+        return None
+    solaire["arrivee"] = float(solaire.get("secondes") or 0.0) + x["reste"] / (PR.PLEIN_ROUTE * a)
+    vitesse = PU.place(x["de"], x["vers"], x["reste"], x["acceleration"], *_terre_et_lune(c, solaire))[1]
+    avant = sub(vitesse, tuple(_terre_et_lune(c, solaire)[0][1]))
+    return "transfert", mul(unit(avant), a if PU.orbitale(vers) < PU.orbitale(de) else -a)
+
+
+def _tourner(c, solaire, sim, dt):
+    """Après un pas : ce que les moteurs ont vraiment donné fait monter le vaisseau d'autant sur sa spirale."""
+    x, vol = solaire["spirale"], sim.vol
+    terre, lune = _terre_et_lune(c, solaire)
+    # Le vol en volume n'a compté que le Soleil : le reste du changement de vitesse vient des moteurs.
+    donne = sub(sub(tuple(vol.vitesse), tuple(solaire["vitesse"])), mul(TF.soleil().acceleration(tuple(solaire["position"])), dt))
+    _, vitesse = PU.place(x["de"], x["vers"], x["reste"], x["acceleration"], terre, lune)
+    avant = unit(sub(vitesse, tuple(terre[1])))
+    x["reste"] = max(0.0, x["reste"] - dot(donne, avant) * (1 if PU.orbitale(x["vers"]) < PU.orbitale(x["de"]) else -1))
+    if x["reste"] > 0:
+        lieu, vitesse = PU.place(x["de"], x["vers"], x["reste"], x["acceleration"], terre, lune)
+    else:
+        lieu, vitesse = lune if x["vers"] == "Lune" else terre
+        solaire.pop("spirale")
+        solaire["finit"] = solaire["entraine"] = True   # à quai, le vaisseau suit son port autour de la Terre
+    vol.position = tuple(lieu)
+    vol._vitesse(tuple(vitesse))
+
+
 def _entrainer(c, solaire, vol, dt):
     """La gravité de la Terre sur le vaisseau, près de la Lune où il va."""
     vers = (c.mission.get("contenu") or {}).get("vers")
@@ -563,7 +614,9 @@ def _guidage(c):
         # Dans l'enveloppe, on annule la vitesse relative.
         return ("maintien", mul(vel, -1 / 20.0)) if vitesse > 0.2 else None
     a = min(acceleration_disponible(c), _supportable(c))
-    return _transfert(c, solaire, vers, a) if a > 1e-5 else None
+    if a <= 1e-5:
+        return None
+    return _monter(c, solaire, vers, a) or _transfert(c, solaire, vers, a)
 
 
 def _supportable(c):

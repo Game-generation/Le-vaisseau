@@ -136,12 +136,12 @@ class Accueil(unittest.TestCase):
         j = Jeu(graine="parole")
         officiers(j.c)
         self.assertTrue(j.etat()["port"]["auto"])
-        self.assertEqual(j.c.plan(j.c.mission_suivante())["allure"], "rapide")   # au débit de base, la Lune serait à trois mois
-        j.c.voler("ionique", "longue_derive")
+        self.assertEqual(j.c.plan(j.c.mission_suivante())["allure"], "rapide")   # au débit de base, la montée prend moitié plus de temps
+        j.c.voler("ionique", "continue")
         self.assertIn("recommande", j.etat()["port"]["recommandation"])
         texte = executer(j.c, "vol")[1]
         self.assertIn("recommande", texte)
-        self.assertIn("longue", texte.lower())
+        self.assertIn("continue", texte.lower())
 
     def test_le_monde_et_les_depeches_passent_par_la_page(self):
         j = Jeu(graine="parole")

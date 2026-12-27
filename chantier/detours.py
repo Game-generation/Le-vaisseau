@@ -8,6 +8,7 @@ from math import ceil, exp
 
 from . import bord3d as B3
 from . import propulsions as PR
+from . import puits as PU
 from . import transferts as TF
 from .spatial3d import add, cross, dot, mul, norme, sub, unit
 from .vaisseau import Interdit
@@ -43,7 +44,7 @@ def chiffrer(c, jours=None, ecart_km=None):
     sim, solaire = getattr(c, "bord3d", None), c.vie.get("solaire") or {}
     if sim is not None:
         B3._garder_appoint(c)   # au retour d'une sauvegarde, rien n'a encore réglé les moteurs
-    if sim is not None and B3.acceleration_disponible(c) > 0 and "arrivee" in solaire:   # vrai aussi juste après une reprise
+    if sim is not None and B3.acceleration_disponible(c) > 0 and "arrivee" in solaire and not solaire.get("spirale"):   # vrai aussi juste après une reprise
         return _voler(c, solaire, jours, ecart_km)
     return _estime(c, jours, ecart_km)
 
@@ -59,6 +60,9 @@ def _estime(c, jours, ecart_km):
     if not a or not fiche["carburant"] or not fiche["ejection"]:
         return _refus("ce moteur ne permet pas de se détourner")
     duree = jours * JOUR if jours else _duree(a, ecart_km * 1000)
+    solaire = c.vie.get("solaire") or {}
+    if solaire.get("spirale") and duree > solaire.get("arrivee", 0.0) - solaire["secondes"]:
+        return _refus("le détour durerait plus que le voyage")
     retard, sorte = max(1, ceil(duree / JOUR)), fiche["carburant"]
     tonnes = m * (1 - exp(-a * duree / fiche["ejection"] / 1000))
     dispo = (sim.vol.ergols.get(sorte, 0) / 1000 if (sim := getattr(c, "bord3d", None)) is not None else PR.reste(c).get(sorte, 0) if plan else c.vaisseau.carburants().get(sorte, 0))
@@ -103,6 +107,10 @@ def couper(c, jours):
     if "passage" in solaire:
         return {**au_quai, "sur_place": max(0, jours)}
     t, arrivee, p, v = float(solaire["secondes"]), solaire["arrivee"], tuple(solaire["position"]), tuple(solaire["vitesse"])
+    if solaire.get("spirale"):   # moteurs éteints, on tourne sans monter
+        if jours < 0:
+            return {**au_quai, "refus": "le moteur donne déjà tout ce qu'il peut"}
+        return {"jours": jours, "tonnes": {}, "refus": None, "passage": None, "coupe": jours, "arrivee": arrivee + jours * JOUR}
     un, deux, _ = TF.deux_poussees(p, v, *port(arrivee), arrivee - t, a)
     prevu = min(un + deux, arrivee - t)
     debut = max(t, float(solaire.get("coupe") or 0.0))   # déjà éteints : la nouvelle coupure suit l'autre
@@ -265,11 +273,17 @@ def position(c):
     solaire.update(avant)   # regarder ne change rien au vol
     pousse = guide and norme(guide[1]) / 9.80665 >= B3.poussee_mini(c)
     _, vport = B3._port(c, c.mission["contenu"]["vers"], jour0 + t / JOUR)
-    r["phase"] = "moteurs coupés" if float(solaire.get("coupe") or 0.0) > t else "sur l'erre" if not pousse else "freinage" if dot(guide[1], sub(v, tuple(vport))) < 0 else "accélération"
+    r["phase"] = "moteurs coupés" if float(solaire.get("coupe") or 0.0) > t else "sur l'erre" if not pousse else "montée en spirale" if solaire.get("spirale") else "freinage" if dot(guide[1], sub(v, tuple(vport))) < 0 else "accélération"
     if pilote:
         lieu, vlieu = cible(solaire, fin) if but else pilote[2](fin)
-        r["route"] = [(jour0 + (t + s) / JOUR, q) for s, q in TF.prevoir(p, v, lieu, vlieu, fin - t, pilote[1])]
+        x = solaire.get("spirale")
+        r["route"] = [(jour0 + (t + s) / JOUR, q) for s, q in _tours(c, solaire, x, fin - t)] if x else [(jour0 + (t + s) / JOUR, q) for s, q in TF.prevoir(p, v, lieu, vlieu, fin - t, pilote[1])]
     return r
+
+
+def _tours(c, solaire, x, duree, n=60):
+    """[(seconde, place)] de la spirale qui reste."""
+    return [(duree * i / n, PU.place(x["de"], x["vers"], x["reste"] * (1 - i / n), x["acceleration"], *B3._terre_et_lune(c, {**solaire, "secondes": solaire["secondes"] + duree * i / n}))[0]) for i in range(1, n + 1)]
 
 
 def dire_vol(c, vol=None):
@@ -319,6 +333,9 @@ def inscrire(c, devis, nom="le point de rendez-vous"):
                 sim.vol.ergols[k] = max(0.0, sim.vol.ergols.get(k, 0.0) - n * 1000)
             brule = c.mission.setdefault("brule", {})
             brule[k] = round(brule.get(k, 0) + n, 3)
+        if solaire.get("spirale") and devis["jours"]:   # le temps du détour, on ne monte plus
+            solaire["coupe"] = max(float(solaire["secondes"]), float(solaire.get("coupe") or 0.0)) + devis["jours"] * JOUR
+            solaire["arrivee"] += devis["jours"] * JOUR
     if devis["jours"]:
         PR._decaler(c, c.mission["duree"] + devis["jours"])
     prix = dire(devis)

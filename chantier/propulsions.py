@@ -24,6 +24,7 @@ from . import personnel as P
 from . import personnes as PE
 from . import parois as PA
 from . import procedes as PCD
+from . import puits as PU
 from . import transferts as TF
 from .vaisseau import SEUIL_MARCHE, Interdit
 
@@ -410,7 +411,7 @@ def _route(c, bouts, essais):
     return r
 
 
-def _transferts(c, mission, a, y, m, vivres, tolere, ici=None, lance=(0.0, 1.0)):
+def _transferts(c, mission, a, y, m, vivres, tolere, ici=None, lance=(0.0, 1.0), spirale=None):
     """{allure: vol} : de vraies orbites autour du Soleil, d'un port qui tourne à un port qui tourne (transferts.py).
 
     On garde l'élan du port que l'on quitte, on en gagne en poussant, et il faut en perdre autant pour prendre celui du port
@@ -425,6 +426,9 @@ def _transferts(c, mission, a, y, m, vivres, tolere, ici=None, lance=(0.0, 1.0))
     cle = None if ici else (*(round(x, 3) for x in (*p, *v, *_port(c, mission["vers"], jour)[0])), mission["de"], mission["vers"], jour, round(a, 6), round(m, 1), y["ejection"], y["duree"], round(y["tonnes"], 1), vivres, regimes, lance, *(round(tolere(h), 4) for h in (1, 30, 300, 3000)))
     if cle in _DEJA:
         return {k: dict(z) for k, z in _DEJA[cle].items()}
+    tours = PU.spirale(mission["de"], mission["vers"], a) if not ici or spirale else None
+    if tours is not None:
+        return _retenir(cle, _monter(tours if spirale is None else spirale, a, y, m, tolere, regimes, lance if spirale is None else (0.0, 1.0)))
     besoins = {}
     def besoin(d):
         """m/s qu'il faudrait à un moteur sans limite pour ce vol. Un moteur plus faible n'en demande guère moins."""
@@ -477,6 +481,24 @@ def _transferts(c, mission, a, y, m, vivres, tolere, ici=None, lance=(0.0, 1.0))
     if vite["debit"] > 1:
         choix["rapide"] = vite
     return _retenir(cle, choix)
+
+
+def _monter(tout, a, y, m, tolere, regimes, lance):
+    """{allure: vol} de la Terre à la Lune, ou l'inverse, avec un moteur faible : pousser tout le long, en tournant. Voir puits.py."""
+    r, coup = {}, min(lance[0], 0.9 * tout)   # l'élan bref d'un appoint monte autant que le même élan donné lentement
+    dv, plein, m = tout - coup, m, m * exp(-coup / lance[1])
+    for allure, k in (("continue", 1.0), ("rapide", regimes[-1][0])):
+        ejection = y["ejection"] * 1000 * jet(regimes, k)
+        brule = m * (1 - exp(-dv / ejection))
+        tenue = min(a * k, tolere(dv / a / k / 3600))
+        jours = dv / (min(PLEIN_ROUTE * a * k * plein / (m - brule / 2), tenue)) / JOUR
+        z = {"elan": coup, "spirale": tout, "jours": jours, "jours_bord": jours, "carburant": brule, "derive": 0.0, "acceleration": tenue, "vitesse": dv / 2 / LUMIERE, "poussee": jours * 24, "pousse": jours, "freine": 0.0, "debit": k, "jet": jet(regimes, k)}
+        if allure == "continue" or k > 1 and brule <= MARGE * y["tonnes"]:
+            r[allure] = z
+    return r
+
+
+PLEIN_ROUTE = 0.95   # part de la poussée qui sert à monter : le vaisseau tourne sans cesse pour suivre son orbite
 
 
 def _retenir(cle, choix):
@@ -561,6 +583,8 @@ def plans(c, mission, appoint=None):
             r.append({"moteur": k, "allure": allure, "ua": round(sum(ua), 3), "vol": _etirer(vol, jours), "orbite": vrai, "jours": jours, "jours_bord": bord, "tonnes": tonnes, "derive": round(long["derive"], 3), "acceleration": forte["acceleration"],
                       "vitesse": long["vitesse"], "allumage": y["allumage"], "orbites": (round(sortie, 2), round(entree, 2)), "premier": vols[0]["jours"] / sum(z["jours"] for z in vols) / fois, "bridee": forte["acceleration"] < 0.98 * a * forte.get("debit", 1), "debit": round(forte.get("debit", 1), 3), "jet": round(forte.get("jet", 1), 4),
                       "refus": " ; ".join(x for x in manque if x) or None})
+            if vrai and vols[0].get("spirale"):
+                r[-1]["spirale"] = vols[0]["spirale"]
             if coup:
                 r[-1] |= {"appoint": appoint, "lance": {"carburant": z["carburant"], "tonnes": round(pris, 2), "elan": round(coup), "acceleration": min(z["poussee"] / m, tolere(z["duree"]))}}
     return sorted(r, key=lambda p: (p["jours"] or inf, sum(p["tonnes"].values())))
@@ -586,9 +610,9 @@ def plan(c, mission):
     route = next((k for k in ("fusion", "ionique") if k in {p["moteur"] for p in tous}), None)
     economes = ("longue_derive", "derive", "continue") if route == "fusion" else ("longue_derive", "reserves", "derive", "rapide", "continue")
     habitude = economes if c.modele == F.ORIGINE else ("continue",)  # La Parole économise d'abord
-    # Épargner le gaz vaut un trajet plus long, tant qu'il ne triple pas et laisse la moitié des vivres pour la suite.
+    # Épargner le gaz vaut un trajet plus long, tant qu'il ne dure pas moitié plus et laisse la moitié des vivres pour la suite.
     vite = min((p["jours"] for p in tous if p["moteur"] == route and not p["refus"]), default=inf)
-    trop = min(c.autonomie(mission) / 2, 3 * vite)
+    trop = min(c.autonomie(mission) / 2, 1.5 * vite)
     simple = [p for q in habitude for p in tous if (p["moteur"], p["allure"]) == (route, q) and (q in ("continue", "rapide") or p["jours"] <= trop)]
     p = next(iter([*(p for p in [*voulu, *simple, *tous] if not p["refus"]), *voulu, *(p for p in tous if p["moteur"] == route), *tous]), None)
     if p and appoint in appoints(c) and appoint != p["moteur"] and not p["orbite"]:
@@ -697,7 +721,8 @@ def _en_vol(c):
     # Juste après un changement d'allure, la route n'est pas encore refaite, mais la place et la vitesse sont déjà connues.
     if not DT.en_vol(c, sans_route=True) or "passage" in solaire:
         return None
-    return {"ici": (solaire["position"], solaire["vitesse"], float(solaire.get("jour0") or c.jour) + solaire["secondes"] / JOUR), "ergols": {k: n / 1000 for k, n in c.bord3d.vol.ergols.items()}}
+    return {"ici": (solaire["position"], solaire["vitesse"], float(solaire.get("jour0") or c.jour) + solaire["secondes"] / JOUR), "ergols": {k: n / 1000 for k, n in c.bord3d.vol.ergols.items()},
+            "spirale": (solaire.get("spirale") or {}).get("reste")}
 
 
 def suites(c):
@@ -724,7 +749,7 @@ def suites(c):
             continue
         pleine = y["poussee"] / m / (SOLEIL.get(mission.get("vers"), 1) ** 2 if x.get("soleil") else 1)
         attente = 0 if k == plan["moteur"] else y["allumage"] * 60  # en secondes
-        orbites = _transferts(c, mission, pleine, {**y, "tonnes": pleins.get(y["carburant"], 0)}, m, vivres, tolere, vrai["ici"]) if vrai and y["carburant"] and k not in SANS_PORT else None
+        orbites = _transferts(c, mission, pleine, {**y, "tonnes": pleins.get(y["carburant"], 0)}, m, vivres, tolere, vrai["ici"], spirale=vrai.get("spirale")) if vrai and y["carburant"] and k not in SANS_PORT else None
         for allure in x["allures"]:
             if allure not in ("rapide", "continue", "derive", "longue_derive", "voile_frein") or allure == "rapide" and not (orbites or {}).get(allure):
                 continue  # les autres se décident au départ
@@ -771,6 +796,9 @@ def suites(c):
             r.append({**plan, "moteur": k, "allure": allure, "jours": mi["jours"] + max(1, round(dure)), "jours_bord": mi["jours"] + max(1, round(dure)), "tonnes": {y["carburant"]: round(brule, 1)} if brule else {}, "derive": round(total, 3), "acceleration": a,
                       "vitesse": vm / LUMIERE, "allumage": y["allumage"], "bridee": a < 0.98 * pleine * (vol or {}).get("debit", 1), "debit": round((vol or {}).get("debit", 1), 3), "jet": round((vol or {}).get("jet", 1), 4), "suite": [morceaux, loins], "refus": " ; ".join(z for z in manque if z) or None})
             r[-1].pop("appoint", None)
+            r[-1].pop("spirale", None)
+            if vol and vol.get("spirale"):
+                r[-1]["spirale"] = vol["spirale"]
     return sorted(r, key=lambda p: (p["refus"] is not None, p["jours"] or 0, sum(p.get("tonnes", {}).values())))
 
 

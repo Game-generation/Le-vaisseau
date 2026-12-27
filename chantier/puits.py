@@ -7,7 +7,9 @@ au plus bas, là où le vaisseau va le plus vite. La même poussée y donne bien
 """
 
 from collections import namedtuple
-from math import ceil, inf, pi, sqrt
+from math import ceil, cos, inf, pi, sin, sqrt
+
+from .spatial3d import add, cross, mul, unit
 
 # Constante de gravitation (m³/s²), rayon, hauteur sûre la plus basse, rayon de l'orbite du port. Les deux premières sont
 # celles des tables du JPL ; les ports hauts sont un choix du jeu, pour que les moteurs faibles puissent partir.
@@ -49,3 +51,34 @@ def manoeuvres(astre, vitesse, acceleration):
 def meilleure(astre, vitesse, acceleration, temps=inf):
     """La manœuvre qui demande le moins d'élan sans prendre plus de `temps` secondes, ou None."""
     return min((x for x in manoeuvres(astre, vitesse, acceleration) if x.secondes <= temps), key=lambda x: x.elan, default=None)
+
+
+# --- De la Terre à la Lune -------------------------------------------------------------------
+# On ne quitte pas la Terre pour aller à la Lune : on monte. Un moteur plus faible que l'attraction ne peut que tourner en
+# élargissant son orbite, et chaque mètre par seconde donné le fait passer à une orbite un peu plus lente et plus haute.
+FORT = 0.01      # m/s² : au-delà, le moteur l'emporte sur l'attraction et l'on vole presque droit
+COUPLE = {"Terre", "Lune"}
+
+
+def orbitale(lieu):
+    """m/s, sur l'orbite du port."""
+    return sqrt(ASTRES[lieu].mu / ASTRES[lieu].port)
+
+
+def spirale(de, vers, acceleration):
+    """m/s à donner pour passer d'un port à l'autre en tournant autour de la Terre, ou None si ce n'est pas ainsi que l'on y va."""
+    return abs(orbitale(de) - orbitale(vers)) if {de, vers} == COUPLE and acceleration < FORT else None
+
+
+def place(de, vers, reste, acceleration, terre, lune):
+    """(place, vitesse) sur la spirale quand il reste `reste` m/s à donner. terre et lune : leur (place, vitesse) à cette heure."""
+    mu, fin = ASTRES["Terre"].mu, orbitale(vers)
+    v = fin + reste if orbitale(de) > fin else fin - reste
+    loin = tuple(a - b for a, b in zip(lune[0], terre[0]))
+    x = unit(loin)
+    y = unit(cross(cross(x, tuple(a - b for a, b in zip(lune[1], terre[1]))), x))
+    # L'angle qu'il reste à tourner, moins celui dont la Lune avance : on finit à côté d'elle.
+    tour = abs(v ** 4 - fin ** 4) / (4 * mu * acceleration) - orbitale("Lune") ** 3 / mu * reste / acceleration
+    c, s = cos(-tour), sin(-tour)
+    vers_ou, avant = add(mul(x, c), mul(y, s)), add(mul(x, -s), mul(y, c))
+    return add(tuple(terre[0]), mul(vers_ou, mu / v ** 2)), add(tuple(terre[1]), mul(avant, v))

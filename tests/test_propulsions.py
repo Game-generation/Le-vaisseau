@@ -171,7 +171,7 @@ class Voyages(unittest.TestCase):
         long = c.plan(MARS)
         self.assertEqual(long["allure"], "continue")  # dériver mangerait presque tous les vivres
         self.assertLess(long["jours_bord"], c.autonomie(MARS))
-        self.assertEqual(c.plan(c.mission_suivante())["allure"], "longue_derive")  # vers la Lune, elle passe
+        self.assertEqual(c.plan(c.mission_suivante())["allure"], "continue")  # vers la Lune, on pousse tout le long
         c.modele = "cargo"
         self.assertEqual(c.plan(MARS)["allure"], "continue")
         c.voler("fusion", "derive")
