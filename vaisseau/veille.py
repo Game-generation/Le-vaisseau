@@ -84,7 +84,6 @@ class Veille:
         self._eclairer = False
         self.jet = bord.get("jet")
         self.batterie, self.a_plat = bord.get("batterie", BATTERIE), False
-        self.solution, self.solution_lui = 300, 300          # ce que nous savons de lui, ce qu'il sait de nous
         self.brouillage_mode, self.suivi = "bruit", "equilibre"
 
     # --- Marche et arrêt -------------------------------------------------------------------------
@@ -226,7 +225,8 @@ class Veille:
         part = (ECHELLE - self.sourd) / ECHELLE
         gene = percer(self._bruit(), d)
         siennes = [self._un_oeil(x, sig, d, v["sues"], gene, part) for x in v["yeux"] if self._il_eclaire() or OBJETS[x].details["mode"] == "passif"]
-        but = 0 if self.piste_nous else solution(siennes)
+        amies, parallaxe = self._yeux_amis(sig, gene)
+        but = 0 if self.piste_nous else solution(siennes + amies, parallaxe)
         if self.brouiller:
             but = but * BROUILLAGES[self.brouillage_mode]["solution"] // ECHELLE
         self.solution_lui += (but - self.solution_lui) // 2

@@ -58,7 +58,7 @@ class ToileTactique(QWidget):
         d=self.donnees
         if not d:p.end();return
         n=d["nous"];l=d["lui"];f=d.get("drones",{})
-        points=[n,l,*d.get("salves",[])]
+        points=[n,l,*(a for a in d["adverses"] if not a["fin"]),*d.get("salves",[])]
         if f.get("nombre"):points.append(f)
         xmin,xmax=min(q["x"] for q in points),max(q["x"] for q in points)
         ymin,ymax=min(q["y"] for q in points),max(q["y"] for q in points)
@@ -77,10 +77,12 @@ class ToileTactique(QWidget):
             p.drawText(pt+QPointF(10,-6),nom)
             if "vx" in q:p.drawLine(pt,pt+QPointF(q["vx"]*scale*40,-q["vy"]*scale*40))
         marque(n,"Notre bord","#82d6ce","triangle")
-        marque(l,"Contact : "+d["adversaire"],"#ee9e85","carre")
-        if l.get("flou"):
-            rr=max(8,l["flou"]*scale)
-            p.setPen(QPen(QColor("#b87967"),1,Qt.PenStyle.DotLine));p.drawEllipse(b,rr,rr)
+        for q in d["adverses"]:
+            marque(q,("Contact : " if q["vise"] else "")+q["nom"],"#7d6a66" if q["fin"] else "#ee9e85","carre")
+            if q["flou"] and not q["fin"]:
+                rr=max(8,q["flou"]*scale)
+                p.setPen(QPen(QColor("#b87967"),1,Qt.PenStyle.DotLine));p.drawEllipse(xy(q),rr,rr)
+        for q in d["convoi"]:marque(q,q["id"],"#5b6070" if q["perdu"] else "#c9b98a")
         if f.get("nombre"):marque(f,f"{f['nombre']} drones · {f['mission']}","#d6bd82")
         for q in d.get("salves",[]):marque(q,f"{q['id']} · {q['echos']}","#f0b37b" if q["camp"]!="nous" else "#8ec7ef")
         p.setPen(QColor("#dce9f5"));p.drawText(14,22,f"TACTIQUE · T+{d['t']} s · {d['distance']:,} km · relatif {d['vitesse']} km/s")
@@ -98,6 +100,8 @@ class PanneauTactique(QWidget):
         a.bouton(r,"Refuser",lambda:self.b().refuser(self.proposition.currentData()))
         self.pupitre=a.liste(l,[]);self.modes=a.liste(l,[(str(v),k) for k,v in espace.choix()["modes"].items()])
         a.bouton(l,"Confier le pupitre",lambda:self.b().confier(self.pupitre.currentData(),self.modes.currentData()))
+        self.cible=a.liste(l,[])
+        a.bouton(l,"Désigner la cible",lambda:self.b().forcer("tir",{"viser":self.cible.currentData()}))
         self.cap=a.liste(l,[(v["nom"],k) for k,v in espace.choix()["caps"].items()])
         self.poussee=QSpinBox();self.poussee.setRange(0,120);self.poussee.setValue(50);self.poussee.setSuffix(" % poussée");l.addWidget(self.poussee)
         a.bouton(l,"Ordonner la manœuvre",lambda:self.b().forcer("manoeuvre",{"mode":self.cap.currentData(),"poussee":self.poussee.value()}))
@@ -126,6 +130,7 @@ class PanneauTactique(QWidget):
         if not d:self.resume.setText("Aucun contact hostile engagé.");return
         self.resume.setText(f"{d['adversaire']} · {d['distance']:,} km · T+{d['t']} s\n{d['lui']['etat']}"+(f" · {d['fin']}" if d["fin"] else ""))
         remplir(self.proposition,[(x["qui"]+" · "+x["texte"],x["id"]) for x in d["propositions"]]);self.lire()
+        remplir(self.cible,[(x["nom"]+f" · {x['distance']:,} km"+(" · visé" if x["vise"] else ""),x["id"]) for x in d["adverses"] if not x["fin"]])
         remplir(self.pupitre,[(x["nom"]+" · "+str(x["qui"])+" · "+str(x["mode"]),x["cle"]) for x in d["pupitres"]])
         remplir(self.charge,[(x["nom"]+" × "+str(x["nombre"]),x["cle"]) for x in d["soute"] if x["nombre"]])
         self.rapport.setText("Modules : "+" · ".join(f"{x['nom']} {x['etat']/10:.0f}%" for x in d["modules"])+

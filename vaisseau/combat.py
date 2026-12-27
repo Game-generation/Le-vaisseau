@@ -213,6 +213,14 @@ class Combat:
         occupee = self._poids("attaque") * self.guidage // 1000 // ECHELLE
         return max(0, self.lui["defense"] + self.renfort - occupee - (self.controle >= BROUILLE))
 
+    def restant(self):
+        """Ce qui reste des moyens d'en face, sur 1000."""
+        return self.ennemi
+
+    def _pression(self):
+        """Force des pirates d'en face."""
+        return self.lui["intrusion"]
+
     def bilan_piratage(self):
         """(gain de contrôle, variation de l'intrusion) pour ce pas."""
         o, uid = self.ordres, self._poste("signal")
@@ -220,7 +228,7 @@ class Combat:
         force = CYBERS[self.cyber]["force"] * adresse // ECHELLE * self.p.modules["com"] // ECHELLE
         prise = force if self.distance() < 16000 else force * 6 // 10
         ouverte = self._dehors() or o["piratage"] == "attaquer"
-        pression = self.lui["intrusion"] * ECHELLE // self._part("piratage", "chiffrement") if ouverte else -50
+        pression = self._pression() * ECHELLE // self._part("piratage", "chiffrement") if ouverte else -50
         if ouverte and o["piratage"] != "attaquer":  # la liaison des drones vaut ce que vaut leur protection
             pression = pression * (1500 - self._protection()) // ECHELLE
         return prise if o["piratage"] == "attaquer" else 0, pression - (force * 3 // 2 if o["piratage"] == "proteger" else force // 4)

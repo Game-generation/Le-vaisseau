@@ -57,10 +57,23 @@ def croiser(c):
     return rencontre(tirage(c.graine, "combat", c.jour, c.acte, c.courriers) % 1000, tension(c))
 
 
+def accompagnes(c, adversaire):
+    """Ceux qui suivent un adversaire croisé en route : rares en paix, un sur quatre vient à deux en guerre ouverte."""
+    n = tirage(c.graine, "suite", c.jour, adversaire) % 100
+    return [adversaire] if n < tension(c) / 4 else ["suiveur"] if n < tension(c) else []
+
+
 def engager(c, adversaire, lire=None, **mission):
     """Le combat du vaisseau tel qu'il est : ses tuiles, son équipage, ses technologies.
 
-    lire : si elle sait montrer un combat spatial (voir jeu.py), il se joue en temps réel ; sinon, par tableaux."""
+    lire : si elle sait montrer un combat spatial (voir jeu.py), il se joue en temps réel ; sinon, par tableaux.
+    En temps réel, chaque force de renfort est un engin de plus, voir adversaires.py ; par tableaux, elle grossit ses salves.
+    mission["autres"] : ceux qui accompagnent l'adversaire."""
+    autres = mission.pop("autres", ())
+    if hasattr(lire, "bataille"):
+        autres = (*autres, *["suiveur"] * mission.pop("renfort", 0))
+    else:
+        mission["renfort"] = mission.get("renfort", 0) + len(autres)
     p, options, _ = equiper(c.exporter())
     p.graine = f"{c.graine}|{c.jour}"
 
@@ -85,9 +98,9 @@ def engager(c, adversaire, lire=None, **mission):
             hybride = PartieHybride(c)
             hybride._preparer_drones()
             hybride.sim.arreter()
-            return Combat3D(hybride, adversaire, techno=niveau("capteurs", CAPTEURS, "optique"), ia=niveau("ia", IAS_DE_BORD, "aucune"), cyber=regles["cyber"], effets=regles["effets"], bouclier=regles["bouclier"], armement=regles["armement"], **mission)
+            return Combat3D(hybride, adversaire, techno=niveau("capteurs", CAPTEURS, "optique"), ia=niveau("ia", IAS_DE_BORD, "aucune"), cyber=regles["cyber"], effets=regles["effets"], bouclier=regles["bouclier"], armement=regles["armement"], autres=autres, **mission)
         bord = {**armes_du_bord(d, SA.titres(c.societe, SA.BORD)), "flotte": embarques(d), "conduite": CO.reglee(c)}
-        return Bataille(p, niveau("capteurs", CAPTEURS, "optique"), niveau("ia", IAS_DE_BORD, "aucune"), adversaire, bord=bord, noms=c.postes, **regles)
+        return Bataille(p, niveau("capteurs", CAPTEURS, "optique"), niveau("ia", IAS_DE_BORD, "aucune"), adversaire, bord=bord, noms=c.postes, autres=autres, **regles)
     return Combat(p, niveau("capteurs", CAPTEURS, "optique"), niveau("ia", IAS_DE_BORD, "aucune"), adversaire, **regles)
 
 
@@ -468,7 +481,10 @@ def _livrer(c, combat, lire, ecrire):
 def rencontrer(c, adversaire, lire=input, ecrire=print):
     """Un combat en route, et ce qu'il laisse."""
     ecrire(f"En route, un vaisseau coupe votre trajectoire : un {adversaire}, {ADVERSAIRES[adversaire]['texte']}.")
-    combat = engager(c, adversaire, lire)
+    autres = accompagnes(c, adversaire)
+    if autres:
+        ecrire("Il n'est pas seul : " + ("un autre le suit de près." if autres == [adversaire] else "un petit engin sans équipage l'accompagne."))
+    combat = engager(c, adversaire, lire, autres=autres)
     _livrer(c, combat, lire, ecrire)
     if combat.fin == "perdu" and adversaire == "corsaire":  # un chasseur seul ne prend rien, un corsaire vit de ses prises
         ecrire("Le corsaire revient, et s'amarre.")
