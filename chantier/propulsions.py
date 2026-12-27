@@ -273,6 +273,40 @@ def gamme(y):
     return tuple(r)
 
 
+def usages(y):
+    """[y, ...] : le même moteur, tel qu'il pousse avec chacun des ergols qu'il accepte. Le premier est celui de sa fiche.
+    « usage » : (fois la poussée de la fiche, fois son éjection, ergol), ce que le bord règle dans le moteur."""
+    r, vus = [y], {y["carburant"]}
+    for x in y.get("regimes") or ():
+        if x["carburant"] and x["carburant"] not in vus and y["poussee"] and y["ejection"]:
+            vus.add(x["carburant"])
+            r.append({**y, **{q: x[q] for q in ("poussee", "ejection", "duree", "carburant", "tonnes")}, "nom": x["nom"], "usage": (x["poussee"] / y["poussee"], x["ejection"] / y["ejection"], x["carburant"])})
+    return r
+
+
+def usage_du_vol(c, plan):
+    """caracteristiques() du moteur de ce plan, avec l'ergol qu'il a choisi."""
+    y = caracteristiques(c, plan["moteur"])
+    return next((x for x in usages(y) if plan.get("usage") and x["carburant"] == plan["usage"][2]), y)
+
+
+def _au_reglage(plan, y):
+    """Le débit d'un plan se compte par rapport à la fiche : c'est ce que lit le bord."""
+    if y.get("usage"):
+        plan |= {"debit": round(plan.get("debit", 1) * y["usage"][0], 5), "jet": round(plan.get("jet", 1) * y["usage"][1], 5), "usage": y["usage"], "regime": y["nom"]}
+    return plan
+
+
+def _meilleurs(tous):
+    """Un seul plan par moteur et par allure : l'ergol qui permet le voyage, et le plus court s'il y en a deux."""
+    r = {}
+    for p in tous:
+        cle, note = (p["moteur"], p["allure"]), (p["refus"] is not None, p["jours"] or inf)
+        if cle not in r or note < r[cle][0]:
+            r[cle] = note, p
+    return [p for _, p in r.values()]
+
+
 def jet(regimes, k):
     """La vitesse d'éjection, rapportée à la fiche, quand on pousse k fois plus fort."""
     for (k0, j0), (k1, j1) in zip(regimes, regimes[1:]):
@@ -565,8 +599,8 @@ def plans(c, mission, appoint=None):
     if appoint in appoints(c):
         z = caracteristiques(c, appoint)
         lance = (elan(c, appoint, tolere)[0], z["ejection"] * 1000 or 1.0)
-    for k in moteurs(v):
-        x, y = PROPULSIONS[k], caracteristiques(c, k)
+    for k, y in [(k, y) for k in moteurs(v) for y in usages(caracteristiques(c, k))]:
+        x = PROPULSIONS[k]
         a = y["poussee"] / m
         if not a:
             r.append({"moteur": k, "allure": x["allures"][0], "jours": None, "tonnes": {}, "bridee": False, "refus": _panne(c, k)})
@@ -622,13 +656,14 @@ def plans(c, mission, appoint=None):
             r.append({"moteur": k, "allure": allure, "ua": round(sum(ua), 3), "vol": _etirer(vol, jours), "orbite": vrai, "jours": jours, "jours_bord": bord, "tonnes": tonnes, "derive": round(long["derive"], 3), "acceleration": forte["acceleration"],
                       "vitesse": long["vitesse"], "allumage": y["allumage"], "orbites": (round(sortie, 2), round(entree, 2)), "premier": vols[0]["jours"] / sum(z["jours"] for z in vols) / fois, "bridee": forte["acceleration"] < 0.98 * a * forte.get("debit", 1), "debit": round(forte.get("debit", 1), 3), "jet": round(forte.get("jet", 1), 4),
                       "refus": " ; ".join(x for x in manque if x) or None})
+            _au_reglage(r[-1], y)
             if vrai and vols[0].get("spirale"):
                 r[-1]["spirale"] = vols[0]["spirale"]
             if vrai and vols[0].get("plongees"):
                 r[-1]["plongees"] = vols[0]["plongees"]
             if coup:
                 r[-1] |= {"appoint": appoint, "lance": {"carburant": z["carburant"], "tonnes": round(pris, 2), "elan": round(coup), "acceleration": min(z["poussee"] / m, tolere(z["duree"]))}}
-    return sorted(r, key=lambda p: (p["jours"] or inf, sum(p["tonnes"].values())))
+    return sorted(_meilleurs(r), key=lambda p: (p["jours"] or inf, sum(p["tonnes"].values())))
 
 
 def _heures(h):
@@ -783,8 +818,8 @@ def suites(c):
     if vrai:
         pleins = {**pleins, **vrai.pop("ergols")}
     fait = plan["vol"][ici["troncon"]]["ua"] - ici["reste"]
-    for k in moteurs(c.vaisseau):
-        x, y = PROPULSIONS[k], caracteristiques(c, k)
+    for k, y in [(k, y) for k in moteurs(c.vaisseau) for y in usages(caracteristiques(c, k))]:
+        x = PROPULSIONS[k]
         if not y["poussee"]:
             r.append({"moteur": k, "allure": x["allures"][0], "jours": None, "refus": _panne(c, k)})
             continue
@@ -836,14 +871,16 @@ def suites(c):
             total = derive / max(1.0, pousse + derive + freine)
             r.append({**plan, "moteur": k, "allure": allure, "jours": mi["jours"] + max(1, round(dure)), "jours_bord": mi["jours"] + max(1, round(dure)), "tonnes": {y["carburant"]: round(brule, 1)} if brule else {}, "derive": round(total, 3), "acceleration": a,
                       "vitesse": vm / LUMIERE, "allumage": y["allumage"], "bridee": a < 0.98 * pleine * (vol or {}).get("debit", 1), "debit": round((vol or {}).get("debit", 1), 3), "jet": round((vol or {}).get("jet", 1), 4), "suite": [morceaux, loins], "refus": " ; ".join(z for z in manque if z) or None})
-            r[-1].pop("appoint", None)
+            for q in ("appoint", "usage", "regime"):
+                r[-1].pop(q, None)
+            _au_reglage(r[-1], y)
             r[-1].pop("spirale", None)
             if vol and vol.get("spirale"):
                 r[-1]["spirale"] = vol["spirale"]
             r[-1].pop("plongees", None)
             if vol and vol.get("plongees"):
                 r[-1]["plongees"] = vol["plongees"]
-    return sorted(r, key=lambda p: (p["refus"] is not None, p["jours"] or 0, sum(p.get("tonnes", {}).values())))
+    return sorted(_meilleurs(r), key=lambda p: (p["refus"] is not None, p["jours"] or 0, sum(p.get("tonnes", {}).values())))
 
 
 def _passe(plan, jours, vrais):
@@ -989,8 +1026,8 @@ _DEPARTS = {}
 
 def _elan_de_route(c, k):
     """m/s que ce moteur peut donner avec tout ce qu'il y a dans ses réservoirs. inf s'il n'en a pas besoin."""
-    y, m = caracteristiques(c, k), masse(c)
-    return y["ejection"] * 1000 * log(m / (m - min(MARGE * y["tonnes"], 0.95 * m))) if y["carburant"] and k not in SANS_PORT else inf
+    m = masse(c)
+    return max(y["ejection"] * 1000 * log(m / (m - min(MARGE * y["tonnes"], 0.95 * m))) if y["carburant"] and k not in SANS_PORT else inf for y in usages(caracteristiques(c, k)))
 
 
 def _moindre_elan(c, mission, vivres):

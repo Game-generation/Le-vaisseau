@@ -91,6 +91,8 @@ Trois autres ne se montent pas sur votre vaisseau : la **voile à micro-ondes**,
 
 **Le plein débit.** La puissance d'un jet vaut poussée × éjection / 2. Un moteur électrique ou à fusion peut donc pousser plus fort en éjectant moins vite, et brûle alors plus d'ergols par seconde. Ce qu'il sait vraiment donner vient de ses régimes ([comment pousse chaque moteur](moteurs.md)) : un moteur ionique ne pousse que 1,5 fois plus fort en jetant deux fois moins vite. Entre deux régimes de même ergol, le pilote passe sans à-coup, et cherche le plus fort que paient les réservoirs (`propulsions.gamme`).
 
+**Changer d'ergol.** Un même moteur peut accepter deux ergols et pousser très différemment avec chacun. Les éclats de fission seuls sortent à une vitesse énorme, mais poussent trop peu pour déplacer La Parole. Si l'on souffle de l'hydrogène dedans, ils poussent cent fois plus, et Mars passe à quatre à six mois de la Lune, selon la date. Le plan essaie chaque ergol et garde, pour chaque allure, celui qui permet le voyage, puis le plus rapide (`propulsions.usages`). L'écran `vol` nomme le régime choisi. La chaleur compte aussi : tous les moteurs que l'on peut poser ne peuvent pas être refroidis.
+
 **Aux deux bouts**, le port est une station haute, au bord du puits de la planète : on en part sans devoir s'en arracher, et il ne reste que quatre heures de manœuvres. Un moteur trop faible pour décoller, ou même pour monter d'une orbite basse, peut donc voyager. Les voiles et les vaisseaux lancés par un émetteur comptent encore des jours de sortie d'orbite.
 
 **La date du départ compte.** Les astres tournent vraiment. La Terre et Mars sont à 0,37 ua au plus près, à 2,68 ua au plus loin. `vol` donne la distance du jour et le prochain bon moment, quand attendre raccourcit nettement la route.
@@ -231,7 +233,7 @@ Certaines technologies permettent ce que la science actuelle ne sait pas faire :
 - La distance d'un trajet est celle des deux ports à mi-parcours, car le vaisseau garde la vitesse du monde qu'il quitte et prend celle du monde qu'il rejoint. Cela ne sert plus qu'aux voiles, aux lanceurs restés au port et aux voyages en plusieurs parties. Les autres suivent la partie 4.
 - Un voyage à étape et une escorte ont encore une distance fixée par la mission, et leur durée en sort. Le vaisseau ne s'arrête pas vraiment à l'étape.
 - L'attraction d'une planète agit sur la montée de la Terre à la Lune et sur les plongées. Un moteur trop faible pour plonger part encore du port sans rien payer pour quitter la planète, alors qu'il lui faudrait un à deux kilomètres par seconde de plus. Pendant une plongée, la place du vaisseau suit l'orbite calculée d'avance : seul l'élan donné vient des moteurs, et une poussée manquée retarde sans dévier.
-- Un moteur qui change d'ergol d'un régime à l'autre ne vole qu'avec le premier. La poussée forte au freinage est calculée (`transferts.lancer`), pas encore volée.
+- Un moteur qui accepte deux ergols n'en brûle qu'un pendant tout un trajet. Un cœur à deux usages ne sait donc pas encore pousser fort au départ puis passer aux arcs électriques. La poussée forte au freinage est calculée (`transferts.lancer`), pas encore volée.
 - Une escale en route tombe à un moment du voyage, pas à un endroit.
 - Les gyroscopes ne saturent jamais et leur courant n'est pas compté.
 - En texte, on ne change de vol qu'aux arrêts du récit. Le jeu en tuiles pourra le faire à tout moment.
