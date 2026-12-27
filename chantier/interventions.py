@@ -41,7 +41,7 @@ def _valeur(type_, champ):
 
 def _effets(c, techno, type_):
     """Ce que cette technologie change à ce type de tuile, et à lui seul, dans le monde de cette partie."""
-    return {k.partition(".")[2]: n for k, n in c.bord.arbre.technos[techno].vaisseau.items() if k.partition(".")[0] == type_ and "." in k}
+    return {k.partition(".")[2]: n for k, n in c.bord.arbre.technos[techno].vaisseau.items() if k.partition(".")[0] == type_ and "." in k and not k.endswith(".procede")}
 
 
 def _bons(type_, effets):

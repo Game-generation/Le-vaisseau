@@ -42,6 +42,7 @@ from . import vues as VU
 from . import pesanteur as PS
 from . import savoir as S
 from . import plis as PL
+from . import procedes as PCD
 from . import propulsions as PR
 from . import communications as CO
 from . import fautes as FA
@@ -116,6 +117,7 @@ SERVIR    missions | accepter N | renoncer    ce que ce port propose, au lieu de
           vol | vol MOTEUR ALLURE [APPOINT] | vol auto   quel moteur, quand le couper, ce qui le lance
           depasser G                          autorise G de plus que la limite de l'IA de bord, à vos risques
           moteurs | regler MOTEUR RÉGLAGE     poussée, sobriété, durée, allumage
+          procedes [tout] | procede MOTEUR NOM  la même pièce, une autre façon de pousser
           partir | 1, 2, 3                    part en mission, puis répond aux évènements
           sortie                              une journée de réparations dans l'espace, en mission
           reporter                            fait un courrier avant une longue mission, ou la reprend
@@ -520,6 +522,10 @@ def ecran_moteurs(c):
         ou = Counter(o for _, _, o in M.montes(c.vaisseau, types))
         lignes.append(f"  {'':14}énergie : {M.SOURCES[C.TUILES[types[0]]['source']]}" + (f", {besoin:.0f} demandés au bord sur {dispo:.0f} libres" if besoin else "") + " ; équipe : " + (f"{_note(round(demande, 1))} demandé(s), {_note(round(tenus, 1))} tenu(s)" if demande else "personne, on commande à distance")
                       + " ; " + ", ".join(f"{n} en {o}" for o, n in sorted(ou.items())))
+        for t in types:
+            if t in PCD.MM.PROCEDES:
+                rs = PCD.regimes(c.vaisseau, t)
+                lignes.append(f"  {'':14}procédé : {PCD.monte(c.vaisseau, t).nom.lower()}" + (" ; aussi " + " ; ".join(PCD.dire_regime(r) for r in rs[1:]) if len(rs) > 1 else "") + ("" if rs else f" ; {PCD.trop_petit(c.vaisseau, [t])}"))
     tour = M.retournement(c.vaisseau, PR.masse(c))
     lignes += [f"Se retourner pour freiner prend {_note(round(tour, 1))} minutes." if tour < 1e4 else "Rien ne permet de se retourner."] + [f"À revoir : {x}" for x in M.avis(c)]
     a = PR.translation(c)
@@ -639,6 +645,11 @@ def executer(c, ligne):
         ecrans = {"plan": ecran_plan, "carte": CA.ecran, "capitaine": ecran_capitaine, "camp": ecran_camp, "etat": ecran_etat, "catalogue": ecran_catalogue, "materiaux": ecran_materiaux,
                   "technos": ecran_technos, "contrats": ecran_contrats, "port": ecran_port, "equipage": ecran_equipage, "postes": ecran_postes, "monde": ecran_monde, "vie": ecran_vie, "besoins": ecran_besoins, "liens": ecran_liens, "mission": ecran_mission, "missions": ecran_missions, "vol": ecran_vol, "moteurs": ecran_moteurs, "amenagements": AME.ecran, "vaisseaux": ecran_vaisseaux,
                   "journal": lambda c: "\n".join(f"[jour {j}] {t}" for j, t in c.journal) or "Rien encore.", "aide": lambda c: AIDE}
+        if cmd == "procedes":
+            return c, PCD.ecran(c, args[0].lower() if args else None), False
+        if cmd == "procede":
+            PCD.changer(c, argument().lower(), args[1].lower() if len(args) > 1 else "")
+            return c, ecran_moteurs(c), True
         if cmd == "regler":
             c.regler(argument().lower(), args[1].lower() if len(args) > 1 else "")
             return c, ecran_moteurs(c), True

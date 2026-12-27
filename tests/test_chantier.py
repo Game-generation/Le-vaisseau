@@ -391,10 +391,13 @@ class MisesAJour(unittest.TestCase):
         """Le monde découvre pendant vingt ans ; sans contrat ni achat, le bord ne gagne rien."""
         c = Carriere()
         c.contrats, etats = [], dict(c.bord.etats)
+        c._actualiser()
+        depart = dict(c.vaisseau.effets)
+        self.assertLessEqual(set(depart), {"moteur.poussee"})   # deux pièces de fusion tiennent mieux leur plasma qu'une seule
         c.bord.monde.avancer(240)
         c._mises_a_jour()
         self.assertEqual(c.bord.etats, etats)
-        self.assertEqual(c.vaisseau.effets, {})
+        self.assertEqual(c.vaisseau.effets, depart)
 
     def test_un_contrat_ne_livre_que_des_logiciels(self):
         c = Carriere()

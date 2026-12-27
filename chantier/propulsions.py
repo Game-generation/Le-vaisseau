@@ -23,6 +23,7 @@ from . import machines as M
 from . import personnel as P
 from . import personnes as PE
 from . import parois as PA
+from . import procedes as PCD
 from . import transferts as TF
 from .vaisseau import SEUIL_MARCHE, Interdit
 
@@ -261,7 +262,7 @@ def moteurs(vaisseau):
 
 def debit_max(c, moteur):
     """Combien de fois sa poussée un moteur peut donner, à puissance égale, en jetant plus d'ergols moins vite."""
-    return min((C.TUILES[t].get("debit", 1) for t in _tuiles(c.vaisseau, moteur)), default=1)
+    return min((PCD.debit(c.vaisseau, t) if t in PCD.MM.PROCEDES else C.TUILES[t].get("debit", 1) for t in _tuiles(c.vaisseau, moteur)), default=1)
 
 
 def caracteristiques(c, moteur, combat=False):
@@ -287,8 +288,10 @@ def caracteristiques(c, moteur, combat=False):
     moyenne = sum(kn[t] for t in actifs)
     debit = sum(kn[t] / lire(t, "ejection") for t in actifs if C.TUILES[t].get("ejection"))
     carburant = next((C.TUILES[t].get("carburant") for t in actifs), None)
-    return {"poussee": total, "freinage": avant, "energie": courant, "tenue": tenue, "ejection": moyenne / debit * (0.8 + 0.2 * tenue) if debit else 0.0, "duree": min((lire(t, "duree") for t in actifs), default=0), "allumage": max((lire(t, "allumage") for t in actifs), default=0) * (2 - tenue) * (0 if M.avancee(v, "relais_direct") else 0.5 if v.nombre("condensateurs") else 1),
-            "carburant": carburant, "tonnes": v.carburants().get(carburant, 0.0) if carburant else 0.0}
+    x = {"poussee": total, "freinage": avant, "energie": courant, "tenue": tenue, "ejection": moyenne / debit * (0.8 + 0.2 * tenue) if debit else 0.0, "duree": min((lire(t, "duree") for t in actifs), default=0), "allumage": max((lire(t, "allumage") for t in actifs), default=0) * (2 - tenue) * (0 if M.avancee(v, "relais_direct") else 0.5 if v.nombre("condensateurs") else 1),
+         "carburant": carburant, "tonnes": v.carburants().get(carburant, 0.0) if carburant else 0.0}
+    # « regimes » : les autres façons de se servir du même moteur, la première étant celle-ci. « masse » : ce qu'il pèse, installé.
+    return x | {"regimes": PCD.regimes_du_bord(c, actifs, x), "masse": sum(v.masse_tuile(t) for _, t in v.tuiles() if t["type"] in types)}
 
 
 def masse(c):
@@ -330,6 +333,9 @@ def _accelere(p, c, appoint, tolere):
 def _panne(c, moteur):
     """Pourquoi un moteur monté ne pousse pas."""
     types = set(_tuiles(c.vaisseau, moteur))
+    petit = PCD.trop_petit(c.vaisseau, types)
+    if petit:
+        return petit
     manque = next((C.TUILES[t]["chambre"] for t in sorted(types) if C.TUILES[t].get("chambre") and not c.vaisseau.nombre(C.TUILES[t]["chambre"])), None)
     return f"il faut : {C.TUILES[manque]['nom'].lower()}" if manque else "l'énergie manque" if not M.alimentation(c.vaisseau, types) else "la tuyère est bouchée"
 
