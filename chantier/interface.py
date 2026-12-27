@@ -286,7 +286,7 @@ def ecran_monde(c):
         lignes.append(f"  {f:10}{e['chef']:12}{e['soutien']:8}{e['credit']:8}{e['reserve']:10}{coupe}")
     ere = sorted(((v, k) for k, v in m.get("ere", {}).items() if abs(v) >= 3), key=lambda x: -abs(x[0]))[:6]
     if ere:
-        lignes.append("  L'époque, depuis 2155 : " + ", ".join(f"{MONDE[k]} {v:+.0f}" for v, k in ere) + ".")
+        lignes.append("  L'époque, depuis le départ : " + ", ".join(f"{MONDE[k]} {v:+.0f}" for v, k in ere) + ".")
     camps = sorted(c.bord.monde.camps().items(), key=lambda x: -x[1])
     lignes.append(f"  Camp porté par l'époque : {camps[0][0]}. En recul : {camps[-1][0]}." if ere else "  Aucun camp ne domine encore.")
     lignes += ["", "Derniers faits connus du bord, avec leur fiabilité (pourquoi N remonte aux causes) :"]

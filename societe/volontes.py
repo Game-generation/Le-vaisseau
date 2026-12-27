@@ -53,7 +53,7 @@ def creer_organisme(s, r, genre, lieu, **plus):
 
 
 def animer(s, m, r):
-    """Cultures, personnalités, connaissances du système, infrastructures et habitats de 2155."""
+    """Cultures, personnalités, connaissances du système, infrastructures et habitats du départ."""
     s["ames"], s["sites"], s["habitats"], s["infras"], s["chantiers"], s["ruines"], s["recherches"], s["effets"], s["plein"], s["vendeurs"] = {}, {}, {}, {}, [], [], {}, {}, {}, {}
     for o in s["orgs"]:
         A.fonder_culture(s, o, r)

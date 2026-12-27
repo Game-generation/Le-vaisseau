@@ -71,7 +71,7 @@ def _lire():
 
 
 COMMUNAUTES = {c.id: c for c in _lire()}
-AU_DEPART, PAR_AN = 0.16, 0.07  # chance de chacune en 2155 ; chance qu'il s'en fonde une nouvelle dans l'année
+AU_DEPART, PAR_AN = 0.16, 0.07  # chance de chacune au départ ; chance qu'il s'en fonde une nouvelle dans l'année
 
 
 def refus(id_):

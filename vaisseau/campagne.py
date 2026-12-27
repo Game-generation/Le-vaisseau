@@ -185,8 +185,8 @@ def _drones_rentres(c, combat):
             gardes.append(brut)
     ids_combat = getattr(combat, "_ids_drones", {})
     rentres, ids_rentres = [], set()
-    for i, p in enumerate(combat.flotte):
-        brut = p.exporter()
+    for p in combat.flotte:
+        brut, i = p.exporter(), combat.numero(p)
         uid = ids_combat.get(id(p)) or (ids_partis[i] if i < len(ids_partis) else None)
         if uid:
             brut["id"] = uid

@@ -1,7 +1,9 @@
 """La carrière et le moteur 3D partagent un seul état."""
 
 import json
+import math
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -748,6 +750,19 @@ class Penuries(unittest.TestCase):
         self.assertTrue(any("ergols baissent" in e["texte"] for e in Q._avertir(c)))
         vol.ergols = {k: v * 0.5 for k, v in vol.ergols.items()}
         self.assertTrue(any("passera au large" in e["texte"] for e in Q._avertir(c)))
+
+    def test_une_date_sans_route_n_est_pas_une_panne_d_ergols(self):
+        c = self._partie()
+        Q.avancer(c, 600, 120)
+        marge, vrai, vus = B3.marge_freinage(c), B3.TF.deux_poussees, []
+
+        def une_fois(*a):
+            vus.append(a)
+            return (math.inf, math.inf, (0.0, 0.0, 0.0)) if len(vus) == 1 else vrai(*a)
+
+        with patch.object(B3.TF, "deux_poussees", une_fois):
+            self.assertGreater(B3.marge_freinage(c), 0.7 * marge)
+        self.assertGreater(len(vus), 1)
 
 
 class Pesanteur(unittest.TestCase):

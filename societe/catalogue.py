@@ -1,4 +1,4 @@
-"""Qui occupe le système solaire en 2155, ce que l'on y produit et ce qui y manque.
+"""Qui occupe le système solaire au départ, ce que l'on y produit et ce qui y manque.
 
 La table donne les organisations écrites à la main. Chaque partie en garde une partie, en invente d'autres
 (voir inventer), et le monde en fait naître ou disparaître : on lit donc org(s, id) et au(s, lieu).

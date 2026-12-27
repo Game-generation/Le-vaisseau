@@ -4,7 +4,7 @@ Complète [système et volontés](systeme_et_volontes.md). Version 1, 24 décemb
 
 ## 1. Concevoir un habitat
 
-Une seule recette sert à tous les habitats du monde, ceux de 2155 comme les suivants. Elle prend quatre choses.
+Une seule recette sert à tous les habitats du monde, ceux du départ comme les suivants. Elle prend quatre choses.
 
 | Paramètre | Ce qu'il change |
 |---|---|

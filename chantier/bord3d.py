@@ -189,9 +189,13 @@ def marge_freinage(c):
     reste, t = etat[1], float(solaire.get("secondes") or 0.0)
     a = PLEIN * acceleration_disponible(c)
     if a > 0 and "passage" not in solaire and (solaire.get("arrivee") or 0.0) - t > 86400.0:
-        port, vport = _port(c, c.mission["contenu"]["vers"], float(solaire.get("jour0") or c.jour) + solaire["arrivee"] / 86400.0)
-        pousse = sum(TF.deux_poussees(tuple(solaire["position"]), tuple(solaire["vitesse"]), tuple(port), tuple(vport), solaire["arrivee"] - t, a)[:2])
-        reste = pousse * a if pousse < inf else reste
+        for jours in (0, 5, 10, 20, 40):   # sans route pour ce jour-là, le pilote arrive un peu plus tard : ce n'est pas une panne d'ergols
+            arrivee = solaire["arrivee"] + jours * 86400.0
+            port, vport = _port(c, c.mission["contenu"]["vers"], float(solaire.get("jour0") or c.jour) + arrivee / 86400.0)
+            pousse = sum(TF.deux_poussees(tuple(solaire["position"]), tuple(solaire["vitesse"]), tuple(port), tuple(vport), arrivee - t, a)[:2])
+            if pousse < inf:
+                reste = pousse * a
+                break
     return elan_restant(c) / max(reste, 1.0)
 
 

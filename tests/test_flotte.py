@@ -37,14 +37,14 @@ def riche(modele, **etat):
     return c
 
 
-def a_portee(c):
+def a_portee(c, sauf=()):
     """Le numéro de la première offre que ce vaisseau peut honorer."""
-    return next(n for n, m in enumerate(c.offres(), 1) if not T.obstacles(c, m))
+    return next(n for n, m in enumerate(c.offres(), 1) if m.get("type") not in sauf and not T.obstacles(c, m))
 
 
-def prendre(c, type_, client):
+def prendre(c, type_, client, *ports):
     with patch("chantier.travaux.version", lambda cle, t, cadre: t):  # la version de la table
-        c.choisie = json.loads(json.dumps(T._offre(c, type_, client)))
+        c.choisie = json.loads(json.dumps(T._offre(c, type_, client, ports=ports)))
     return c.choisie
 
 
@@ -113,7 +113,7 @@ class Missions(unittest.TestCase):
         c.renoncer()
         self.assertEqual((c.choisie, T.contact(c, client)), (None, -T.CONTACT))
         c = Carriere()
-        m = prendre(c, "vaccins", "garantie")
+        m = prendre(c, "vaccins", "garantie", "Lune")
         caisse, jour = c.credits, c.jour
         c.partir()
         c.choisir(3)
@@ -207,7 +207,7 @@ class Grades(unittest.TestCase):
     def test_un_exploit_trop_facile_ne_compte_plus(self):
         for rang, attendu in ((1, 1), (2, 0)):
             c = Carriere()
-            prendre(c, "vaccins", "garantie")
+            prendre(c, "vaccins", "garantie", "Lune")
             c.rang = rang
             c.echelon = max(1, c.echelon)
             c.partir()
@@ -340,7 +340,7 @@ class Flotte(unittest.TestCase):
 
     def test_ecrans(self):
         c = Carriere()
-        n = a_portee(c)
+        n = a_portee(c, ("depeche",))   # un ordre trouvé au marché n'a pas de client à nommer
         for ligne, mot in (("missions", "propose"), ("vaisseaux", "aviso"), ("vaisseau aviso", "Il manque"), ("vaisseau amiral", "Modèles connus"), ("capitaine", "Grade suivant"),
                            (f"accepter {n}", "Client"), ("missions", "Acceptée"), ("renoncer", "rendue"), ("promotion", "première mission"), ("obtenir cargo", "Il vous manque"), ("embarquer cargo", "aucun autre"),
                            ("restaurer cargo", "aucun autre"), ("vendre cargo", "aucun autre")):

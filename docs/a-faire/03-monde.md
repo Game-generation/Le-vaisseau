@@ -93,7 +93,7 @@ progrès(entité, domaine) = budget × chercheurs × équipement × accès aux d
 - **Équilibre voulu :** la Terre découvre beaucoup au début, Mars monte en matériaux, agronomie et vie en milieu fermé, la Ceinture en extraction et en interdits. Renforcer Mars est une demande déjà transmise.
 - **Traces :** publication, brevet, licence, vol, copie, réinvention, fausse découverte. Qui sait est tenu par `Monde.acces`.
 - **Autres suites :** accident de laboratoire, épidémie, essai raté, domaine abandonné, technique perdue quand le seul habitat qui la maîtrisait meurt, loi votée après coup qui interdit l'usage sans effacer l'invention.
-- **Conditions :** la PR 36 en pose sur 45 technologies. Les étendre à une partie des quelque 700 restantes : hélium 3, antimatière, clonage, esprits copiés. Ce qui existe en 2155 n'en a pas besoin.
+- **Conditions :** la PR 36 en pose sur 45 technologies. Les étendre à une partie des quelque 700 restantes : hélium 3, antimatière, clonage, esprits copiés. Ce qui existe au départ n'en a pas besoin.
 - **Le bord :** `technologies/bord.py` ignore lois et ressources. Une recherche interdite doit demander un labo caché, une matière rare et un silence. Le vaisseau devient intéressant pour cela : il n'est sous les yeux de personne.
 - **Le joueur** peut financer un labo, transporter un échantillon, certifier un résultat, voler un plan, dénoncer un programme, garder une découverte pour lui.
 
@@ -165,13 +165,13 @@ progrès(entité, domaine) = budget × chercheurs × équipement × accès aux d
 
 ## 10. Étoiles et long terme
 
-**Demandé (C-D27).** Première nef vers 2155, à 10 % de la lumière au moins, que le joueur peut escorter jusqu'aux limites du système. Alpha du Centaure vers 2200, puis des étoiles à une dizaine d'années-lumière, nefs à 50 %, puis jusqu'à 99 %.
+**Demandé (C-D27).** Première nef vers 2157, à 10 % de la lumière au moins, que le joueur peut escorter jusqu'aux limites du système. Alpha du Centaure vers 2200, puis des étoiles à une dizaine d'années-lumière, nefs à 50 %, puis jusqu'à 99 %.
 
 - L'escorte : embarquement, sabotage, derniers adieux, point de non-retour, dernier vaisseau visible.
 - Messages reçus plus tard que les faits. L'arrivée est apprise 4,3 ans après.
 - Qui part, qui paie, quelle société emporte-t-on ? Une nef plus rapide peut dépasser la première : que dire à ses passagers ?
 - Le programme prend métal, énergie et cerveaux au système ; ses partisans et ses opposants ont raison sur un point.
-- En 2255, montrer un monde qui a changé par causes : carte, langues, corps, lois, lieux perdus, noms donnés à cause du joueur.
+- À la fin du siècle, montrer un monde qui a changé par causes : carte, langues, corps, lois, lieux perdus, noms donnés à cause du joueur.
 
 ## 11. Pour que cela reste jouable
 

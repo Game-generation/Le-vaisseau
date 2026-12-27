@@ -1192,8 +1192,18 @@ class Fenetre(QMainWindow):
         self._bouton(l,"Suivi des armes",select("tir","suivi",v["suivis"]))
         self._bouton(l,"Brouillage",lambda:self.choix("Brouillage",[("non","coupé")]+[(k,x["nom"]) for k,x in v["brouillages"].items()],lambda k:self.forcer("electronique",brouiller=False) if k=="non" else self.forcer("electronique",brouiller=True,brouillage=k)))
         self._bouton(l,"Piratage",select("electronique","piratage",c["piratages"]),b["electronique"]["possible"])
-        self._bouton(l,"Mission des drones",select("drones","drones",c["drones"]))
-        for d in b.get("drones", {}).get("liste", []):
+        flotte=b.get("drones",{});groupes,liste=flotte.get("groupes",[]),flotte.get("liste",[])
+        for g in groupes:
+            self._label(l,f"Drones, groupe {g['nom']} : {g['nombre']} · {c['drones'][g['mission']]} · "+(f"à {g['loin']} km" if g["dehors"] else "au hangar")+(f" · réserve {g['reserve']} km/s" if "reserve" in g else ""))
+            self._bouton(l,f"Mission du groupe {g['nom']}",select("drones","drones",c["drones"],lambda k,g=g:{g["nom"]:k}))
+            if not liste and len(groupes)>1:
+                self._bouton(l,f"Nombre de drones du groupe {g['nom']}",lambda g=g:self.entier("Nombre",lambda n:self.forcer("drones",repartir={g["nom"]:n}),g["nombre"],flotte["nombre"]))
+        libre=next((n for n in c["groupes"] if n not in [g["nom"] for g in groupes]),None)
+        if libre and not liste and flotte.get("nombre",0)>1:
+            self._bouton(l,"Séparer un groupe de drones",lambda:self.entier("Nombre",lambda n:self.forcer("drones",repartir={libre:n}),flotte["nombre"]//2,flotte["nombre"]-1,1))
+        for d in liste:
+            if len(liste)>1:
+                self._bouton(l,f"{d['nom']} : groupe {d['groupe']}, changer",lambda d=d:self.choix("Groupe",[(n,n) for n in [g["nom"] for g in groupes]+([libre] if libre else [])],lambda n:self.forcer("drones",repartir={n:[d["n"]]})))
             if d.get("lance") or d.get("bride"):
                 self._bouton(l, f"{d['nom']} : {'rétablir la limite' if d.get('lance') else 'forcer au-delà'}",
                     lambda d=d:self.combat("lancer",n=d["n"],oui=not d.get("lance")) if self.confirmer("Modifier la limite du drone ?") else None)

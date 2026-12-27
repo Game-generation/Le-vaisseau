@@ -89,8 +89,8 @@ Code : `societe/arsenal.py`. Quatre familles : nucléaires, à antimatière, rel
 | vol | réussir le coup | un secret, et un propriétaire qui cherche |
 | programme | des années, de l'argent, la technique (États seulement) | un secret que l'on peut découvrir à temps |
 
-- En 2155, quelques États de la Terre ont déjà des armes nucléaires.
-- Des gouvernements signent des traités. Ceux qui en détenaient avant 2155 restent en règle ; les autres voient les ports des signataires se fermer et vendent moins.
+- Au départ, quelques États de la Terre ont déjà des armes nucléaires.
+- Des gouvernements signent des traités. Ceux qui en détenaient avant le départ restent en règle ; les autres voient les ports des signataires se fermer et vendent moins.
 - Un secret finit souvent par tomber. Chacun s'en méfie alors davantage, et le parrain perd sa réputation.
 - Un détenteur connu est moins souvent pillé. Un voisin qui en a peur en veut aussi.
 - La loi de désarmement les fait démonter. Une frappe reste très rare, et met son auteur au ban de tous.

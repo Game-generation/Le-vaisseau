@@ -93,7 +93,7 @@ Trois autres ne se montent pas sur votre vaisseau : la **voile à micro-ondes**,
 
 **Aux deux bouts**, le port est une station haute, au bord du puits de la planète : on en part sans devoir s'en arracher, et il ne reste que quatre heures de manœuvres. Un moteur trop faible pour décoller, ou même pour monter d'une orbite basse, peut donc voyager. Les voiles et les vaisseaux lancés par un émetteur comptent encore des jours de sortie d'orbite.
 
-**La date du départ compte.** Les astres tournent vraiment. La Terre et Mars sont à 0,5 ua au plus près, à 2,5 ua au plus loin. `vol` donne la distance du jour et le prochain bon moment, quand attendre raccourcit nettement la route.
+**La date du départ compte.** Les astres tournent vraiment. La Terre et Mars sont à 0,37 ua au plus près, à 2,68 ua au plus loin. `vol` donne la distance du jour et le prochain bon moment, quand attendre raccourcit nettement la route.
 
 **Aucune mission ne fixe la durée d'un trajet entre deux ports.** Elle sort du calcul de vol (`chantier/transferts.py`), le même pour tous les moteurs :
 
@@ -107,13 +107,16 @@ La plupart des voyages ont donc trois temps : une poussée au départ, une route
 
 | Départ | Durée | Gaz brûlé, sur 650 t |
 |---|---|---|
-| jour 15 | 309 jours | 438 t |
-| jour 45 | 275 jours | 455 t |
-| jour 65 | 260 jours | 536 t |
-| jour 95 | 231 jours | 542 t |
-| jours 105 à 115 | impossible | plus que le plein |
+| jour 25 | 368 jours | 517 t |
+| jour 45 | 328 jours | 528 t |
+| jour 65 | 309 jours | 445 t |
+| jour 85 | 292 jours | 451 t |
+| jour 115 | 260 jours | 502 t |
+| après le jour 120 | impossible | plus que le plein |
 
-Mars se rapproche tous les 780 jours environ. La première mission, vers la Lune, prend 27 jours : elle laisse deux mois pour partir. Ensuite, il faut attendre le retour de Mars. Vénus et la Ceinture demandent la bonne date, et pour la Ceinture une dizaine de soutes de plus : le trajet y dure plus que les 448 jours de vivres du bord. Le port facture le gaz réellement brûlé, donc attendre une bonne date se paie en temps mais économise des crédits.
+Ce sont des prévisions. Un vol joué en entier depuis le jour 28, prévu en 347 jours, a accosté au jour 383 de route : le pilote ménage ses ergols et arrive plus tard. Il restait 147 t de gaz et près de quatre semaines de vivres, une fois le travail à quai fini.
+
+Mars se rapproche tous les 780 jours environ. La première mission, vers la Lune, finit vers le jour 28 : elle laisse trois mois pour partir. Ensuite, il faut attendre le retour de Mars. Vénus s'atteint de la Lune vers les jours 313 à 337. La Ceinture demande une dizaine de soutes de plus : le trajet y dure plus que les 448 jours de vivres du bord. Quand aucun départ n'est possible, le refus dit dans combien de jours les planètes seront au mieux (`meilleur_depart`), et l'écran `vol` cherche le prochain jour où l'on peut vraiment partir (`prochain_depart`). Le port facture le gaz réellement brûlé, donc attendre une bonne date se paie en temps mais économise des crédits.
 
 **L'inclinaison.** L'orbite de Mars penche de 1,85°. Quand l'arrivée est presque à l'opposé du départ, viser droit dessus obligerait à passer par-dessus le Soleil, pour 6 km/s de plus. Le pilote part donc dans le plan de son orbite et corrige l'inclinaison en chemin, là où elle coûte peu (`transferts._dans_le_plan`).
 
