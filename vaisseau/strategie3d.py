@@ -7,7 +7,7 @@ du monde est le temps inertiel de Simulation3D ; le bord utilise son temps propr
 from copy import deepcopy
 from math import floor
 from chantier import histoire as H, savoir as S, contenu as CT
-from societe import reseau as SO
+from societe import orbites as R, reseau as SO
 from chantier.spatial3d import norme
 from .technologies3d import Technologies3D
 from .commandement3d import Commandement3D
@@ -40,8 +40,8 @@ class Strategie3D(Technologies3D,Commandement3D,Flotte3D):
         return 1+self.sim.vol.temps/86400
 
     def avancer_monde(self):
-        cible=(H.PARTIE-H.DEBUT)*12+floor((self.jour_monde-1)/H.MOIS)
-        if self.monde is None and cible==(H.PARTIE-H.DEBUT)*12:return
+        cible=floor(R.mois_du_jour(self._ephemerides(),self.jour_monde)+1e-9)
+        if self.monde is None and cible==H.MOIS_DE_DEPART:return
         self.initialiser_monde()
         while self.monde["mois"]<cible:
             H.avancer(self.monde)

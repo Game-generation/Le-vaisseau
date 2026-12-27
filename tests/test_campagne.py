@@ -226,6 +226,7 @@ class Missions(unittest.TestCase):
         with patch("chantier.travaux.version", lambda cle, t, cadre: t), patch("chantier.travaux.niveau", lambda *_: travaux.TYPES[type_]["grade"] if niveau is None else niveau), \
                 patch("chantier.travaux.force", lambda c, n, onu: n):
             offre = travaux._offre(c, type_, "garantie")
+        offre["vers"] = "Lune"   # le combat ne dépend pas du port, et un long voyage amènerait ses propres crises
         c.choisie = offre
         c.empechements = lambda: []
         with patch("chantier.vie.etape", lambda c: None), patch("chantier.allegeance.etape", lambda c: None):

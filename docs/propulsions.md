@@ -6,7 +6,7 @@ Trois commandes suffisent :
 - `vol` : toutes les façons de faire le voyage, avec leur durée et ce qu'elles brûlent ;
 - `vol MOTEUR ALLURE [APPOINT]` : en choisir une, qui reste choisie. `vol auto` laisse faire le pilote.
 
-Sans choix de votre part, La Parole essaie la longue dérive, puis la demi-dérive, puis la poussée continue. Elle garde la première que permettent les vivres et le carburant, sans dépasser 240 jours : souvent la longue dérive vers la Lune, la demi-dérive vers Mars. Les autres vaisseaux volent en poussée continue. Si une allure est impossible, le pilote prend la plus rapide qui passe.
+Sans choix de votre part, La Parole essaie la longue dérive, puis la demi-dérive. Elle garde la première que permettent les vivres et le carburant, sans dépasser la moitié de l'autonomie en vivres, ni trois fois le trajet le plus court. Si le trajet est plus long, elle passe au plein débit. Les autres vaisseaux volent en poussée continue. Si une allure est impossible, le pilote prend la plus rapide qui passe.
 
 ## 1. Cinq caractéristiques
 
@@ -30,21 +30,26 @@ Sans choix de votre part, La Parole essaie la longue dérive, puis la demi-déri
 
 | Moteur | Poussée | Éjection | Durée | Allumage | Carburant |
 |---|---|---|---|---|---|
-| Fusion continue | 20 kN | 10 000 km/s | sans limite | 30 min | deutérium |
-| Plasma dense | 34 kN | 8 000 km/s | sans limite | 20 min | deutérium |
+| Fusion continue | 0,66 kN | 350 km/s | sans limite | 30 min | deutérium |
+| Plasma dense | 1,1 kN | 280 km/s | sans limite | 20 min | deutérium |
 | Poudre | 1 000 kN | 2,9 km/s | 3 min, une fois | 1 s | 14 t, dans la tuile |
 | Chimique liquide | 2 500 kN | 3,7 km/s | 30 min | 6 s | méthane et oxygène |
 | Nucléaire thermique | 250 kN | 8,5 km/s | 1 h | 20 min | hydrogène |
-| Effet Hall | 6,4 kN | 28 km/s | sans limite | 2 min | gaz rares |
-| Ionique | 1 kN | 200 km/s | sans limite | 5 min | gaz rares |
-| Magnétoplasma | 3 kN | 300 km/s | sans limite | 5 min | gaz rares |
+| Effet Hall | 0,039 kN | 28 km/s | sans limite | 2 min | gaz rares |
+| Ionique | 0,024 kN | 50 km/s | sans limite | 5 min | gaz rares |
+| Magnétoplasma | 0,054 kN | 100 km/s | sans limite | 5 min | gaz rares |
 | Fragments de fission | 6 kN | 15 000 km/s | sans limite | 1 h | 2 t, dans la tuile |
 | Voile solaire | 1 kN près de la Terre | | sans limite | 10 h | aucun ; faiblit loin du Soleil |
 | Voile laser | 25 kN | | sans limite | 2 h | aucun ; un laser à Terre, Lune, Vénus ou Mars |
-| Fusion pulsée | 130 kN | 5 000 km/s | sans limite | 45 min | deutérium |
+| Fusion pulsée | 4,3 kN | 175 km/s | sans limite | 45 min | deutérium |
 | Antimatière | 900 kN | 20 000 km/s | sans limite | 1 h | deutérium |
 
-**D'où viennent ces chiffres.** Les moteurs qui existent ont leur vraie vitesse d'éjection, donc leur vraie consommation : [Raptor à vide](https://en.wikipedia.org/wiki/SpaceX_Raptor) (380 s) pour le chimique, [NERVA](https://en.wikipedia.org/wiki/NERVA) (841 s, essayé au sol) pour le nucléaire thermique, les propulseurs AEPS (2 900 s) pour l'effet Hall, l'[essai DS4G](https://phys.org/news9786.html) (210 km/s, en laboratoire) pour l'ionique. Une tuile électrique vaut un groupe entier de propulseurs. La puissance des réacteurs du jeu reste une supposition : à masse égale, ils donnent bien plus que ce que l'on sait faire.
+**D'où viennent ces chiffres.** Les moteurs qui existent ont leur vraie vitesse d'éjection, donc leur vraie consommation : [Raptor à vide](https://en.wikipedia.org/wiki/SpaceX_Raptor) (380 s) pour le chimique, [NERVA](https://en.wikipedia.org/wiki/NERVA) (841 s, essayé au sol) pour le nucléaire thermique, les propulseurs AEPS (2 900 s) pour l'effet Hall, un peu mieux que le NEXT-C de la NASA (41 km/s) pour l'ionique. Une tuile électrique vaut un groupe entier de propulseurs.
+
+**La puissance par kilo** décide de tout le reste : un moteur économe qui en manque accélère à peine.
+
+- Fusion : aucun moteur n'existe. La fusion continue suit l'[étude de la NASA pour un voyage vers Jupiter](https://ntrs.nasa.gov/citations/20205007513), 8,62 kW par kilo, le plus favorable des chiffres publiés. Le [Direct Fusion Drive](https://arxiv.org/abs/2009.12621) en annonce autour de 1. Le plasma dense et la fusion pulsée gardent leur écart avec elle : ce sont des conventions de jeu.
+- Fission électrique : environ 50 W par kilo, réacteur, radiateurs et propulseurs compris, soit les [20 kg par kilowatt visés](https://www.nationalacademies.org/read/25977/chapter/5) pour un voyage vers Mars. Une unité d'énergie du bord vaut 50 kW, et 60 % de celle d'un moteur électrique finit dans son jet.
 
 D'autres, plus théoriques, n'arrivent qu'avec des technologies tardives. Tous ne sont pas découverts dans chaque partie.
 
@@ -74,7 +79,7 @@ Trois autres ne se montent pas sur votre vaisseau : la **voile à micro-ondes**,
 | Allure | Ce que l'on fait | Effet, comparé à la poussée continue |
 |---|---|---|
 | `continue` | accélérer la moitié du trajet, freiner l'autre | le plus rapide pour un moteur donné |
-| `rapide` | à puissance égale, jeter plus d'ergols moins vite | Terre-Mars en 12 jours au lieu de 21 pour un aviso, réservoirs presque vides |
+| `rapide` | à puissance égale, jeter plus d'ergols moins vite | Terre-Lune en 3 jours au lieu de 7 pour un aviso, avec sept fois plus de carburant |
 | `derive` | couper les moteurs la moitié du temps | 15 % plus long, 42 % de carburant en moins |
 | `longue_derive` | un élan, un long silence, un freinage | 2,3 fois plus long, 77 % de carburant en moins |
 | `reserves` | brûler 90 % du plein, dériver le reste | s'adapte aux réservoirs et à la durée du moteur |
@@ -84,9 +89,9 @@ Trois autres ne se montent pas sur votre vaisseau : la **voile à micro-ondes**,
 
 **Le plein débit.** La puissance d'un jet vaut poussée × éjection / 2. À puissance égale, un moteur électrique ou à fusion peut donc pousser k fois plus fort en éjectant k fois moins vite, et brûle alors k² fois plus par seconde. Le pilote cherche le débit le plus fort que paient les réservoirs. Champ `debit` de la fiche : le plus grand k permis.
 
-**Aux deux bouts**, il faut quitter l'orbite du port, puis se mettre en orbite à l'arrivée. Avec la fusion, cela prend une dizaine d'heures. Un moteur très faible sort en spirale pendant des semaines : l'ionique seul demande plus d'un mois pour quitter la Terre.
+**Aux deux bouts**, le port est une station haute, au bord du puits de la planète : on en part sans devoir s'en arracher, et il ne reste que quatre heures de manœuvres. Un moteur trop faible pour décoller, ou même pour monter d'une orbite basse, peut donc voyager. Les voiles et les vaisseaux lancés par un émetteur comptent encore des jours de sortie d'orbite.
 
-**La date du départ compte.** Les astres tournent vraiment. La Terre et Mars sont à 0,5 ua au plus près, à 2,5 ua au plus loin. `vol` donne la distance du jour et le prochain bon moment, quand attendre raccourcit nettement la route.
+**La date du départ compte.** Les astres tournent vraiment. La Terre et Mars sont à 0,37 ua au plus près, à 2,68 ua au plus loin. `vol` donne la distance du jour et le prochain bon moment, quand attendre raccourcit nettement la route.
 
 **Aucune mission ne fixe la durée d'un trajet entre deux ports.** Elle sort du calcul de vol (`chantier/transferts.py`), le même pour tous les moteurs :
 
@@ -96,9 +101,24 @@ Trois autres ne se montent pas sur votre vaisseau : la **voile à micro-ondes**,
 - le Soleil courbe la route de tout le monde ;
 - le moteur ne donne jamais plus que sa poussée, divisée par la masse du moment.
 
-La plupart des voyages ont donc trois temps : une poussée au départ, une route sur l'erre, une poussée pour arriver. La date change alors tout. Pour La Parole, de la Lune à Mars : 194 jours et 668 t de gaz en partant au jour 18, 165 jours et 190 t au jour 600. Le port facture le gaz réellement brûlé, donc attendre une bonne date se paie en temps mais économise des crédits.
+La plupart des voyages ont donc trois temps : une poussée au départ, une route sur l'erre, une poussée pour arriver. La date change alors tout. Pour La Parole, de la Lune à Mars, au plus vite :
 
-Dans la partie minute par minute, le pilote vole ce même trajet et le corrige. S'il n'a plus assez d'ergols pour la route prévue, il arrive plus tard, pour garder de quoi freiner. La carte et l'onglet Mission montrent ce vol réel : la place du vaisseau, la distance du port, la vitesse par rapport à lui, l'heure d'arrivée et le gaz restant (`detours.position`).
+| Départ | Durée | Gaz brûlé, sur 650 t |
+|---|---|---|
+| jour 25 | 368 jours | 517 t |
+| jour 45 | 328 jours | 528 t |
+| jour 65 | 309 jours | 445 t |
+| jour 85 | 292 jours | 451 t |
+| jour 115 | 260 jours | 502 t |
+| après le jour 120 | impossible | plus que le plein |
+
+Ce sont des prévisions. Un vol joué en entier depuis le jour 28, prévu en 347 jours, a accosté au jour 383 de route : le pilote ménage ses ergols et arrive plus tard. Il restait 147 t de gaz et près de quatre semaines de vivres, une fois le travail à quai fini.
+
+Mars se rapproche tous les 780 jours environ. La première mission, vers la Lune, finit vers le jour 28 : elle laisse trois mois pour partir. Ensuite, il faut attendre le retour de Mars. Vénus s'atteint de la Lune vers les jours 313 à 337. La Ceinture demande une dizaine de soutes de plus : le trajet y dure plus que les 448 jours de vivres du bord. Quand aucun départ n'est possible, le refus dit dans combien de jours les planètes seront au mieux (`meilleur_depart`), et l'écran `vol` cherche le prochain jour où l'on peut vraiment partir (`prochain_depart`). Le port facture le gaz réellement brûlé, donc attendre une bonne date se paie en temps mais économise des crédits.
+
+**L'inclinaison.** L'orbite de Mars penche de 1,85°. Quand l'arrivée est presque à l'opposé du départ, viser droit dessus obligerait à passer par-dessus le Soleil, pour 6 km/s de plus. Le pilote part donc dans le plan de son orbite et corrige l'inclinaison en chemin, là où elle coûte peu (`transferts._dans_le_plan`).
+
+Dans la partie minute par minute, le pilote vole ce même trajet et le corrige. S'il n'a plus assez d'ergols pour la route prévue, il arrive plus tard, pour garder de quoi freiner. S'il manque de peu son arrivée à la Lune, il finit sur place en quelques heures ou quelques jours, au lieu d'attendre un tour complet. La carte et l'onglet Mission montrent ce vol réel : la place du vaisseau, la distance du port, la vitesse par rapport à lui, l'heure d'arrivée et le gaz restant (`detours.position`).
 
 **Prendre du temps en route**, c'est couper les moteurs (`detours.retarder`). Le récit dit combien de temps ils se taisent, le vol dit ce que cela coûte. Sur l'erre, rien : on garde son élan. Pendant une poussée, à peu près le temps perdu. Pendant le freinage, on ne coupe pas, car on manquerait le port : le travail se finit à quai, le vaisseau amarré. Le prix est écrit à côté du choix.
 
@@ -199,15 +219,15 @@ Certaines technologies permettent ce que la science actuelle ne sait pas faire :
 
 - En route, l'accélération arrache des éléments, mais seule une bataille peut disloquer tout le vaisseau.
 
-- Les moteurs connus suivent leurs vrais ordres de grandeur, sauf les électriques, plus généreux. Les théoriques sont des conventions de jeu.
+- Les moteurs connus suivent leurs vrais ordres de grandeur, électriques compris. Ceux à fusion suivent des études, jamais essayées. Les théoriques sont des conventions de jeu.
 - Les pleins sont toujours complets. On ne part pas encore avec des réservoirs à moitié vides pour alléger le vaisseau.
 - La distance d'un trajet est celle des deux ports à mi-parcours, car le vaisseau garde la vitesse du monde qu'il quitte et prend celle du monde qu'il rejoint. Cela ne sert plus qu'aux voiles, aux lanceurs restés au port et aux voyages en plusieurs parties. Les autres suivent la partie 4.
 - Un voyage à étape et une escorte ont encore une distance fixée par la mission, et leur durée en sort. Le vaisseau ne s'arrête pas vraiment à l'étape.
-- Quitter l'orbite d'un port et s'y remettre est un temps ajouté au plan, pas un vol calculé autour de la planète.
+- L'attraction des planètes n'agit pas sur le vol : seul le Soleil courbe la route. Une seule exception : près de la Lune, la Terre entraîne ensemble le vaisseau et son port. Les ports sont supposés au bord de leur puits.
 - Une escale en route tombe à un moment du voyage, pas à un endroit.
 - Les gyroscopes ne saturent jamais et leur courant n'est pas compté.
 - En texte, on ne change de vol qu'aux arrêts du récit. Le jeu en tuiles pourra le faire à tout moment.
-- Les quarante modèles sortent du chantier avec des moteurs à fusion ou à plasma. Les autres se montent.
+- Les quarante modèles sortent du chantier avec des moteurs à fusion ou à plasma, trop faibles pour esquiver un tir : ceux qui sont armés reçoivent aussi deux moteurs chimiques. Les autres se montent.
 - Les indemnités suivent encore une distance moyenne, quelle que soit la date.
 
 - Une technologie qui allège une pièce ne donne aucune poussée. Elle retire des tonnes, et l'accélération monte d'autant dans le calcul du vol. La coque fait plus de la moitié du poids des tuiles : c'est là que l'on gagne le plus.

@@ -96,7 +96,7 @@ def besoins_du_monde(c, sauf=()):
     affaires = [(J.force(s, e) + 12 * (e["lieu"] == c.lieu) + 6 * (e["pour"] in s["orgs"] and O.org(s, e["pour"]).lieu == c.lieu), e) for e in E.en_cours(s, c.monde) if e["id"] not in sauf]
     for poids, e in sorted(affaires, key=lambda x: (-x[0], x[1]["id"])):
         vers = _ou(c, e, ports)
-        jour = round(R.jour_du_mois(J.limite(s, e) + 1))
+        jour = round(R.jour_du_mois(s, J.limite(s, e) + 1))
         if len(r) >= COMBIEN or not vers or sujets.count(J.SUJET[e["type"]]) >= 2 or jour - c.jour < 5:
             continue
         for _, camp, o in _clients(c, e, not garant):

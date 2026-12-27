@@ -144,7 +144,7 @@ Douze sujets existent, avec délai. À enrichir :
 
 | Question | Proposition de Claude | Ce qui en dépend |
 |---|---|---|
-| Comment un même équipage traverse-t-il un siècle ? | l'ONU l'endort entre deux époques, chacun peut refuser | âge, familles, monde qui saute de dix ans, fin en 2255 |
+| Comment un même équipage traverse-t-il un siècle ? | l'ONU l'endort entre deux époques, chacun peut refuser | âge, familles, monde qui saute de dix ans, fin de partie |
 | La mort est-elle définitive, sans retour à une sauvegarde ? | oui, avec un mode souple au choix du joueur | sauvegardes, difficulté |
 | Une mémoire assistée affaiblit-elle le témoignage ? | oui | implants, procès, recrutement |
 | Dit-on un jour si une IA est une personne ? | jamais | IA de bord, lois, fin |

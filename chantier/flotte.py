@@ -50,7 +50,7 @@ def _pieces(n):
     soutes = lot("soute")
     reste += [soutes[i:i + 16] for i in range(0, len(soutes), 16)]
     return [p for p in ([*lot("pilotage", "transmissions", "poste_tir", "poste_drones")], lot("archive", "baie_intrusion"), *quartiers, lot("cuisine", "carre", "sanitaires"), lot("alcove", "cabine"), lot("medical"), lot("serre"),
-                        lot("recycleur"), *reste, lot("atelier"), lot("navette", "hangar"), lot("bouclier"), lot("reservoir"), lot("reacteur")) if p]
+                        lot("recycleur"), *reste, lot("atelier"), lot("navette", "hangar"), lot("bouclier"), lot("reservoir", "reservoir_liquide"), lot("reacteur")) if p]
 
 
 def _dessiner(n, parois):
@@ -62,7 +62,7 @@ def _dessiner(n, parois):
         largeur = max(2, ceil(len(p) / (h - 1)))
         rangee = haut if sum(x for _, x in haut) + len(haut) <= sum(x for _, x in bas) + len(bas) else bas
         rangee.append([p, largeur])
-    dehors = sum(n.get(t, 0) for t in ("capteur", "arme", "antimissile", "lance_missiles", "affut_missiles", "radiateur", "tuyeres_liquides")) + max(0, n.get("moteur", 0) + n.get("moteur_plasma", 0) - 2 * h - 2)
+    dehors = sum(n.get(t, 0) for t in ("capteur", "arme", "antimissile", "lance_missiles", "affut_missiles", "radiateur", "tuyeres_liquides")) + max(0, sum(n.get(t, 0) for t in ("moteur", "moteur_plasma", "moteur_chimique")) - 2 * h - 2)
     longueur = max(ceil(dehors / 2), *(sum(x for _, x in r) + len(r) - 1 for r in (haut, bas)))  # la coque doit porter tout ce qui se pose dehors
     for r in (haut, bas):  # la dernière pièce s'étire jusqu'à la poupe
         r[-1][1] += longueur - (sum(x for _, x in r) + len(r) - 1)
@@ -89,7 +89,7 @@ def _dessiner(n, parois):
     v.placer((x0, couloir), "sas", metal)
     v.placer((x1, couloir), "sas", metal)
     # Les moteurs occupent la poupe, puis les flancs arrière ; radiateurs ensuite ; armes et capteurs depuis la proue.
-    moteurs = [t for t in ("moteur", "moteur_plasma") for _ in range(n.get(t, 0))]
+    moteurs = [t for t in ("moteur_chimique", "moteur", "moteur_plasma") for _ in range(n.get(t, 0))]
     poupe = [(x1 + 1, couloir + s * d) for d in range(1, h + 2) for s in (-1, 1)]
     flancs = [(x, y) for x in range(x0 + 1, x1) for y in (y0 - 1, y1 + 1)]
     avant = [t for t in ("tuyeres_liquides", "capteur", "arme", "antimissile", "lance_missiles", "affut_missiles") for _ in range(n.get(t, 0))]
@@ -156,7 +156,7 @@ def _tour(n, parois, bras=0):
     # Moteurs sous le dernier étage, du centre vers les bords et deux par deux ; armes et capteurs en haut, radiateurs en bas.
     mx, my = (x0 + x1) / 2, couloir
     dessous = sorted((((x, y), (x0 + x1 - x, 2 * couloir - y)) for x in range(x0, x1 + 1) for y in range(y0, couloir + 1) if (y, x) < (couloir, mx)), key=lambda p: ((p[0][0] - mx) ** 2 + (p[0][1] - my) ** 2, p))
-    moteurs = [t for t in ("moteur", "moteur_plasma") for _ in range(n.get(t, 0))]
+    moteurs = [t for t in ("moteur_chimique", "moteur", "moteur_plasma") for _ in range(n.get(t, 0))]
     flancs = [(x, y, z) for z in range(etages, 0, -1) for x in range(x0 + 1, x1) for y in (y0 - 1, y1 + 1)]
     avant = [t for t in ("tuyeres_liquides", "capteur", "arme", "antimissile", "lance_missiles", "affut_missiles") for _ in range(n.get(t, 0))]
     if len(moteurs) > 2 * len(dessous):
@@ -190,6 +190,7 @@ def composer(modele):
         armes = sum(n.get(k, 0) for k in ("arme", "lance_missiles", "affut_missiles", "antimissile"))
         if armes:
             n["poste_tir"] = 1 + armes // 8
+            n["moteur_chimique"], n["reservoir_liquide"] = 2, 2   # la fusion pousse trop peu pour esquiver
         if n.get("hangar"):
             n["poste_drones"] = 1
         bord = gens + n.get("cabine", 0)

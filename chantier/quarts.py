@@ -111,6 +111,7 @@ class Plan:
         self.air = {k for cs, etanche in volumes if etanche for k in cs}
         self.libres = sorted(k for k in self.sol if not cases[k]["equipement"] and cases[k]["structure"]["type"] == "pont")
         self._pres, self._ilot = {}, {}
+        self.portes = None       # celles du volume 3D quand on a compté les îlots
 
     def tuiles_electriques(self):
         return [(k, t) for type_, l in sorted(self.tuiles.items()) if TUILES[type_].get("energie") for k, t in l]
@@ -588,8 +589,12 @@ def _trajet_calme(plan, g, cases):
     if sim is None:
         return True
     from . import bord3d as B3
-    if all(sim.portes.values()) and all(map(sim.respirable, sim.gaz)):   # tout est sain et ouvert : aucun trajet n'est à craindre
-        return B3.case_volume(plan.c, ici) in sim.gaz
+    if all(map(sim.respirable, sim.gaz)):   # l'air est sain partout : seule une porte fermée arrête, et l'îlot s'y arrête déjà
+        portes = tuple(sim.portes.items())
+        if portes != plan.portes:
+            plan.portes, plan._ilot = portes, {}
+        p = B3.case_volume(plan.c, ici)
+        return p in sim.gaz and sim.portes.get(p, True)
     route = [tuple(k) for k in g.get("chemin") or ()] or list(plan.chemin(ici, cases, getattr(plan, "marcheur", None)) or ())
     for case in [ici, *route]:
         p = B3.case_volume(plan.c, case)

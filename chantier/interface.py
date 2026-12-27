@@ -284,7 +284,7 @@ def ecran_monde(c):
         lignes.append(f"  {f:10}{e['chef']:12}{e['soutien']:8}{e['credit']:8}{e['reserve']:10}{coupe}")
     ere = sorted(((v, k) for k, v in m.get("ere", {}).items() if abs(v) >= 3), key=lambda x: -abs(x[0]))[:6]
     if ere:
-        lignes.append("  L'époque, depuis 2155 : " + ", ".join(f"{MONDE[k]} {v:+.0f}" for v, k in ere) + ".")
+        lignes.append("  L'époque, depuis le départ : " + ", ".join(f"{MONDE[k]} {v:+.0f}" for v, k in ere) + ".")
     camps = sorted(c.bord.monde.camps().items(), key=lambda x: -x[1])
     lignes.append(f"  Camp porté par l'époque : {camps[0][0]}. En recul : {camps[-1][0]}." if ere else "  Aucun camp ne domine encore.")
     lignes += ["", "Derniers faits connus du bord, avec leur fiabilité (pourquoi N remonte aux causes) :"]
@@ -491,10 +491,9 @@ def ecran_vol(c):
     for k in PR.appoints(c):
         dv, tonnes = PR.elan(c, k, PR.limite(c, m))
         lignes.append(f"Appoint {k} : {_note(round(dv / 1000, 2))} km/s gagnés au départ, {_note(round(tonnes, 1))} t brûlées.")
-    if "ua" not in m and "troncons" not in m and m["de"] != m["vers"] and choisi and choisi.get("ua"):
-        attente, ua = min(PR.fenetres(c, m["de"], m["vers"]), key=lambda x: x[1])
-        if ua < 0.75 * choisi["ua"]:
-            lignes.append(f"La route fait {_note(round(choisi['ua'], 2))} ua aujourd'hui. Elle se raccourcit jusqu'à {_note(round(ua, 2))} ua dans {attente} jours.")
+    if not rapide and tous:
+        attente = PR.prochain_depart(c, m)
+        lignes.append(f"Les planètes ne sont pas en place. Chargé comme aujourd'hui, ce vaisseau pourra partir dans {attente} jours." if attente else "Aucune date de départ ne convient dans les deux ans qui viennent, avec ces réserves.")
     nom, n = PR.fragile(c)
     heure, dix = (_note(round(PR.limite(c, m)(h) / PR.G, 1)) for h in (1, 240))
     lignes.append(f"L'IA de bord accepte {heure} g pendant une heure, {dix} g pendant dix jours. Le corps le plus fragile, celui de {nom}, tient {_note(round(n, 1))} g pendant une heure.")

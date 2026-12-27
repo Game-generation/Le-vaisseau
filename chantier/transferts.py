@@ -2,16 +2,16 @@
 
 On quitte un port qui tourne pour un autre qui tourne. L'élan reste tant qu'on ne pousse pas dans l'autre sens, et le Soleil
 courbe la route : à un millième de g il pèse autant que la poussée.
-Longueurs en m, temps en s, origine au centre du Soleil. L'année du jeu compte 360 jours : la masse du Soleil suit.
+Longueurs en m, temps en s, origine au centre du Soleil. La masse du Soleil est la vraie : les astres suivent donc leurs vraies années (societe/ephemerides.py).
 """
 
 from functools import lru_cache
-from math import cos, cosh, inf, pi, sin, sinh, sqrt
+from math import copysign, cos, cosh, inf, isfinite, log, pi, sin, sinh, sqrt
 
 from .spatial3d import ChampCentral, add, cross, dot, mul, norme, sub
 
 UA = 149597870700.0
-MU = 4 * pi ** 2 * UA ** 3 / (360 * 86400.0) ** 2
+MU = 1.32712440018e20   # m³/s², constante de gravitation fois masse du Soleil
 RAYON = 6.96e8
 
 
@@ -37,13 +37,21 @@ def propager(p, v, dt):
     alpha = 2 / r0 - dot(v, v) / MU
     rm = sqrt(MU)
     x = rm * abs(alpha) * dt if abs(alpha) * r0 > 1e-3 else rm * dt / r0
-    for _ in range(60):   # Newton sur l'anomalie universelle
+    if alpha < 0:   # trop vite pour rester en orbite : l'anomalie ne croît plus qu'en logarithme du temps
+        q = sqrt(-1 / alpha)
+        x = copysign(q * log(1 + abs(dt) * rm / q ** 3), dt)
+    bas, haut = -inf, inf   # le temps croît toujours avec x : on sait de quel côté est la réponse
+    for _ in range(200):   # Newton sur l'anomalie universelle, ramené entre ces bornes quand il s'emballe
         z = alpha * x * x
         c, s = _stumpff(z)
         f = r0 * vr / rm * x * x * c + (1 - alpha * r0) * x ** 3 * s + r0 * x - rm * dt
         d = r0 * vr / rm * x * (1 - z * s) + (1 - alpha * r0) * x * x * c + r0
-        pas = f / d
-        x -= pas
+        bas, haut = (x, haut) if f < 0 else (bas, x)
+        suivant = x - f / d
+        if not bas < suivant < haut and f:
+            suivant = (bas + haut) / 2 if isfinite(bas + haut) else suivant
+        pas = x - suivant
+        x = suivant
         if abs(pas) < 1e-11 * abs(x):
             break
     z = alpha * x * x
@@ -155,6 +163,24 @@ def prevoir(p, v, port, vport, reste, a, n=12):
     return r
 
 
+DEMI_TOUR = -0.5   # cosinus : au-delà de 120 degrés à parcourir, on ne corrige pas encore l'inclinaison
+
+
+def _dans_le_plan(p, v, but):
+    """(place à viser, inclinaison remise à plus tard, en radians).
+
+    Vers l'autre côté du Soleil, un écart de deux degrés entre les orbites obligerait à partir presque à la verticale. On vise
+    donc d'abord sans quitter son plan. Une fois moins loin, viser la vraie place corrige l'inclinaison pour bien moins cher.
+    """
+    n = cross(p, v)
+    if dot(p, but) > DEMI_TOUR * norme(p) * norme(but) or not norme(n):
+        return but, 0.0
+    n = mul(n, 1 / norme(n))
+    haut = dot(but, n)
+    plat = sub(but, mul(n, haut))
+    return mul(plat, norme(but) / norme(plat)), abs(haut) / norme(but)
+
+
 def _resoudre(p, v, port, vport, reste, a, sens):
     """sens : normale du plan de vol, ou None pour prendre toujours l'arc le plus court."""
     un = deux = 0.0
@@ -164,11 +190,12 @@ def _resoudre(p, v, port, vport, reste, a, sens):
         vol = reste - (un + deux) / 2
         p1, v1 = propager(p, v, un / 2)
         p2, v2 = propager(port, vport, -deux / 2)
-        x = joindre(p1, p2, vol, sens or cross(p1, p2))
+        but, penche = _dans_le_plan(p1, v1, p2)
+        x = joindre(p1, but, vol, sens or cross(p1, but))
         if x is None:
             return inf, inf, dv
         dv, fin = sub(x[0], v1), sub(v2, x[1])
-        u, d = norme(dv) / a, norme(fin) / a
+        u, d = norme(dv) / a, (norme(fin) + penche * norme(x[1])) / a
         if abs(u - un) + abs(d - deux) < 1.0 + 1e-4 * (u + d):
             return (u, d, dv) if u + d <= reste else (inf, inf, dv)
         # Pousser plus longtemps raccourcit l'erre, donc change la vitesse qu'il faut prendre. En ligne droite, on sait de

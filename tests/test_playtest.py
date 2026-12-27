@@ -135,10 +135,10 @@ class Accueil(unittest.TestCase):
     def test_l_officier_de_navigation_recommande_sans_imposer(self):
         j = Jeu(graine="parole")
         officiers(j.c)
-        e = j.etat()
-        self.assertIn("recommande", e["port"]["recommandation"])
-        self.assertTrue(e["port"]["auto"])
-        self.assertEqual(j.c.plan(j.c.mission_suivante())["allure"], "longue_derive")
+        self.assertTrue(j.etat()["port"]["auto"])
+        self.assertEqual(j.c.plan(j.c.mission_suivante())["allure"], "rapide")   # au débit de base, la Lune serait à trois mois
+        j.c.voler("ionique", "longue_derive")
+        self.assertIn("recommande", j.etat()["port"]["recommandation"])
         texte = executer(j.c, "vol")[1]
         self.assertIn("recommande", texte)
         self.assertIn("longue", texte.lower())
@@ -156,7 +156,7 @@ class Accueil(unittest.TestCase):
         e = j.agir({"type": "partie", "faire": "scenario", "scenario": "suite", "graine": "parole"})
         self.assertEqual(e["lieu"], "Lune")
         self.assertFalse(e["en_route"])
-        self.assertEqual(e["credits"], 1700)   # deux semaines sans quarts réglés : des pièces à racheter
+        self.assertEqual(e["credits"], 1600)   # un mois sans quarts réglés : des pièces à racheter
         self.assertTrue(e["bilan"])
         self.assertEqual(e["bilan"]["actes"], 1)
         self.assertNotIn("0 m/s", "\n".join(t for _, t in j.c.journal))   # amarré, on finit son travail : on ne « passe » plus devant le port

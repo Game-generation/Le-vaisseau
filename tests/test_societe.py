@@ -62,7 +62,7 @@ class Catalogue(unittest.TestCase):
 
     def test_distances(self):
         d = [distance("Terre", "Mars", k) for k in range(60)]
-        self.assertTrue(0.5 < min(d) < 0.7 and 2.3 < max(d) < 2.6)
+        self.assertTrue(0.37 < min(d) < 0.7 and 2.3 < max(d) < 2.69)   # les vraies orbites, selon l'opposition
         self.assertAlmostEqual(minutes(distance("Terre", "Lune", 3)) * 60, 1.3, places=1)
         self.assertTrue(1 < jours(distance("Terre", "Lune", 3)) < 2)
 

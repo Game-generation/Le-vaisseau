@@ -118,18 +118,18 @@ class Vaisseau:
                 file.extend(autour(c))
         v = cls({}, *C.GRADES[0]["cale"])
         v.etages, v.axe = C.GRADES[0]["etages"], list(TOUR)
-        # La coque, les portes et les échelles sont en acier ; les planchers et les cloisons, plus légers, en aluminium.
-        leger = ("pont", "cloison", "radiateur")
+        # Chaque tonne retarde l'arrivée : tout est en aluminium, sauf ce qui chauffe et ce qui pousse.
+        materiau = lambda k: "acier" if "aluminium" not in C.TUILES[k]["materiaux"] or k in C.ACIER_DEPART else "aluminium"
         for c, type_ in cases.items():
             if c in dehors and type_ == "pont":
                 continue
             t = C.TUILES[type_]
             if t["couche"] == "structure":
-                v.placer(c, type_, "aluminium" if type_ in leger else "acier")
+                v.placer(c, type_, materiau(type_))
             else:
                 if t["lieu"] == "interieur":
                     v.placer(c, "pont", "aluminium")
-                v.placer(c, type_, "aluminium" if type_ in leger else "acier")
+                v.placer(c, type_, materiau(type_))
         return v
 
     def copie(self):

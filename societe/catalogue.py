@@ -1,4 +1,4 @@
-"""Qui occupe le système solaire en 2155, ce que l'on y produit et ce qui y manque.
+"""Qui occupe le système solaire au départ, ce que l'on y produit et ce qui y manque.
 
 La table donne les organisations écrites à la main. Chaque partie en garde une partie, en invente d'autres
 (voir inventer), et le monde en fait naître ou disparaître : on lit donc org(s, id) et au(s, lieu).
@@ -8,21 +8,20 @@ des technologies : une découverte qui donne raison à un camp renforce donc ses
 
 from dataclasses import dataclass
 from functools import lru_cache
-from math import cos, dist, pi, radians, sin, sqrt
+from math import dist, sqrt
 from unicodedata import combining, normalize
 
 from technologies.catalogue import CAMPS
 
-# Lieu : (rayon de l'orbite en unités astronomiques, période en années, position en 2145 en tours, habitants en millions).
-LIEUX = {
-    "Terre": (1.0, 1.0, 0.0, 9800), "Lune": (1.0, 1.0, 0.0, 3), "Vénus": (0.72, 0.62, 0.3, 0.4),
-    "Mars": (1.52, 1.88, 0.6, 12), "Ceinture": (2.77, 4.6, 0.15, 1.5), "Confins": (5.2, 11.9, 0.45, 0.05),
-}
+from .ephemerides import place as _place
+
+# Lieu : (distance moyenne au Soleil en unités astronomiques, habitants en millions).
+LIEUX = {"Terre": (1.0, 9800), "Lune": (1.0, 3), "Vénus": (0.72, 0.4), "Mars": (1.52, 12), "Ceinture": (2.77, 1.5), "Confins": (5.2, 0.05)}
+ASTRES = {"Terre": "terre", "Lune": "terre", "Vénus": "venus", "Mars": "mars", "Ceinture": "ceres", "Confins": "jupiter"}  # l'astre dont le lieu suit l'orbite
 FACTION = {"Terre": "ONU", "Lune": "Lune", "Vénus": "Vénus", "Mars": "Mars", "Ceinture": "Ceinture"}  # les Confins n'en ont pas
 OU = {"Terre": "sur Terre", "Lune": "sur la Lune", "Vénus": "sur Vénus", "Mars": "sur Mars", "Ceinture": "dans la Ceinture", "Confins": "dans les Confins"}
 DEPUIS = {"Terre": "de la Terre", "Lune": "de la Lune", "Vénus": "de Vénus", "Mars": "de Mars", "Ceinture": "de la Ceinture", "Confins": "des Confins"}
 TERRE_LUNE = 0.00257
-PLANS = {"Vénus": (3.39, 76.7), "Mars": (1.85, 49.6), "Ceinture": (10.59, 80.3), "Confins": (1.30, 100.5)}  # inclinaison de l'orbite sur celle de la Terre, et où elle la croise, en degrés
 UA_M, POUSSEE = 1.496e11, 0.0981  # un centième de la pesanteur terrestre, comme docs/monde.md
 
 
@@ -35,18 +34,9 @@ def distance(a, b, mois):
     return dist(place(a, mois), place(b, mois))
 
 
-def incliner(x, y, i, noeud):
-    """Un point (x, y) du plan de son orbite, remis dans l'espace : plan de l'orbite terrestre, z vers le nord. Angles en radians."""
-    c, s = cos(noeud), sin(noeud)
-    u, v = x * c + y * s, y * c - x * s  # depuis la ligne où les deux plans se croisent
-    return u * c - v * cos(i) * s, u * s + v * cos(i) * c, v * sin(i)
-
-
 def place(lieu, mois):
-    """(x, y, z) d'un lieu sur son orbite ronde, le Soleil en (0, 0, 0)."""
-    a, ans, phase, _ = LIEUX[lieu]
-    t = 2 * pi * (phase + mois / 12 / ans)
-    return incliner(a * cos(t), a * sin(t), *map(radians, PLANS.get(lieu, (0, 0))))
+    """(x, y, z) d'un lieu, le Soleil en (0, 0, 0) : la vraie place de son astre ce jour-là."""
+    return _place(ASTRES[lieu], mois)
 
 
 def minutes(ua):

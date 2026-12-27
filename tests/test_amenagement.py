@@ -42,7 +42,7 @@ class Amenagements(unittest.TestCase):
     def test_la_place_manque_et_l_argent_aussi(self):
         c = riche()
         with self.assertRaises(Interdit):
-            AME.installer(c, "salle_cuves")  # inconnue en 2155
+            AME.installer(c, "salle_cuves")  # inconnue au départ
         c.vaisseau.amenagements = [k for k, o in OBJETS.items() if o.type == "salle" and k != "garde_manger"][:AME.places(c.vaisseau)[1]]
         self.assertIn("place", AME.refus(c, "garde_manger"))
         c.vaisseau.amenagements, c.credits = [], 1

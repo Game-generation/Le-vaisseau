@@ -129,7 +129,7 @@ def armes_du_bord(d, titres=()):
     soute = MU.charge(d.get("vie"), int(note.get("missiles", 0))) or voulu["soute"]
     masse = sum(1 for _ in v["tuiles"])
     siens = MI.propres(d, sues, titres)
-    poussee = 20 * n.get("moteur", 0) + 34 * n.get("moteur_plasma", 0)
+    poussee = sum(TUILES[k]["poussee"] * n.get(k, 0) for k in ("moteur", "moteur_plasma"))
     return {"tubes": tubes + affuts, "orientables": affuts, "montures": choisir_tourelles(tourelles, sues, titres, voulu["tourelles"]), "soute": soute, "sues": sorted(sues), "titres": sorted(titres), "canaux": 2 + 2 * n.get("antimissile", 0) + n.get("capteur", 0) // 2,
             "rapprochee": n.get("antimissile", 0), "charges": [k for k in MISSILES if permis(k, sues, titres) or k in siens],
             "acc": d.get("acceleration") or poussee / max(1, 5 * masse), "vision": equipement(sues, n.get("capteur", 0)), "tolere": d.get("tolere", 34), "translation": d.get("translation", 0),

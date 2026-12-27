@@ -25,16 +25,16 @@ class Navigation3D:
     def _ephemerides(self):
         # Les astres et les ports publics ne nécessitent pas la génération
         # de toute la société. Les habitats connus viennent du monde réel.
-        return self.societe if self.societe is not None else {"graine":self.graine,"habitats":{}}
+        return self.societe if self.societe is not None else {"graine":self.graine,"habitats":{},"debut":H.MOIS_DE_DEPART}
 
     def position_port(self,port,secondes=None):
         t=self.sim.vol.temps if secondes is None else secondes
-        mois=R.mois_du_jour(1+t/86400)
+        mois=R.mois_du_jour(self._ephemerides(), 1+t/86400)
         return mul(R.position(self._ephemerides(),port,mois),UA)
 
     def vitesse_port(self,port,secondes=None):
         t=self.sim.vol.temps if secondes is None else secondes
-        mois=R.mois_du_jour(1+t/86400)
+        mois=R.mois_du_jour(self._ephemerides(), 1+t/86400)
         return mul(R.vitesse(self._ephemerides(),port,mois),UA/(H.MOIS*86400))
 
     def placer_a_quai(self):

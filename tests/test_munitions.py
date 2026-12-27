@@ -29,7 +29,7 @@ class Plan(unittest.TestCase):
     def test_le_depart_porte_ses_armes_et_leurs_postes(self):
         v = Vaisseau.depart()
         n = {k: v.nombre(k) for k in ("lance_missiles", "arme", "lance_leurres", "magasin_munitions", "hangar", "poste_tir", "poste_drones")}
-        self.assertEqual(n, {"lance_missiles": 2, "arme": 1, "lance_leurres": 1, "magasin_munitions": 1, "hangar": 1, "poste_tir": 2, "poste_drones": 1})
+        self.assertEqual(n, {"lance_missiles": 2, "arme": 1, "lance_leurres": 2, "magasin_munitions": 1, "hangar": 1, "poste_tir": 2, "poste_drones": 1})
         bord = armes_du_bord(Carriere(3).exporter())
         self.assertEqual((bord["tubes"], bord["montures"]), (6, ["canon_court"]))
 
@@ -63,7 +63,7 @@ class Commander(unittest.TestCase):
             c.choisir(0)
         B3.ouvrir(c)
         b = Combat3D(PartieHybride(c), "chasseur")
-        self.assertEqual((b.pointage, len(b.tubes), len(b.montures), b.drones, b.stocks["leurres"]), (1000, 6, 1, 2, 4))
+        self.assertEqual((b.pointage, len(b.tubes), len(b.montures), b.drones, b.stocks["leurres"]), (1000, 6, 1, 2, 8))
         for m in b.sim.machines.values():
             if m.objet.type == "poste_tir":
                 m.objet.etat = 0
@@ -80,7 +80,7 @@ class Commander(unittest.TestCase):
 class Reserve(unittest.TestCase):
     def test_au_depart_les_tubes_sont_pleins_et_la_soute_attend(self):
         v = {g["cle"]: (g["reste"], g["places"]) for g in MU.vue(Carriere(3))["genres"]}
-        self.assertEqual(v, {"missiles": (24, 36), "antimissiles": (12, 12), "leurres": (4, 8)})
+        self.assertEqual(v, {"missiles": (24, 36), "antimissiles": (12, 12), "leurres": (8, 12)})
 
     def test_ce_qui_est_tire_manque_puis_se_rachete(self):
         c = Carriere(3)

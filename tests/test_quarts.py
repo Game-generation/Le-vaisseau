@@ -197,6 +197,25 @@ class Voyager(unittest.TestCase):
             Q.avancer(c, 500)
         self.assertEqual(json.dumps(a.exporter(), sort_keys=True), json.dumps(b.exporter(), sort_keys=True))
 
+    def test_une_partie_d_avant_les_vraies_places_arrive_a_bon_port(self):
+        """Elle garde sa date de janvier 2155 ; son vaisseau en route finit d'accoster, au lieu de viser une planète qui n'est plus là."""
+        c = neuve()
+        c.partir()
+        Q.avancer(c, 600, Q.PAS_MAX)
+        d = json.loads(json.dumps(c.exporter()))
+        del d["societe"]["debut"], d["savoir"]["debut"]
+        d["monde"]["mois"] = 120
+        v = Carriere.importer(d)
+        self.assertEqual((v.annee(), v.mois(v.jour), int(v.bord.monde.annee)), (2155, 120, 2155))
+        Q.avancer(v, 60)
+        encore = Carriere.importer(json.loads(json.dumps(v.exporter())))
+        self.assertEqual((encore.annee(), encore.vie["solaire"]["position"]), (2155, v.vie["solaire"]["position"]))   # on ne le déplace qu'une fois
+        for _ in range(8 * 24):
+            Q.avancer(v, 60, Q.PAS_MAX)
+            if v.etape():
+                break
+        self.assertTrue(v.etape())   # au quai de la Lune, on décide
+
     def test_par_pas_ou_minute_par_minute_le_travail_est_le_meme(self):
         def faire(pas):
             c = neuve()

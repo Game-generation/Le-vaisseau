@@ -370,7 +370,7 @@ def _bouts(c, mission):
 def _route(c, bouts, essais):
     """Distances de chaque tronçon, en partant aujourd'hui. essais : (ua, jours) d'un premier calcul, ou None ; la durée varie comme la racine de la distance.
     Le vaisseau garde la vitesse du monde qu'il quitte et prend celle du monde qu'il rejoint : la distance qui compte est celle de mi-parcours."""
-    quand, r = O.mois_du_jour(c.jour), []
+    quand, r = O.mois_du_jour(c.societe, c.jour), []
     for a, b, x in zip(bouts, bouts[1:], essais):
         if x:
             ua, mois = x[0], x[1] / H.MOIS
@@ -394,11 +394,22 @@ def _transferts(c, mission, a, y, m, vivres, tolere, ici=None, debit=1, lance=(0
     from .bord3d import PLEIN, _port
     p, v, jour = ici or (*_port(c, mission["de"], c.jour), c.jour)
     # Au port, la page et les missions reposent cent fois la même question.
-    cle = None if ici else (c.graine, mission["de"], mission["vers"], jour, round(a, 6), round(m, 1), y["ejection"], y["duree"], round(y["tonnes"], 1), vivres, debit, lance, *(round(tolere(h), 4) for h in (1, 30, 300, 3000)))
+    cle = None if ici else (*(round(x, 3) for x in (*p, *v, *_port(c, mission["vers"], jour)[0])), mission["de"], mission["vers"], jour, round(a, 6), round(m, 1), y["ejection"], y["duree"], round(y["tonnes"], 1), vivres, debit, lance, *(round(tolere(h), 4) for h in (1, 30, 300, 3000)))
     if cle in _DEJA:
         return {k: dict(z) for k, z in _DEJA[cle].items()}
+    besoins = {}
+    def besoin(d):
+        """m/s qu'il faudrait à un moteur sans limite pour ce vol. Un moteur plus faible n'en demande guère moins."""
+        if d not in besoins:
+            port, vport = _port(c, mission["vers"], jour + d)
+            besoins[d] = 1000 * sum(TF.deux_poussees(tuple(p), tuple(v), tuple(port), tuple(vport), d * JOUR, 1000.0)[:2])
+        return besoins[d]
+
     def route(d, k):
         """Le vol en d jours, à ce débit, ou None s'il est impossible."""
+        fort = min(1.7 * a * k * exp(lance[0] / lance[1]), tolere(d * 12))   # au plus, réservoirs presque vides
+        if 0.7 * besoin(d) - lance[0] > fort * d * JOUR:
+            return None   # très loin du compte : inutile de chercher la route
         port, vport = _port(c, mission["vers"], jour + d)
         ejection, brule, tenue, coup = y["ejection"] * 1000 / k, 0.0, min(a * k, tolere(d * 12)), 0.0   # plus on pousse longtemps, moins on supporte
         for _ in range(3):   # le vaisseau s'allège : on compte la poussée à la masse de mi-parcours
@@ -410,22 +421,37 @@ def _transferts(c, mission, a, y, m, vivres, tolere, ici=None, debit=1, lance=(0
             brule = m * exp(-coup / lance[1]) * (1 - exp(-(un + deux) * force / ejection))
         return {"elan": coup, "jours": d, "jours_bord": d, "carburant": brule, "derive": 1 - (un + deux) / JOUR / d, "acceleration": min(a * k, tenue), "vitesse": max(un, deux) * force / LUMIERE, "poussee": max(un, deux) / 3600, "pousse": un / JOUR, "freine": deux / JOUR, "debit": k}
 
-    delais = [0.2 * 1.06 ** i for i in range(int(log(DELAI_MAX / 0.2) / log(1.06)) + 1)]
-    r = [z for d in delais if (z := route(d, 1.0))]
+    delais = [0.2 * 1.06 ** i for i in range(int(log(max(DELAI_MAX, 1.1 * vivres) / 0.2) / log(1.06)) + 1)]
+    def payable(d, k):
+        """Faux si même un moteur sans limite viderait les réservoirs à ce débit : inutile de chercher la route."""
+        return m * (1 - exp(-max(0.0, 0.7 * besoin(d) - lance[0]) * k / (y["ejection"] * 1000))) <= MARGE * y["tonnes"]
+
+    # Au débit de base d'abord ; si rien ne passe, ou si rien n'est payé par les réservoirs, à puissance égale mais plus fort.
+    r, sobres, k = [], [], 1.0
+    while True:
+        essais = [z for d in delais if (payable(d, k) or not r and k >= debit) and (z := route(d, k))]
+        sobres = [z for z in essais if z["carburant"] <= MARGE * y["tonnes"]]
+        r = essais if sobres or not r else r
+        if sobres or k >= debit:
+            break
+        k = min(debit, k * 1.3)
     if not r:
-        return {}
+        return _retenir(cle, {})
     peser = lambda poids: lambda z: z["jours"] * (1 + poids * (1 - z["derive"]))
-    sobres = [z for z in r if z["carburant"] <= MARGE * y["tonnes"]]
     tenus = [z for z in sobres if z["jours"] <= vivres - 5]
     choix = {"continue": r[0], "derive": min(tenus or sobres or r, key=peser(2)), "longue_derive": min(tenus or sobres or r, key=peser(5))}
     if sobres and sobres[0] is not r[0]:
         choix["reserves"] = sobres[0]
-    vite, k = (sobres or r)[0], 1.0
+    vite, k = (sobres or r)[0], k if sobres else debit
     while k < debit:
         k = min(debit, k * 1.3)
-        vite = next((z for d in delais if d < vite["jours"] and (z := route(d, k)) and z["carburant"] <= MARGE * y["tonnes"]), vite)
+        vite = next((z for d in delais if d < vite["jours"] and payable(d, k) and (z := route(d, k)) and z["carburant"] <= MARGE * y["tonnes"]), vite)
     if vite["debit"] > 1:
         choix["rapide"] = vite
+    return _retenir(cle, choix)
+
+
+def _retenir(cle, choix):
     if cle:
         if len(_DEJA) >= 200:
             _DEJA.clear()
@@ -434,7 +460,7 @@ def _transferts(c, mission, a, y, m, vivres, tolere, ici=None, debit=1, lance=(0
 
 
 _DEJA = {}          # trajets au départ d'un port, déjà calculés
-DELAI_MAX = 400    # jours : au-delà, on ne cherche plus
+DELAI_MAX = 800    # jours : on cherche au moins jusque-là, et aussi loin que vont les vivres
 
 
 def plans(c, mission, appoint=None):
@@ -481,8 +507,11 @@ def plans(c, mission, appoint=None):
             if not all(vols) or allure == "reserves" and not any(z["derive"] for z in vols):
                 continue  # rien à brûler, ou assez pour pousser tout le long : c'est la poussée continue
             manque = [_refus(c, mission, x, allure, max(z["vitesse"] for z in vols))]
+            if orbites == {} and allure in ("continue", "derive", "longue_derive", "reserves"):
+                manque.append("aucune route à cette date, avec cette poussée")   # la ligne droite ne vaut que comme ordre de grandeur
             pousse = max(vols[0]["acceleration"], fusion["poussee"] / m)  # on quitte le port avec le plus fort des deux
-            sortie, entree = manoeuvre(mission.get("de", c.lieu), pousse), manoeuvre(mission.get("vers", c.lieu), pousse)
+            # Une vraie orbite part d'une station haute, au bord du puits de la planète, et y arrive : c'est ce que le vol fait. Il ne reste que l'accostage.
+            sortie, entree = (ACCOSTAGE / 24, ACCOSTAGE / 24) if vrai else (manoeuvre(mission.get("de", c.lieu), pousse), manoeuvre(mission.get("vers", c.lieu), pousse))
             # Un bon navigateur gagne un peu sur la route, mais pas sur la date où le port sera là.
             jours, bord = (max(1, round(sum(z[q] for z in vols) * (1 if vrai else pilote) + sortie + entree)) * fois for q in ("jours", "jours_bord"))
             brule = sum(z["carburant"] for z in vols) * fois / fourni
@@ -518,7 +547,6 @@ def appoints(c):
     return [k for k in moteurs(c.vaisseau) if PROPULSIONS[k].get("appoint") and ("titre" not in PROPULSIONS[k] or AR.titre(c.societe, "Parole", PROPULSIONS[k]["titre"]))]
 
 
-PATIENCE = 240    # jours : au-delà, on n'économise plus, on se dépêche
 
 
 def plan(c, mission):
@@ -528,10 +556,13 @@ def plan(c, mission):
     voulu = [p for p in tous if (p["moteur"], p["allure"]) == (moteur, allure)]
     # Le moteur de route : la fusion si le vaisseau en a une, sinon le moteur ionique. Le moteur chimique ne sert que d'appoint.
     route = next((k for k in ("fusion", "ionique") if k in {p["moteur"] for p in tous}), None)
-    economes = ("longue_derive", "derive", "continue") if route == "fusion" else ("longue_derive", "reserves", "derive", "continue")
+    economes = ("longue_derive", "derive", "continue") if route == "fusion" else ("longue_derive", "reserves", "derive", "rapide", "continue")
     habitude = economes if c.modele == F.ORIGINE else ("continue",)  # La Parole économise d'abord
-    simple = [p for q in habitude for p in tous if (p["moteur"], p["allure"]) == (route, q) and (q == "continue" or p["jours"] <= PATIENCE)]
-    p = next(iter([*(p for p in [*voulu, *simple, *tous] if not p["refus"]), *voulu, *tous]), None)
+    # Épargner le gaz vaut un trajet plus long, tant qu'il ne triple pas et laisse la moitié des vivres pour la suite.
+    vite = min((p["jours"] for p in tous if p["moteur"] == route and not p["refus"]), default=inf)
+    trop = min(c.autonomie(mission) / 2, 3 * vite)
+    simple = [p for q in habitude for p in tous if (p["moteur"], p["allure"]) == (route, q) and (q in ("continue", "rapide") or p["jours"] <= trop)]
+    p = next(iter([*(p for p in [*voulu, *simple, *tous] if not p["refus"]), *voulu, *(p for p in tous if p["moteur"] == route), *tous]), None)
     if p and appoint in appoints(c) and appoint != p["moteur"] and not p["orbite"]:
         p = _accelere(p, c, appoint, limite(c, mission))
     return p
@@ -812,6 +843,63 @@ def surveiller(c):
     c.noter(f"{PROPULSIONS[plan['moteur']]['nom']} : {perte}. " + (f"On passera devant {m['contenu']['vers']} sans pouvoir s'arrêter, puis il faudra revenir : {retard} jour(s) de plus." if x else f"On dérive. Un remorqueur arrive, dans {retard} jour(s)."))
 
 
-def fenetres(c, de, vers, jours=800, pas=20):
-    """[(jours à attendre, ua)] : la distance entre deux ports selon la date du départ."""
-    return [(j, round(max(PROCHE, O.distance(c.societe, de, vers, O.mois_du_jour(c.jour + j))), 3)) for j in range(0, jours + 1, pas)]
+def prochain_depart(c, mission, jours=800, pas=5):
+    """Dans combien de jours ce vaisseau, chargé comme aujourd'hui, pourra faire ce voyage. 0 : tout de suite. None : pas avant `jours`.
+    Les planètes tournent, et la Lune aussi : une route fermée aujourd'hui peut s'ouvrir dans quelques semaines, ou dans deux ans."""
+    cle = (c.graine, mission["de"], mission["vers"], str(mission.get("troncons")), mission.get("ua"), mission.get("passagers", 0), c.jour, round(masse(c)), round(c.autonomie(mission)))
+    if cle not in _DEPARTS:
+        if len(_DEPARTS) >= 50:
+            _DEPARTS.clear()
+        jour, elans = c.jour, [_elan_de_route(c, k) for k in moteurs(c.vaisseau)]
+        budget, vivres, direct = max(elans, default=0.0), c.autonomie(mission), not mission.get("ua") and not mission.get("troncons") and mission["de"] != mission["vers"]
+        try:
+            for attente in range(0, jours + 1, pas):
+                c.jour = jour + attente
+                if direct and 0.7 * _moindre_elan(c, mission, vivres) > budget:
+                    continue   # très loin du compte : inutile de chercher la route
+                if any(not p["refus"] for p in plans(c, mission)):
+                    break
+            else:
+                attente = None
+        finally:
+            c.jour = jour
+        _DEPARTS[cle] = attente
+    return _DEPARTS[cle]
+
+
+def meilleur_depart(c, mission, jours=800, pas=20):
+    """Dans combien de jours, à peu près, ce trajet demandera le moins d'élan. Sans regarder le vaisseau, donc vite."""
+    if mission.get("ua") or mission.get("troncons") or mission["de"] == mission["vers"]:
+        return None
+    cle = (c.graine, mission["de"], mission["vers"], c.jour, "au mieux")
+    if cle not in _DEPARTS:
+        jour, elans = c.jour, []
+        try:
+            for attente in range(0, jours + 1, pas):
+                c.jour = jour + attente
+                elans.append((_moindre_elan(c, mission, 450), attente))
+        finally:
+            c.jour = jour
+        _DEPARTS[cle] = min(elans)[1]
+    return _DEPARTS[cle]
+
+
+_DEPARTS = {}
+
+
+def _elan_de_route(c, k):
+    """m/s que ce moteur peut donner avec tout ce qu'il y a dans ses réservoirs. inf s'il n'en a pas besoin."""
+    y, m = caracteristiques(c, k), masse(c)
+    return y["ejection"] * 1000 * log(m / (m - min(MARGE * y["tonnes"], 0.95 * m))) if y["carburant"] and k not in SANS_PORT else inf
+
+
+def _moindre_elan(c, mission, vivres):
+    """m/s qu'il faudrait au moins, à un moteur sans limite, pour partir aujourd'hui et arriver avant la fin des vivres."""
+    from .bord3d import _port
+    p, v = _port(c, mission["de"], c.jour)
+    r, d = inf, 1.0
+    while d < max(2, vivres):
+        port, vport = _port(c, mission["vers"], c.jour + d)
+        r = min(r, 1000 * sum(TF.deux_poussees(tuple(p), tuple(v), tuple(port), tuple(vport), d * JOUR, 1000.0)[:2]))
+        d *= 1.2
+    return r
