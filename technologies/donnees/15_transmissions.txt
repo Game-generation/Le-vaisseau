@@ -22,3 +22,7 @@ interception_optique | Interception de faisceaux | 2 | liaison_laser, detecteurs
 priorite_vitale | Priorité aux messages vitaux | 1 | reseau_differe, droit_espace | Les appels de détresse passent d'abord, les vrais comme les faux [securite+4 leurres+2] | Une règle que chacun détourne un peu [sante+2 verite+1]
 transmission_holographique | Présence à distance | 2 | liaison_laser, realite_immersive | Dîner avec sa famille, avec vingt minutes de retard [moral+7 energie-2] | Des dirigeants partout et nulle part [verite+3]
 silence_radio | Doctrine du silence radio | 0 | | Ne rien dire est aussi une manœuvre [discretion+4 moral-1] | Disparaître reste permis [surveillance-1]
+
+# --- Guidage (tag) : technologies de contrôle à distance des mobiles
+guidage_radio_souverain | Liaison radio à contrôle humain | 2 | ordre_humain, liaison_laser, codes_correcteurs | un humain tient la munition : non piratable, mais il faut un poste [ordre_humain+8 piratage-6 transmission+3] | Le dernier mot reste humain [autorite+4 conflits+1]
+guidage_par_drone | Guidage par drone relais | 3 | drone_relais, antenne_reseau, relais_prives | missile guidé par drone, lui-même guidé par le vaisseau [missiles+8 manoeuvre+5] | Chaînes de commandement [conflits+2]

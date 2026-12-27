@@ -32,7 +32,7 @@ S | sanctuaire_superieur | Enceinte de l'intelligence bornée | superintelligenc
 S | salle_preuves | Cabinet des preuves | reconstruction_scene, +detection_mensonge, +provenance_totale, +detection_synthese | refaire la scène, sans la réinventer [temoignage+12]
 S | tribunal_bord | Salle du tribunal | tribunal_faits, +ia_droit, +arbitrage, +ia_juge_bord | juger loin de tout juge [temoignage+8 appuis+5]
 S | poste_messagers | Bureau des messagers | messagers_physiques, +serment, +secret_source, +double_temoin | ceux qui portent une nouvelle, et la disent [temoignage+6 autorite+4]
-M | table_tactique | Table tactique | ia_tactique, +fusion_donnees, +reseau_sondes, +ia_commandement | tout le combat sur deux mètres [tir+6 capteurs+3] dans=pilotage
+M | table_tactique | Table tactique | ia_tactique, +fusion_donnees, +reseau_sondes, +ia_commandement, +console_precision | tout le combat sur deux mètres [tir+6 capteurs+3] dans=pilotage
 M | navigateur_etoiles | Navigateur à pulsars | navigation_pulsars, +ia_navigation, +atomes_froids | sait où l'on est, sans personne [manoeuvre+3 securite+3] dans=pilotage
 M | conseiller_traites | Conseiller diplomatique | ia_diplomatique, +ia_droit, +ia_explicable | lit les silences d'un ambassadeur [appuis+6 franchise-2] dans=transmissions
 M | boite_ia | Coffret noir de l'IA | ia_boite_noire, +ia_explicable, +journal_scelle | ce qu'elle savait, et quand [franchise+8] dans=chambre_ia
@@ -40,7 +40,7 @@ M | arret_ia | Levier d'arrêt | arret_urgence, +ia_bridee, +logiciel_prouve | u
 M | veilleuse | IA veilleuse | ia_veilleuse, +ia_specialisee | tient le quart de nuit, sans rien décider [fatigue-6 ia+3] dans=pilotage
 M | borne_langage | Interphone naturel | interface_naturelle, +langue_bord | on lui parle comme à quelqu'un [heures-2 moral+1] dans=salle_commune
 M | detecteur_faux | Détecteur de faux | detection_synthese, +marquage_images, +faux_adaptatifs, +verite_statistique, +faux_temoins_parfaits | toujours une année de retard [temoignage+6] dans=transmissions
-M | laser_com | Laser de liaison | liaison_laser, +codes_correcteurs, +emission_furtive | un fil de lumière que l'on n'intercepte pas [transmission+10 discretion+4] dans=transmissions
+M | laser_com | Laser de liaison | liaison_laser, +codes_correcteurs, +emission_furtive, +steganographie | un fil de lumière que l'on n'intercepte pas [transmission+10 discretion+4] dans=transmissions
 M | grande_oreille | Antenne dépliable | grande_antenne, +antenne_reseau, +interception_optique, +ecoute_totale | entend un murmure depuis Jupiter [transmission+12 capteurs+4 discretion-3] dans=transmissions
 M | cadre_holo | Cadre de présence | transmission_holographique, +presence_reelle, +accuse_reception | presque là, et c'est le problème [moral+4 appuis+2] dans=salle_commune
 M | radar_q | Radar quantique | radar_quantique, +capteurs_quantiques, +source_photons | un écho que l'on ne peut pas imiter [capteurs+14] dans=capteur

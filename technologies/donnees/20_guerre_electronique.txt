@@ -27,3 +27,15 @@ discrimination_ia | Tri des leurres par IA | 2 | fusion_donnees, analyse_signaux
 leurres_calibres | Leurres calibrés par ordinateur | 2 | leurres_actifs, analyse_signaux, fusion_donnees | Chaque leurre imite la signature mesurée du vaisseau, le jour même [leurres+13 entretien+2] | Des flottes entières n'existent que sur les écrans [verite+2 conflits+1]
 leurres_algorithmes | Leurres conduits par algorithme | 3 | leurres_calibres, ia_tactique, deception_tactique | Leurres et vaisseau échangent leurs rôles sans jamais se répéter [leurres+18 chaleur+2] | L'art de n'être nulle part devient une école [verite+2 ia+1]
 signature_mouvante | Signature mouvante | 4? | leurres_algorithmes, radiateurs_orientables, metamateriaux | Le vaisseau aussi change de visage : l'IA d'en face n'a plus rien à apprendre [leurres+15 discretion+10 energie-5] | On renonce à compter les vaisseaux des autres [verite+3 conflits+2]
+# --- Propositions système de combat : guerre électronique (paramètres physiques et informationnels)
+brouillage_puissant | Puissance de brouillage | 2 | brouillage_cible, supercondensateurs | brouille plus loin, à puissance égale [brouillage+6 energie+3] | Spectre saturé [conflits+1]
+leurres_haute_fidelite | Fidélité des leurres | 3 | leurres_calibres, champ_mimetique | le leurre reproduit température, écho et rythme [leurres+10 verite+2] | Plus personne ne sait qui est vrai [verite+3]
+usurpation_fine | Usurpation fine | 3 | usurpation_identite, balises_communes | empreinte exacte d'un navire connu [leurres+7 appuis-3] | Les noms de navires ne vaillent plus rien [verite+3]
+attaque_par_sillage | Attaque par le sillage | 2 | detecteur_sillage, spectrometrie_distance | lire la route dans la traînée froide [capteurs+7 manoeuvre-4] | Nulle part où se cacher [conflits+2]
+contre_ia | Contre-mesures anti-IA | 3 | ia_rouge, casse_codes_ia | brouiller une IA de conduite de tir [piratage+10 ia-4] | Les machines hésitent [conflits+3 ia+2]
+honeytoken_avance | Pièges avancés | 2 | piege_numerique, retour_envoyeur | le faux système vole les outils de l'attaquant [piratage+8 temoignage+3] | Espions dont on saisit les clés [verite+2]
+steganographie | Stéganographie | 3 | chiffrement_symetrique, synthese_medias | cacher un ordre dans un message banal [transmission+8 discretion+4] | Le bruit cache le signal [verite+2 surveillance+1]
+zero_trust | Zero trust | 2 | systeme_cloisonne, hygiene_numerique | chaque segment se méfie des autres [piratage+7 masse+2] | Architectures plus sûres [securite+3]
+
+# --- Guidage (tag) : technologies de contrôle à distance des mobiles
+contre_mesures_embarquees | Contre-mesures logicielles embarquées | 3 | logiciel_prouve, mise_a_jour_sure, durcissement | la munition résiste au piratage embarqué [piratage+9 securite+3] | Armes qui se défendent seules [conflits+2 ia+1]

@@ -52,3 +52,34 @@ reseau_tir | Réseau de tir partagé | 3 | tir_surveille, liaison_laser, salve_c
 tete_laser | Laser amorcé par une charge | 3 | charge_fusion, laser_ultraviolet | La bombe éclate au loin, et sa lumière finit le trajet [missiles+16 appuis-12] | L'antimissile arrive toujours trop tard [conflits+5]
 canon_muons | Canon à muons | 4? | source_muons, faisceau_particules/faisceau_neutre | Traverse le bouclier et le blindage, et n'abîme que ce qui est dedans [energie_tir+18 energie-12] | L'épaisseur ne protège plus personne [conflits+4]
 drones_chasseurs_libres | Drones qui choisissent leurs cibles | 3 | decision_machine, drones_affranchis | La défense tire avant qu'on lui demande [tir+12 antimissile+8 securite-8] | Tuer sans que personne l'ait voulu [conflits+6 ia+4]
+# --- Propositions système de combat : les technologies modifient des paramètres physiques
+# (température de la zone thermique, vitesse du souffle, pénétration, conduction...),
+# jamais un pourcentage de dégâts. Les dégâts se calculent depuis les matériaux et la cinétique.
+zone_thermique_large | Zone thermique élargie | 2 | charge_fission, physique_nucleaire | la zone chaude de l'explosion couvre deux fois plus de coque [chaleur+6 energie+4] | Feux de forêt orbitaux [conflits+2 ecologie-2]
+souffle_rapide | Vitesse du souffle | 2 | charge_fusion, physique_nucleaire | le souffle arrive plus vite et pousse plus loin [chaleur+4 securite+3] | Murs qui cèdent plus tôt [conflits+2]
+penetration_kinetique | Pénétration cinétique | 2 | tungstene, metallurgie | la tête garde son énergie plus profondément dans la cible [resistance+5] | Munitions qui percent les abris [conflits+2]
+fragmentation_haute_vitesse | Éclats à haute vitesse | 1 | munitions_fragmentation, metallurgie | les éclats percent plus loin dans la cible [resistance+3] | Débris meurtriers en orbite [conflits+1 ecologie-2]
+temperature_laser | Température du point laser | 2 | laser_combat, optique_puissance | le point focal fond plus profond dans la paroi [chaleur+5 energie_tir+3] | Découpe industrielle [prosperite+2]
+divergence_reduite | Divergence réduite | 2 | miroirs_adaptatifs, lentille_plasma | le faisceau tient sa tache plus loin [energie_tir+5 chaleur+3] | Télémétrie laser longue portée [prosperite+1]
+conduction_emp | Conduction de l'impulsion | 2 | impulsion_electromagnetique, supercondensateurs | l'EMP se propage dans les parois conductrices [brouillage+6 energie-3] | Hôpitaux éteints à distance [conflits+2 sante-1]
+poussee_missiles | Poussée des moteurs de missiles | 2 | ergols_denses, guidage_autonome | accélération accrue, donc élan plus fort à l'impact [missiles+5 energie+3] | Course aux moteurs [conflits+1]
+pression_plasma | Pression du jet plasma | 2 | canon_plasma, controle_plasma | le jet pousse plus fort à bout portant [energie_tir+5 chaleur+4] | Forage minier amélioré [prosperite+2]
+perce_armure | Perce-armure | 3 | blindage_gradue, tungstene, metallurgie | la charge traverse une épaisseur de blindage de plus [resistance+8] | Blindages à jeter [conflits+3]
+etalement_ondes | Étalement des ondes | 2 | micro_ondes, antenne_reseau | les ondes contournent les cloisons métalliques [brouillage+6] | Murs transparents aux ondes [surveillance+2]
+cadence_thermique | Cadence thermique | 2 | recharge_rapide, refroidissement_sacrificiel | tirer plus souvent sans fondre l'arme [energie_tir+6 chaleur+2] | Industries de précision [prosperite+1]
+refroidissement_laser_arme | Refroidissement actif de l'arme | 2 | refroidissement_laser, pompe_magnetocalorique | le laser lourd tient le tir plus longtemps [chaleur+6 energie_tir+3] | Optique industrielle [prosperite+2]
+munitions_percantes | Munitions perforantes | 2 | canon_rail, tungstene | l'obus perce le blindage réactif [resistance+4 tir+3] | Courses aux blindages [conflits+2]
+bouclier_dense | Densité du champ bouclier | 3 | bouclier, supraconducteur_ambiant | champ plus dense pour la même masse [bouclier+8 energie-4 masse+2] | Débris déviés plus tôt [sante+2]
+# --- Propositions système de combat : guidage et capteurs embarqués des munitions et drones
+
+# --- Guidage (tag) : technologies de contrôle à distance des mobiles
+etages_programmes | Séquences d'étages programmées | 3 | guidage_autonome, calculateurs_embarques | plusieurs allumages et manœuvres à heures dites [missiles+7 missiles+3] | Tirs en plusieurs actes [conflits+2]
+autonomie_etendue | Autonomie étendue des munitions | 4 | guidage_autonome, ia_tactique, batteries_solides | la munition tient des heures sans liaison [missiles+9 ia+4 transmission-2] | Essaims qui reviennent [conflits+2 couts-1]
+# --- Chaînes militarisées et améliorations transverses
+laser_militarise | Laser militarisé | 2 | laser_combat, optique_puissance, electrotechnique | le laser industriel devient arme, mêmes optiques [energie_tir+8 chaleur+4 conflits+2] | Découpe de précision [prosperite+2]
+laser_econome | Laser à basse consommation | 2 | laser_combat, thermophotovoltaique, semi_conducteurs_radiodurcis | même puissance, moins de courant [energie_tir+5 energie-5 chaleur+2] | Lasers portables [prosperite+2]
+missiles_militarises | Missiles militarisés | 2 | missiles_chimiques, guidage_autonome, discipline_navale | la munition civile devient arme guidée [missiles+8 tir+4 conflits+2] | Drones livreurs guidés [commerce+1]
+logistique_militaire | Logistique militaire | 1 | discipline_navale, controle_avaries, munitions_atelier | pièces détachées, automatisation, stocks suivie [munitions+6 securite+4 heures-3] | Armées mieux équipées [conflits-1]
+economie_energie | Économie d'énergie des systèmes | 1 | electrotechnique, semi_conducteurs_radiodurcis, calculateurs_embarques | les mêmes pièces demandent moins de courant [energie-8 energie_tir+3 chaleur-2] | Réseau sobre [ecologie+3 prosperite+1]
+maintenance_preventive | Maintenance préventive | 1 | controle_avaries, jumeau_structure, apprentissage_statistique | réparer avant la panne, pas après [entretien+8 securite+3 heures-4] | Moins d'accidents [sante+2]
+formation_equipage | Formation de l'équipage | 1 | compagnonnage, mediation, simulateur_bord | des opérateurs entraînés valent des capteurs meilleurs [tir+5 manoeuvre+4 capteurs+3 moral+3] | Société plus compétente [prosperite+2]
