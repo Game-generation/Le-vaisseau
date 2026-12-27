@@ -145,7 +145,8 @@ class Voyages(unittest.TestCase):
         self.assertIn("ergols", v["chimique", "continue"]["refus"])
         tard = equiper(Carriere(3), "moteur_chimique")
         tard.jour = 200
-        self.assertIn("d'affilée", par(tard)["chimique", "continue"]["refus"])   # la route demande plus d'élan que n'en donnent trente minutes
+        self.assertNotIn("d'affilée", par(tard)["chimique", "continue"]["refus"])   # près d'une planète, la poussée se partage en plusieurs passages
+        self.assertIn("d'affilée", par(tard, {**MARS, "vers": "Ceinture"})["chimique", "continue"]["refus"])   # là-bas, tout se donne d'un coup : plus que trente minutes
         self.assertIn("vivres", v["voile_solaire", "continue"]["refus"])
         self.assertEqual(v["voile_laser", "continue"]["tonnes"], {})
         self.assertIn("vivres", v["voile_laser", "relais"]["refus"])   # 100 GW de lumière ne font que 0,7 kN : F = 2P/c

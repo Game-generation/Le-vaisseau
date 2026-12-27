@@ -1280,6 +1280,8 @@ class Simulation3D:
         for p in self.vol.propulseurs:
             if p.gaz:
                 self.brules[p.source]=self.brules.get(p.source,0.)+dt*p.gaz
+            elif self.brules.get(p.source):   # la durée est celle d'une poussée d'affilée : éteint, le moteur refroidit aussi longtemps qu'il a brûlé
+                self.brules[p.source]=max(0.,self.brules[p.source]-dt)
 
     def _regime_actuel(self,p):
         """Poussée obtenue, rapportée à la fiche au même débit. 1 en croisière."""
