@@ -37,3 +37,8 @@ antimissile_rapide | Réaction antimissile rapide | 2 | antimissile, interceptio
 essaim_defense_dense | Essaim de défense dense | 3 | essaim_garde, microrobotique | plus de robots entre la salve et la coque [antimissile+10 entretien+4] | Nuées de gardes [couts-1]
 survie_modulaire | Survie modulaire | 3 | survivabilite, coque_modulaire | sacrifier un module sauve le reste [securite+10 masse+4] | Équipages qui rentrent [demographie+1]
 
+# --- Bouclier et drones : militarisé puis amélioré (défense = propriété, pas catégorie)
+bouclier_militarise | Bouclier militarisé | 3 | bouclier, controle_plasma, aimants_haute_temperature | le champ déflecteur devient arme défensive active [bouclier+10 bouclier+8 conflits+2] | Débris déviés en masse [sante+2]
+bouclier_econome | Bouclier à basse consommation | 2 | bouclier, supraconducteur_ambiant, supercondensateurs | même champ, moins de courant [bouclier+6 energie-6] | Boucliers de patrouille [ecologie+1]
+drone_militarise | Drone militarisé | 2 | drone_escorte, decision_machine, salve_coordonnee | l'assistant civil devient machine de guerre [antimissile+8 tir+6 securite-4] | Essaims armés [conflits+3 ia+2]
+drone_econome | Drone à basse consommation | 2 | drone_haute_acceleration, batteries_solides, photovoltaique | plus d'autonomie pour moins de courant [autonomie_ergols+6 energie-4] | Nuées durables [ecologie+1]

@@ -706,3 +706,59 @@ Entrées de catalogue ajoutées (format natif, testées par la suite du dépôt)
 - `technologies/donnees/20/21/22` : 38 technologies, toutes comme **paramètres physiques** (zone thermique, vitesse du souffle, pénétration, conduction, divergence, pression, guidage, miniaturisation…) — jamais de pourcentage de dégâts.
 
 Voir aussi la section 13 pour les game changers et la section 17 pour le modèle de dégâts.
+
+---
+
+## 22. Logique de recherche et placement dans l'arbre
+
+### 22.1 La logique : fondamentale → appliquée → militarisée → améliorée
+Toute filière suit la logique de la recherche réelle, itérée sur tous les systèmes :
+```
+fondamentale (physique connue)  ex: radar, laser, fusion
+  -> appliquée (démonstrateur civil)  ex: radar_balayage, laser_combat, optique_puissance
+  -> militarisée (monté pour la guerre, mêmes pièces)  ex: radar_militarise, laser_militarise,
+     missiles_militarises, bouclier_militarise, drone_militarise, brouillage_radar
+  -> améliorée (caractéristiques augmentées, conso réduite)  ex: radar_econome, laser_econome,
+     bouclier_econome, drone_econome, economie_energie, maintenance_preventive
+```
+Un brouilleur radar **est un radar** : mêmes technologies de base (`radar`, `radar_balayage`, `antenne_reseau`), mêmes dimensions (`taille=`, `type=balayage/dirige/large_bande`), autre emploi. **Les défenses ne sont pas une catégorie, ce sont des propriétés** : une pièce peut être à la fois émetteur radar et brouilleur (`brouilleur_omni`, `brouilleur_actif`, `brouilleur_drones` dérivent de `brouillage_radar`). Même logique pour bouclier (défense active), leurres (capteurs), blindage (matériaux).
+
+### 22.2 Règles transverses
+- **Plusieurs technologies par pièce, certaines communes** : chaque équipement exige plusieurs techs (AND), partagées entre équipements voisins (le radar et le brouilleur partagent la moitié de leurs techs).
+- **Tout système a des dimensions et des types** : `taille=`, `type=`, `masse`, `kw` sur tous les capteurs, brouilleurs, armes, boucliers.
+- **L'utilisation demande des pièces à part, ou une automatisation** : un capteur a besoin de sa console (`console_precision`), de courant (`kw`), et d'opérateurs formés (`formation_operateurs`, `formation_equipage`).
+- **Des techs réduisent la dépendance en électricité** (`economie_energie`, `*_econome`) ; d'autres augmentent la précision **de la console qui contrôle** (`console_precision`) ou **de l'entraînement des hommes** (`formation_operateurs`) — pas seulement du capteur.
+- Les techs ne rendent pas tout mauvais : elles ont des effets monde négatifs raisonnables (`conflits+2`, `ecologie-1`…).
+
+### 22.3 Placement proposé des nouvelles technologies dans l'arbre
+| Technologie | Palier proposé | Parents proposés (dans l'arbre) | Branche |
+|---|---|---|---|
+| `brouillage_radar` | 2 | radar_balayage, antenne_reseau, analyse_signaux | guerre_electronique |
+| `radar_econome` | 2 | radar, semi_conducteurs_radiodurcis, electrotechnique | capteurs |
+| `radar_militarise` | 3 | radar_balayage, antenne_reseau, traitement_signal | capteurs |
+| `traitement_signal_avance` | 2 | traitement_signal, apprentissage_statistique, calculateurs_embarques | capteurs |
+| `console_precision` | 1 | calculateurs_embarques, interface_naturelle, fusion_donnees | capteurs |
+| `formation_operateurs` | 1 | compagnonnage, mediation, simulateur_bord | capteurs |
+| `guidage_radio_souverain` | 2 | ordre_humain, liaison_laser, codes_correcteurs | transmissions |
+| `guidage_par_drone` | 3 | drone_relais, antenne_reseau, relais_prives | transmissions |
+| `centrale_inertielle` | 3 | ia_navigation, atomes_froids, volants_inertie | propulsion |
+| `contre_mesures_embarquees` | 3 | logiciel_prouve, mise_a_jour_sure, durcissement | guerre_electronique |
+| `capteurs_miniatures` | 3 | capteurs_quantiques, detecteurs_quantiques, films_minces | capteurs |
+| `etages_programmes` | 3 | guidage_autonome, calculateurs_embarques | armement |
+| `autonomie_etendue` | 4 | guidage_autonome, ia_tactique, batteries_solides | armement |
+| `laser_militarise` | 2 | laser_combat, optique_puissance, electrotechnique | armement |
+| `laser_econome` | 2 | laser_combat, thermophotovoltaique, semi_conducteurs_radiodurcis | armement |
+| `missiles_militarises` | 2 | missiles_chimiques, guidage_autonome, discipline_navale | armement |
+| `logistique_militaire` | 1 | discipline_navale, controle_avaries, munitions_atelier | armement |
+| `economie_energie` | 1 | electrotechnique, semi_conducteurs_radiodurcis, calculateurs_embarques | armement |
+| `maintenance_preventive` | 1 | controle_avaries, jumeau_structure, apprentissage_statistique | armement |
+| `formation_equipage` | 1 | compagnonnage, mediation, simulateur_bord | armement |
+| `zone_thermique_large`, `souffle_rapide`, `penetration_kinetique`, … (14 paramètres physiques) | 1–3 | leurs bases (charge_fission, tungstene, laser_combat…) | armement |
+| `bouclier_militarise` | 3 | bouclier, controle_plasma, aimants_haute_temperature | defense |
+| `bouclier_econome` | 2 | bouclier, supraconducteur_ambiant, supercondensateurs | defense |
+| `drone_militarise` | 2 | drone_escorte, decision_machine, salve_coordonnee | defense |
+| `drone_econome` | 2 | drone_haute_acceleration, batteries_solides, photovoltaique | defense |
+| `blindage_epais`, `repartition_blindage`, `conduction_isolante`, `surtension_absorbee`, `feu_controle`, `recuperation_chaleur`, `antimissile_rapide`, `essaim_defense_dense`, `survie_modulaire` | 1–3 | leurs bases (metallurgie, durcissement, controle_avaries…) | defense |
+| `brouillage_puissant`, `leurres_haute_fidelite`, `usurpation_fine`, `attaque_par_sillage`, `contre_ia`, `honeytoken_avance`, `steganographie`, `zero_trust` | 2–3 | leurs bases (brouillage_cible, leurres_calibres, piege_numerique…) | guerre_electronique |
+
+Le placement réel est tiré par la graine de la partie (prérequis tranchés, impasses, détours) : cette table est la **position proposée** (palier + parents), pas un ordre imposé.

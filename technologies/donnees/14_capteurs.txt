@@ -46,3 +46,10 @@ ecoute_totale | Écoute totale des habitats | 3 | capteurs_quantiques, fusion_do
 
 # --- Guidage (tag) : technologies de contrôle à distance des mobiles
 capteurs_miniatures | Miniaturisation des capteurs embarqués | 3 | capteurs_quantiques, detecteurs_quantiques, films_minces | même précision dans un nez deux fois plus petit [capteurs+10 masse-4 missiles+4 couts_pieces+2] | Yeux partout [prosperite+2 ia+1]
+# --- Chaîne de recherche réelle : fondamental (radar) -> appliqué -> militarisé -> amélioré
+radar_militarise | Radar militarisé | 3 | radar_balayage, antenne_reseau, traitement_signal | le même émetteur, monté pour la guerre [capteurs+8 brouillage+6 conflits+2] | Surveillances de masse [surveillance+3]
+radar_econome | Radar à basse consommation | 2 | radar, semi_conducteurs_radiodurcis, electrotechnique | même portée, moitié de courant [capteurs+4 energie-6] | Capteurs sobres [ecologie+2]
+brouillage_radar | Brouillage dérivé du radar | 2 | radar_balayage, antenne_reseau, analyse_signaux | un brouilleur EST un radar militarisé : mêmes techs, même taille, autre emploi [brouillage+10 capteurs+4] | Le même émetteur, deux usages [conflits+2]
+traitement_signal_avance | Traitement du signal avancé | 2 | traitement_signal, apprentissage_statistique, calculateurs_embarques | meilleure précision sans émetteur plus gros [capteurs+12] | Imagerie médicale meilleure [sante+2]
+console_precision | Console de conduite précise | 1 | calculateurs_embarques, interface_naturelle, fusion_donnees | la précision vient aussi de la console qui contrôle, pas que du capteur [tir+6 capteurs+4] | Interfaces meilleures [prosperite+1]
+formation_operateurs | Formation des opérateurs | 1 | compagnonnage, mediation, simulateur_bord | l'entraînement des hommes augmente la précision réelle du système [capteurs+4 tir+4 moral+2] | Métiers mieux enseignés [prosperite+2]

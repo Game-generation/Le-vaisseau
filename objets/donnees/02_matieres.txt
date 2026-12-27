@@ -26,7 +26,7 @@ M | scanner_pieces | Scanner de pièces | controle_sans_contact, +pieces_certifi
 M | extrudeuse_basalte | Fileuse de basalte | basalte, +composite, +nanotubes | des fibres avec du caillou [couts_pieces-4] dans=atelier
 M | nid_reparateurs | Nid de réparateurs | essaim_reparation, +autoreplication_limitee, +assemblage_essaim | mille mains sur la coque [heures-15 entretien-10] dans=atelier
 M | cuve_mycelium | Bac à mycélium | mycomateriaux | des cloisons qui poussent [couts_pieces-3 moral+1] dans=serre
-M | jumeau_coque | Jumeau de structure | jumeau_structure, +memoire_coque, +conception_materiaux | la coque dit où elle va céder [entretien-6 securite+4] dans=pilotage
+M | jumeau_coque | Jumeau de structure | jumeau_structure, +memoire_coque, +conception_materiaux, +maintenance_preventive | la coque dit où elle va céder [entretien-6 securite+4] dans=pilotage
 M | portes_savantes | Portes à fermeture autonome | portes_intelligentes, +memoire_coque | se ferment avant l'alarme [securite+5] dans=porte
 M | isolateurs | Isolateurs de vibrations | controle_vibrations, +mousse_metallique | un laser qui ne tremble pas [tir+5 fatigue-2] dans=citadelle_bord
 M | panneaux_aerogel | Panneaux d'aérogel | aerogel, +polyethylene | isolent du froid et un peu des rayons [radiation+4 chaleur-2] dans=citadelle_bord
