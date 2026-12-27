@@ -168,6 +168,7 @@ class Combat3D(Bataille):
             self._morts_combat = []
             self._reste_sante = 0
             self._impacts_portes = 0
+            B3.suivre_vol(carriere, 0.0)              # la coque prend sa place dans le système avant que l'on compte les distances
         self.origine=s.vol.position;self.temps_origine=s.vol.temps
         self.ex=unit(qrot(s.vol.attitude,s.plan.axe))
         ref=(0,0,1) if abs(self.ex[2])<.9 else (0,1,0)

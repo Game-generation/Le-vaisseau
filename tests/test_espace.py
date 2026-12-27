@@ -387,6 +387,7 @@ class Drones(unittest.TestCase):
         """Donne à tous ses drones un moteur de g."""
         patch.object(type(b.flotte[0].drone()), "acceleration", g).start()
         self.addCleanup(patch.stopall)
+        b._recompter()                      # un drone n'est relu que lorsqu'il change
         b.ordres["drones"] = "eclairage"
 
     def test_leur_ia_s_arrete_avant_la_casse(self):

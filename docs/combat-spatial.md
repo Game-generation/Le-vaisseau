@@ -1,6 +1,6 @@
 # Combat spatial : capteurs, suivi, contre-mesures, élan
 
-Code : `vaisseau/veille.py` (les appareils et la solution de tir), `vaisseau/regards.py` (le contact perdu, les leurres), `vaisseau/espace.py` (la bataille), `vaisseau/combat3d.py` (le lien avec la coque). `vaisseau/escadrille.py` (les groupes de drones). Essais : `tests/test_veille.py`, `tests/test_groupes.py`.
+Code : `vaisseau/veille.py` (les appareils et la solution de tir), `vaisseau/regards.py` (le contact perdu, les leurres), `vaisseau/adversaires.py` (plusieurs adversaires, le convoi), `vaisseau/espace.py` (la bataille), `vaisseau/combat3d.py` (le lien avec la coque). `vaisseau/escadrille.py` (les groupes de drones). Essais : `tests/test_veille.py`, `tests/test_groupes.py`.
 
 ## Les appareils
 
@@ -53,14 +53,40 @@ Jusqu'à quatre groupes, A à D. Chacun a sa mission, sa place, son élan et vol
 
 Ce que cela change, sur 24 batailles par cas : contre un chasseur, 1,3 drone de série sur 4 revient, contre aucun avant ; avec deux éclaireurs et deux drones armés, 4,0 sur 4 contre 3,3. Les victoires ne bougent pas de plus de deux batailles.
 
+## Plusieurs adversaires
+
+Une bataille peut en compter huit, notés E à L. Chacun est un vrai vaisseau : sa place, son élan, ses tubes, sa chaleur, ses yeux, ses leurres, et ce qu'il sait de nous. L'adversaire F tire les salves F1, F2.
+
+- **La cible du bord** sert de repère à tout : manœuvre, tubes, tourelles, drones, piratage, appel radio. On la change d'un ordre. Une salve, une tourelle, un groupe de drones ou la manœuvre peuvent aussi avoir la leur.
+- **Une salve en vol se réoriente** tant qu'on la guide. Son élan, lui, ne change pas : il faut qu'il lui reste de quoi corriger. Si son but disparaît, elle passe à la cible du bord ; si plus personne ne la guide, elle se détruit.
+- **Ils se parlent.** Ce que l'un voit, les autres l'apprennent, et deux paires d'yeux écartées mesurent mieux notre distance. Détruire l'électronique de l'un le sort du réseau.
+- **Leur défense se recouvre** : chacun tire ses contre-missiles sur ce qui passe à sa portée, même destiné à un voisin.
+- **Un suiveur** est un petit engin sans équipage : un tube, quatre missiles, un canon, 60 tonnes. Un coup au but suffit souvent. Il obéit à son meneur : si celui-ci cède, accepte une trêve ou se fait pirater, les siens coupent leurs feux. Si on le détruit, ils continuent seuls.
+- **Le combat finit avec le dernier.** Un adversaire qui sort laisse les autres se battre ; « percer une ligne » se compte sur les moyens de tous.
+- **L'officier de tir** vise le plus proche, le plus entamé, ou le meneur dont la chute entraîne les autres. Il ne vide pas ses tubes sur un petit engin. Si vous désignez vous-même la cible, il s'y tient. **L'officier de manœuvre** s'écarte de celui dont on passera le plus près, compté en portées de ses armes.
+
+En carrière, chaque force de renfort d'une mission est un suiveur, là où elle ajoutait un tube à l'adversaire. En route, un vaisseau croisé vient accompagné d'autant plus souvent que le monde est tendu : jamais en paix complète, une fois sur quatre avec un second vaisseau en guerre ouverte. Le combat par tableaux, au clavier, garde l'ancienne règle.
+
+**Le convoi** est fait de vrais cargos, à 100 ou 200 km de nous selon la formation. Ils suivent à la mesure de leurs moteurs : manœuvrer fort les laisse derrière. Une salve entière vise un cargo ou le vaisseau, et nos contre-missiles ne couvrent que ce qui passe à leur portée.
+
+Ce que cela change, tout le bord confié à l'IA, 24 batailles par cas, victoires sans capteurs avancés puis avec :
+
+| Contre un chasseur | Seul | Un suiveur | Deux | Trois | Un second chasseur |
+|---|---|---|---|---|---|
+| Techniques de départ | 24 | 22 | 17 | 15 | 8 |
+| Capteurs et leurres avancés des deux côtés | 15 | 9 | 9 | 9 | 4 |
+
+Pour une escorte de quatre cargos, sur 30 batailles : 4,0 cargos arrivent face aux drones seuls, 3,6 avec un suiveur, 2,7 avec deux. Avant, les quatre arrivaient presque toujours. Un duel reste identique à la seconde près : 80 batailles à un adversaire donnent le même journal qu'avant.
+
 ## Ce que cela coûte au calcul
 
-Bataille pure, douze parties, huit drones, douze tubes, jusqu'à 117 missiles en vol : 0,121 ms par seconde simulée, contre 0,114 ms avant. Le tableau envoyé à la page prend 0,54 ms, contre 0,49 ms. Les groupes de drones y ajoutent environ 3 %.
+Bataille pure, douze parties, huit drones, douze tubes, jusqu'à 117 missiles en vol : 0,13 ms par seconde simulée contre un adversaire, 0,21 ms contre sept. Avant, un seul adversaire coûtait 0,15 ms sur la même machine : l'accélération des drones n'est plus recalculée à chaque seconde. Le tableau envoyé à la page prend environ 0,8 ms.
 
 ## Ce qui manque
 
-- L'adversaire « groupe de drones » vole encore d'un bloc : seuls nos drones se séparent.
+- L'adversaire « groupe de drones » vole encore d'un bloc. Ses suiveurs, eux, sont séparés.
 - Un drone construit n'a que 1 à 7 km/s de réserve. Dans la carrière, il agit à quelques centaines de km du bord : il escorte, regarde de côté, ou frappe un ennemi qui passe tout près. Il ne va pas chercher un vaisseau à 20 000 km.
-- Une bataille oppose un vaisseau à un adversaire, avec ses renforts comptés comme des tubes en plus.
+- Nous sommes seuls à nous battre : ni vaisseau allié armé, ni cargo qui se défend. Les adversaires ne coordonnent pas encore l'arrivée de leurs salves.
+- Les tourelles adverses ne visent que nous, jamais les cargos.
 - Les armes ne tirent pas encore sur la batterie : seuls les capteurs en dépendent.
 - Les chiffres (veilleur, solution, brouillage) sont des choix d'équilibre, pas des mesures.

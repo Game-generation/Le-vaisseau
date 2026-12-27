@@ -166,6 +166,7 @@ class Groupe(Mobile):
         self.nom, self.plans, self.nombre, self.profil = nom, plans, nombre, profil      # plans : les drones construits ; sans eux, nombre compte ceux de série
         self.mission = mission                       # celle du premier groupe se lit dans ordres["drones"]
         self.eclaire, self.g, self.amarre = False, 0.0, True
+        self.contre = None                           # l'adversaire qu'on lui a désigné ; None : celui que vise le bord
 
 
 class Escadrille:
@@ -195,6 +196,13 @@ class Escadrille:
     def mission(self, g):
         return self.ordres["drones"] if g is self.groupes[0] else g.mission
 
+    def _cible_de(self, g):
+        return self._de_preference(g.contre)
+
+    def _eclaire_lui(self):
+        """Des éclaireurs regardent-ils celui dont on parle ?"""
+        return self.eclaire and (not self.plusieurs or any(g.eclaire and self._cible_de(g) is self._a for g in self.groupes))
+
     def _affecter(self, g, mission):
         g.mission = mission
         if g is self.groupes[0]:
@@ -221,6 +229,7 @@ class Escadrille:
         self.flotte = sorted((p for g in self.groupes for p in g.plans), key=self.numero)
         self._groupe_de = {id(p): g for g in self.groupes for p in g.plans}
         self._tenues = {id(p): T.tenues(p) for p in self.flotte}
+        self._accelerations = {id(p): p.drone().acceleration for p in self.flotte}      # refaites seulement quand un drone perd quelque chose
         for g in self.groupes:
             if g.plans:
                 g.profil = moyenne([p.drone().profil() for p in g.plans], g.nombre)
@@ -285,7 +294,7 @@ class Escadrille:
             b = next((g for g in self.groupes if g.nom == vers), None)
             if not b:                                  # il part d'où ils étaient, avec leur élan et leur mission
                 b = Groupe(vers, [], 0, a.profil, a.x, a.y, a.vx, a.vy, self.mission(a))
-                b.amarre, b.eclaire = a.amarre, a.eclaire
+                b.amarre, b.eclaire, b.contre = a.amarre, a.eclaire, a.contre
                 self.groupes.append(b)
             if self._construite:
                 a.plans.remove(quoi)
@@ -297,7 +306,7 @@ class Escadrille:
             self._recompter()
 
     def _commander_drones(self, o):
-        """o : "repartir", voir _repartition, et "drones" : une mission pour tous, ou {groupe: mission}."""
+        """o : "repartir", voir _repartition ; "drones" : une mission pour tous, ou {groupe: mission} ; "viser" : {groupe: adversaire, ou None pour suivre le bord}."""
         mouvements = self._repartition(o["repartir"]) if "repartir" in o else []
         noms = {g.nom for g in self.groupes} | {vers for _, _, vers in mouvements}
         missions = o.get("drones", {})
@@ -313,10 +322,18 @@ class Escadrille:
                 raise OrdreInvalide("Vous n'avez plus de drones.")
         if missions and (self.coupee or any(m != "bord" for m in missions.values())) and not self.liaison():
             raise OrdreInvalide("La liaison est coupée : les drones ne vous entendent plus.")
+        viser = o.get("viser", {})
+        if not isinstance(viser, dict) or set(viser) - noms:
+            raise OrdreInvalide("Nos groupes : " + ", ".join(sorted(noms)) + ".")
+        viser = {n: a if a is None else self._adverse(a) for n, a in viser.items()}
+        if viser and self.groupes_dehors() and not self.liaison():
+            raise OrdreInvalide("La liaison est coupée : les drones ne vous entendent plus.")
         self._deplacer(mouvements)
         for g in self.groupes:
             if g.nom in missions:
                 self._affecter(g, missions[g.nom])
+            if g.nom in viser:
+                g.contre = viser[g.nom]
 
     # --- Ce que l'officier des drones, ou l'IA, en ferait ---------------------------------------------------
     def _role(self, g):
@@ -350,6 +367,11 @@ class Escadrille:
             mission = "attaque" if d < 14_000 else mission if mission == "interception" else "bord"
         return mission
 
+    def _distance_de(self, g, d):
+        """La distance de l'adversaire de ce groupe ; d : celle de la cible du bord."""
+        a = self._cible_de(g)
+        return d if a is self.vise else self.nous.distance(a.piste_lui or a.eux)
+
     def _conseiller_drones(self, proche, d):
         o = {}
         if not self.drones or self.intrusion > 700:
@@ -358,7 +380,7 @@ class Escadrille:
             lots = self._groupes_utiles()
             if lots:
                 return {"repartir": lots}, f"drones : {len(lots) + 1} groupes séparés", "Les uns nous couvrent, les autres vont voir."
-            voulu = {g.nom: self._mission_utile(g, proche, d) for g in self.groupes}
+            voulu = {g.nom: self._mission_utile(g, proche, self._distance_de(g, d)) for g in self.groupes}
         o = {g.nom: voulu[g.nom] for g in self.groupes if voulu[g.nom] != self.mission(g)}
         if not o:
             return None
@@ -373,7 +395,8 @@ class Escadrille:
     def _voler_drones(self):
         """Une seconde. Chaque groupe rejoint sa place, à la poussée de son plus lent, en gardant de quoi freiner."""
         for g in list(self.groupes):
-            self._voler_groupe(g, self.mission(g))
+            with self._sur(self._cible_de(g)):
+                self._voler_groupe(g, self.mission(g))
         self.eclaire = any(g.eclaire for g in self.groupes)
         self.g_drones = max(g.g for g in self.groupes)
 
@@ -419,12 +442,15 @@ class Escadrille:
     def _harceler(self):
         """Deux minutes de tirs des drones de série au contact."""
         for g in self.groupes:
-            if self.mission(g) == "attaque" and g.nombre and not self._construite and g.distance(self.eux) < 1500:
-                self._coup_porte(12 * g.nombre * g.profil["attaque"] // 500 * (ECHELLE if self.coupee else self.guidage) // ECHELLE)
+            a = self._cible_de(g)
+            if self.mission(g) == "attaque" and g.nombre and not self._construite and g.distance(a.eux) < 1500:
+                with self._sur(a):
+                    self._coup_porte(12 * g.nombre * g.profil["attaque"] // 500 * (ECHELLE if self.coupee else self.guidage) // ECHELLE)
 
     # --- Ce que les règles de Combat demandent ----------------------------------------------------------------
     def _poids(self, mission):
-        return sum(g.nombre * g.profil[mission] for g in self.groupes if self.mission(g) == mission)
+        """Ceux qui attaquent n'occupent que la défense de celui qu'ils attaquent."""
+        return sum(g.nombre * g.profil[mission] for g in self.groupes if self.mission(g) == mission and (mission != "attaque" or self._cible_de(g) is self._a))
 
     def _en_mission(self, mission):
         return sum(g.nombre for g in self.groupes if self.mission(g) == mission)
@@ -499,7 +525,7 @@ class Escadrille:
         return min(map(self._g_permis, (g or self.groupes[0]).plans)) * 9.81 / 1000 if self.flotte else .06
 
     def _g_permis(self, p):
-        return E.permise(self._tenues[id(p)], p.drone().acceleration, id(p) in self.lances)
+        return E.permise(self._tenues[id(p)], self._accelerations[id(p)], id(p) in self.lances)
 
     def lancer_drone(self, n, oui):
         """Le capitaine ordonne à l'IA d'un drone de dépasser sa limite, ou la lui rend."""
@@ -543,6 +569,7 @@ class Escadrille:
             self._recompter()
         else:
             self._tenues[id(p)] = T.tenues(p)       # abîmée, une pièce tient moins bien
+            self._accelerations[id(p)] = p.drone().acceleration
 
     def _jouer_drones(self, o):
         """Deux minutes de mission : ce que chaque groupe y perd."""
@@ -595,11 +622,16 @@ class Escadrille:
         return id(p),f.get("uid_arme",str(j)+":"+f["id"])
 
     def _drones_combattent(self):
-        if not self._construite or not self.flotte or self.piste_lui:
-            return
+        if self._construite and self.flotte:
+            for a in self.vifs:
+                if not a.piste_lui:
+                    with self._sur(a):
+                        self._drones_sur_lui()
+
+    def _drones_sur_lui(self):
         vues = {}
         for g in self.groupes:
-            if self.mission(g) == "attaque":
+            if self.mission(g) == "attaque" and self._cible_de(g) is self._a:
                 dx, dy, vx, vy = g.vers(self.eux)
                 d = hypot(dx, dy)
                 vues[g.nom] = d, abs(dx * vy - dy * vx) / (d or 1)
@@ -643,6 +675,7 @@ class Escadrille:
         from .espace import Salve
         self._salves_drones = getattr(self, "_salves_drones", 0) + 1
         s = Salve(f"D{self._salves_drones}", "nous", self._groupe_de[id(p)], {missile: 1}, "croisiere", self.chances()["missile"], 1)
+        s.adv = self._a
         self.salves.append(s)
         self._noter(f"{p.nom} tire : {MISSILES[missile]['nom']}.")
 
@@ -650,10 +683,10 @@ class Escadrille:
         return [{"n": self.numero(p), "groupe": self._groupe_de[id(p)].nom, **self._vue_effort(p), "nom": p.nom, "etat": etat(p), "armes": [f["nom"] for f, _ in p.armes()], "mortes": [OBJETS[x["id"]].nom for x in p.pieces if x["etat"] < 300]} for p in self.flotte]
 
     def vue_groupes(self):
-        return [{"nom": g.nom, "nombre": g.nombre, "mission": self.mission(g), "x": g.x, "y": g.y, "g": round(g.g, 1), "loin": round(g.distance(self.nous)), "dehors": not self._au_hangar(g)} for g in self.groupes if g.nombre]
+        return [{"nom": g.nom, "nombre": g.nombre, "mission": self.mission(g), "x": g.x, "y": g.y, "g": round(g.g, 1), "loin": round(g.distance(self.nous)), "dehors": not self._au_hangar(g), "contre": g.contre.id if g.contre and not g.contre.fin else None} for g in self.groupes if g.nombre]
 
     def _vue_effort(self, p):
-        tenues, moteur = self._tenues[id(p)], p.drone().acceleration
+        tenues, moteur = self._tenues[id(p)], self._accelerations[id(p)]
         limite, piece = E.fragile(p, tenues)
         cede = E.menacees(tenues, moteur)
         return {"moteur": round(moteur, 1), "limite": round(limite, 1) if piece else None, "fragile": piece and OBJETS[piece].nom, "lance": id(p) in self.lances, "bride": moteur > limite, "pense": pense(p),

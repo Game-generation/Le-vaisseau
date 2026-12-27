@@ -185,7 +185,8 @@ class Toile(Vues, QGraphicsView):
         return lambda x, y: ((x-(xmin+xmax)/2)*k, (y-(ymin+ymax)/2)*k*(-1 if inverse else 1)), k
 
     def _combat(self, b):
-        points = [(b["nous"], "Nous", "#6fb7ff"), (b["lui"], b["adversaire"], "#ff8566")]
+        points = [(b["nous"], "Nous", "#6fb7ff")] + [(a, a["nom"], "#7d6a66" if a["fin"] else "#ff8566") for a in b["adverses"]]
+        points += [(c, c["id"], "#5b6070" if c["perdu"] else "#c9b98a") for c in b["convoi"]]
         points += [(p, p["id"], "#9fd0ff" if p["camp"] == "nous" else "#ffb09f") for p in b.get("salves", [])]
         pos, k = self._positions(points, inverse=True)
         for p, nom, c in points:
@@ -1157,6 +1158,20 @@ class Fenetre(QMainWindow):
             self._rang(l,[("Valider",lambda p=p:self.combat("valider",id=p["id"])),("Refuser",lambda p=p:self.combat("refuser",id=p["id"]))])
         def select(pup, champ, opts, convert=lambda x:x):
             return lambda:self.choix(champ,[(k,texte(v.get("nom",k) if isinstance(v,dict) else v)) for k,v in opts.items()],lambda k:self.forcer(pup,**{champ:convert(k)}))
+        vifs=[a for a in b["adverses"] if not a["fin"]]
+        def cible(suite,bord=True):
+            return lambda:self.choix("Cible",([(None,"cible du bord")] if bord else [])+[(a["id"],a["nom"]) for a in vifs],suite)
+        if len(b["adverses"])>1:
+            self._label(l,"Adversaires",True)
+            for a in b["adverses"]:
+                self._label(l,f"{a['nom']} · {a['distance']} km · {'hors du combat' if a['fin'] else a['etat']}"+(" · cible du bord" if a["vise"] and not a["fin"] else ""))
+        if len(vifs)>1:
+            self._bouton(l,"Désigner la cible du bord",cible(lambda k:self.forcer("tir",viser=k),False))
+            self._bouton(l,"Manœuvrer par rapport à",cible(lambda k:self.forcer("manoeuvre",**({"de":k} if k else {"mode":b["nous"]["cap"]["mode"]}))))
+            self._bouton(l,"Cible d'une monture",lambda:self.choix("Monture",[(m["id"],m["nom"]) for m in b["montures"]],lambda i:cible(lambda k:self.forcer("tir",monture=i,contre=k))()))
+            for s in b["salves"]:
+                if s["camp"]=="nous" and s["guidee"]:
+                    self._bouton(l,f"Salve {s['id']} vers {s['contre']}, réorienter",cible(lambda k,s=s:self.forcer("tir",salve=s["id"],contre=k),False))
         self._label(l,"Pupitres",True)
         for p in b["pupitres"]:
             self._label(l,f"{p['nom']} · {p['qui']} · {p['mode']}")
@@ -1196,6 +1211,8 @@ class Fenetre(QMainWindow):
         for g in groupes:
             self._label(l,f"Drones, groupe {g['nom']} : {g['nombre']} · {c['drones'][g['mission']]} · "+(f"à {g['loin']} km" if g["dehors"] else "au hangar")+(f" · réserve {g['reserve']} km/s" if "reserve" in g else ""))
             self._bouton(l,f"Mission du groupe {g['nom']}",select("drones","drones",c["drones"],lambda k,g=g:{g["nom"]:k}))
+            if len(vifs)>1:
+                self._bouton(l,f"Cible du groupe {g['nom']}",cible(lambda k,g=g:self.forcer("drones",viser={g["nom"]:k})))
             if not liste and len(groupes)>1:
                 self._bouton(l,f"Nombre de drones du groupe {g['nom']}",lambda g=g:self.entier("Nombre",lambda n:self.forcer("drones",repartir={g["nom"]:n}),g["nombre"],flotte["nombre"]))
         libre=next((n for n in c["groupes"] if n not in [g["nom"] for g in groupes]),None)

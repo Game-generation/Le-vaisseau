@@ -56,7 +56,7 @@ def _passer(combat):
 def _percer(combat):
     if combat.fin in VAINCU:
         return 0.9, False, -8, "La ligne se referme derrière un vaisseau que l'on remorque. Le port reste clos."
-    if combat.fin == "croisement" and combat.ennemi > 500:
+    if combat.fin == "croisement" and combat.restant() > 500:
         return 0.4, False, -2, "Vous passez, et la ligne se referme derrière vous. Personne ne vous suit."
     return 0, True, 5, "Le port se rouvre, et quelqu'un comptera les morts."
 
