@@ -72,3 +72,6 @@ munitions_percantes | Munitions perforantes | 2 | canon_rail, tungstene | l'obus
 bouclier_dense | Densité du champ bouclier | 3 | bouclier, supraconducteur_ambiant | champ plus dense pour la même masse [bouclier+8 energie-4 masse+2] | Débris déviés plus tôt [sante+2]
 # --- Propositions système de combat : guidage et capteurs embarqués des munitions et drones
 
+# --- Guidage (tag) : technologies de contrôle à distance des mobiles
+etages_programmes | Séquences d'étages programmées | 3 | guidage_autonome, calculateurs_embarques | plusieurs allumages et manœuvres à heures dites [missiles+7 missiles+3] | Tirs en plusieurs actes [conflits+2]
+autonomie_etendue | Autonomie étendue des munitions | 4 | guidage_autonome, ia_tactique, batteries_solides | la munition tient des heures sans liaison [missiles+9 ia+4 transmission-2] | Essaims qui reviennent [conflits+2 couts-1]

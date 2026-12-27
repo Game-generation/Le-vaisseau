@@ -119,3 +119,6 @@ ergols_sur_place | Ergols fabriqués sur place | 1 | electrolyse, extraction_gla
 jauge_apesanteur | Jauges sans pesanteur | 1 | propergols, metrologie_fine | Savoir ce qui reste quand le liquide flotte : on ne garde plus de réserve pour l'erreur [reservoir_liquide.tonnes+4 reservoir_hydrogene.tonnes+4 reservoir_gaz.tonnes+4] | Moins de vaisseaux déclarés perdus, réservoirs encore pleins [sante+1]
 aerofreinage | Freinage dans l'atmosphère | 1 | protection_rentree, mecanique_orbitale | L'air de la planète fait le travail du moteur, et la coque le paie [autonomie_ergols+6 entretien+4] | Des traînées de feu à chaque arrivée [couts-1]
 sondes_plasma | Sondes dans le plasma | 2 | controle_plasma, metrologie_fine | On voit l'instabilité venir avant qu'elle ne ronge la tuyère [moteur.duree+8 moteur_plasma.duree+8 moteur_magnetoplasma.duree+8] | Des réacteurs mieux compris, donc mieux partagés [prosperite+1]
+
+# --- Guidage (tag) : technologies de contrôle à distance des mobiles
+centrale_inertielle | Centrale inertielle compacte | 3 | ia_navigation, atomes_froids, volants_inertie | vole sans émettre, insensible au brouillage radio [manoeuvre+8 discretion+6 brouillage-4] | Nulle part où brouiller [conflits+1]

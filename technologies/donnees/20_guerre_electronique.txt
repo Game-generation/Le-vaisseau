@@ -37,12 +37,5 @@ honeytoken_avance | Pièges avancés | 2 | piege_numerique, retour_envoyeur | le
 steganographie | Stéganographie | 3 | chiffrement_symetrique, synthese_medias | cacher un ordre dans un message banal [transmission+8 discretion+4] | Le bruit cache le signal [verite+2 surveillance+1]
 zero_trust | Zero trust | 2 | systeme_cloisonne, hygiene_numerique | chaque segment se méfie des autres [piratage+7 masse+2] | Architectures plus sûres [securite+3]
 
-
-# --- Guidage et capteurs embarqués des munitions et drones (liaisons, donc guerre électronique)
-guidage_radio_souverain | Liaison radio à contrôle humain | 1 | ordre_humain, liaison_laser, codes_correcteurs | un humain tient la munition : non piratable, mais il faut un poste [ordre_humain+8 piratage-6 transmission+3] | Le dernier mot reste humain [autorite+4 conflits+1]
-contre_mesures_embarquees | Contre-mesures logicielles embarquées | 2 | logiciel_prouve, mise_a_jour_sure, durcissement | la munition résiste au piratage embarqué [piratage+9 securite+3] | Armes qui se défendent seules [conflits+2 ia+1]
-centrale_inertielle | Centrale inertielle compacte | 2 | ia_navigation, atomes_froids, volants_inertie | vole sans émettre, insensible au brouillage radio [manoeuvre+8 discretion+6 brouillage-4] | Nulle part où brouiller [conflits+1]
-guidage_par_drone | Guidage par drone relais | 2 | drone_relais, antenne_reseau, relais_prives | missile guidé par drone, lui-même guidé par le vaisseau [missiles+8 manoeuvre+5] | Chaînes de commandement [conflits+2]
-etages_programmes | Séquences d'étages programmées | 2 | guidage_autonome, calculateurs_embarques | plusieurs allumages et manœuvres à heures dites [missiles+7 missiles+3] | Tirs en plusieurs actes [conflits+2]
-capteurs_miniatures | Miniaturisation des capteurs embarqués | 2 | capteurs_quantiques, detecteurs_quantiques, films_minces | même précision dans un nez deux fois plus petit [capteurs+10 masse-4 missiles+4 couts_pieces+2] | Yeux partout [prosperite+2 ia+1]
-autonomie_etendue | Autonomie étendue des munitions | 3 | guidage_autonome, ia_tactique, batteries_solides | la munition tient des heures sans liaison [missiles+9 ia+4 transmission-2] | Essaims qui reviennent [conflits+2 couts-1]
+# --- Guidage (tag) : technologies de contrôle à distance des mobiles
+contre_mesures_embarquees | Contre-mesures logicielles embarquées | 3 | logiciel_prouve, mise_a_jour_sure, durcissement | la munition résiste au piratage embarqué [piratage+9 securite+3] | Armes qui se défendent seules [conflits+2 ia+1]

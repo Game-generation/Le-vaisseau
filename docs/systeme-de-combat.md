@@ -646,20 +646,24 @@ blessure(personne, partie, mecanisme, gravite, profondeur):
 
 ## 19. Guidage et capteurs embarqués des munitions et drones
 
-Un missile ou un drone n'a pas un seul mode de guidage. Combinaisons possibles (vaisseau → drone relais → missile, etc.) :
+**Règles** :
+- **Pas de mode par défaut.** Une munition ou un drone sans mode de guidage équipé vole en balistique (inerte) — il faut monter explicitement un composant de guidage.
+- **Le capteur n'est pas le guidage.** Un capteur embarqué (`nez_passif_propre`, `nez_actif_propre`, `capteur_propre_dimensionnable`, `capteur_propre_multispectral`) est une charge utile de détection, dimensionnable (plus le nez est gros/lourd, plus `vue`/`precision`/`portee` sont hauts — à la Aurora 4X). Il ne guide rien.
+- **« guidage » est un tag**, pas une branche : il vaut pour ce qui est à l'entrecroisement (équipements mixtes). Les technologies restent dans leurs branches : capteurs → `14_capteurs`, liaisons → `15_transmissions`, inertiel → `02_propulsion`, guerre électronique → `20_guerre_electronique`, munitions → `21_armement`.
+- **Plusieurs technologies par équipement** : chaque composant de guidage exige plusieurs technologies (ex. `guidage_radio_humain` exige `ordre_humain`, `liaison_laser`, `codes_correcteurs`), d'autres viennent renforcer (aides `+...`).
+- **Version d'origine avant format optimisé** : une variante exige la technologie de sa version d'origine (ex. `guidage_radio_humain_renforce` exige `guidage_radio_souverain`) avant d'être disponible en version miniaturisée/optimisée.
 
-| Mode | Propriété | Non piratable ? | Coût |
+| Mode (tag `guidage=`) | Composants | Propriété | Non piratable ? |
 |---|---|---|---|
-| Défaut (autonome) | se guide seul, piratable | non | — |
-| `guidage_radio_humain` | contrôle strictement humain par radio/laser | **oui** | poste dédié, canal saturable |
-| `contre_mesures_logicelles` | logiciel embarqué anti-piratage | résiste, pas invulnérable | masse, kW |
-| `centrale_inertielle` | vole sans émettre, **insensible au brouillage radio** | oui (pas de canal) | dérive lente |
-| `guidage_laser_montee` | monte sur le faisceau du vaisseau | oui si liaison laser | exige le faisceau allumé |
-| `relais_drone_guide` | guidé par drone, lui-même guidé par le vaisseau | chaîne de confiance | relais piratable au milieu |
-| capteurs propres (`nez_passif_propre`, `nez_actif_propre`, `capteur_propre_dimensionnable`) | actif (s'annonce) ou passif (silencieux), **dimensionnables** : plus le nez est gros/lourd, plus `vue`/`precision`/`portee` sont hauts — à la Aurora 4X | non | masse, kW, place dans le corps |
-| `etages_programmes` | plusieurs étages/allumages/manœuvres à heures dites | selon liaison | programmation limitée |
+| `radio` | `guidage_radio_humain` (+ `_renforce`, `_redondant`, versions drone) | contrôle strictement humain par radio/laser | **oui** |
+| `logiciel` | `contre_mesures_logicelles` (+ `_ia`, versions drone) | contre-mesures logicielles embarquées | résiste, pas invulnérable |
+| `inertiel` | `centrale_inertielle` (+ `_precise`, versions drone) | vole sans émettre, insensible au brouillage radio | oui (pas de canal) |
+| `laser` | `guidage_laser_montee` (+ `_double`) | monte sur le faisceau du vaisseau | oui si liaison laser |
+| `relais` | `relais_guide_drone` (+ `_chaine`) | vaisseau → drone → drone → missile | chaîne de confiance |
+| `programme` | `etages_programmes` (+ `_long`) | plusieurs étages/allumages à heures dites | selon liaison |
+| aucun (défaut) | — | balistique, inerte | — |
 
-Technologies associées (plus de technologies que d'items ; plusieurs prérequis par item, d'autres renforcent) : `guidage_radio_souverain`, `contre_mesures_embarquees`, `centrale_inertielle`, `guidage_par_drone`, `etages_programmes`, `capteurs_miniatures`, `autonomie_etendue` — voir `technologies/donnees/21_armement.txt`.
+Chaînes possibles : vaisseau → missile ; vaisseau → drone relais → missile ; vaisseau → drone → drone → missile ; missile à capteurs propres actifs/passifs, ou guidé depuis le vaisseau. Combinaisons libres.
 
 ---
 
