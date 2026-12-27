@@ -338,9 +338,9 @@ class Simulation3D:
             except ValueError:p.regler(p.gaz,p.axe)
             if lu["complet"]:
                 regime=facteur_regime(m.fiche,float(getattr(self,"facteur_poussee",1.0) or 1.0))
-                debit=self.debits.get(o.type,1.) if float(self.facteur_poussee or 1.)<=1. else 1.   # en combat, le régime a sa propre règle
+                debit,jet=self.debits.get(o.type,(1.,1.)) if float(self.facteur_poussee or 1.)<=1. else (1.,1.)   # en combat, le régime a sa propre règle
                 p.poussee=lu["force"]*1000*regime*debit
-                p.ejection=min(C*.999,lu["ejection"]*1000/debit)
+                p.ejection=min(C*.999,lu["ejection"]*1000*jet)
                 limites=limites_regime(m.fiche,"combat" if regime>1.0 else "route")
                 declare=float((limites or {}).get("consommation") or regime)
                 p.consommation=declare/regime if regime else 1.
@@ -354,7 +354,7 @@ class Simulation3D:
         self.commandes={p.source:self.commandes.get(p.source,(p.gaz,tuple(p.direction))) for p in nouveaux}
 
     def regler_debit(self,debits):
-        """{type de moteur: débit} : à puissance égale, la poussée est multipliée et la vitesse d'éjection divisée d'autant."""
+        """{type de moteur: (fois sa poussée, fois son éjection)} : le régime que le plan de vol a choisi."""
         if debits!=self.debits:
             self.debits=dict(debits);self._propulseurs()
 
@@ -1288,7 +1288,7 @@ class Simulation3D:
         lu=propulsion(m.fiche)
         base=lu["force"]*1000 if lu and lu["force"] else 0.
         # Le débit ne demande rien de plus au moteur : la puissance ne change pas.
-        debit=self.debits.get(m.objet.type,1.) if float(self.facteur_poussee or 1.)<=1. else 1.
+        debit=self.debits.get(m.objet.type,(1.,1.))[0] if float(self.facteur_poussee or 1.)<=1. else 1.
         return round(p.poussee/base/debit,9) if base else 1.
 
     def _pas(self,dt):
@@ -1455,7 +1455,7 @@ class Simulation3D:
         s.mode_radiateurs=d.get("mode_radiateurs","sortis");s.priorite_reparation=d.get("priorite_reparation","")
         s.besoins_externes=bool(d.get("besoins_externes",False));s.pas_max=float(d.get("pas_max",PAS_SIM))
         s.facteur_poussee=float(d.get("facteur_poussee",1.0) or 1.0)
-        s.debits=dict(d.get("debits") or {})
+        s.debits={t:tuple(x) if isinstance(x,(list,tuple)) else (x,1/x) for t,x in (d.get("debits") or {}).items()}   # anciennes sauvegardes : un seul nombre
         s.brules={k:float(v) for k,v in (d.get("brules") or {}).items()}
         s.reconcilier();s.alimenter()
         m=d.get("marche") or {}   # ce que le dernier pas a laissé au suivant : sans lui, une partie reprise ne suit plus la même route

@@ -21,6 +21,7 @@ from . import eau as EAU
 from . import parois as PA
 from . import transferts as TF
 from . import propulsions as PR
+from . import puits as PU
 from . import quarts as Q
 from math import atan2, ceil, inf, log, pi, radians, sin, sqrt
 
@@ -184,6 +185,8 @@ def marge_freinage(c):
     etat = _rendez_vous(c) if c.mission else None
     if etat is None or etat[1] < 100.0 or not c.bord3d.vol.propulseurs:
         return None
+    if (c.vie.get("solaire") or {}).get("spirale"):
+        return elan_restant(c) / max(c.vie["solaire"]["spirale"]["reste"], 1.0)
     # D'une planète à l'autre, le Soleil change notre vitesse en route : la vitesse du moment ne dit pas ce qu'il faudra retirer.
     solaire = c.vie.get("solaire") or {}
     reste, t = etat[1], float(solaire.get("secondes") or 0.0)
@@ -312,7 +315,8 @@ def _garder_appoint(c):
             chauds = True
     sim.eteints = frozenset(froids) if chauds else frozenset()
     types = PR.PROPULSIONS.get(prevu.get("moteur"), {}).get("tuiles", ())
-    debits = {t: float(prevu["debit"]) for t in types if prevu.get("debit", 1.0) != 1.0}
+    k = float(prevu.get("debit", 1.0))
+    debits = {t: (k, float(prevu.get("jet", 1 / k))) for t in types if k != 1.0}
     if debits != sim.debits:   # autre poussée, autre heure d'arrivée
         sim.regler_debit(debits)
         (c.vie.get("solaire") or {}).pop("arrivee", None)
@@ -390,6 +394,8 @@ def suivre_vol(c, secondes):
         place, vitesse = _port(c, c.mission["contenu"]["vers"], float(solaire.get("jour0") or c.jour) + solaire["secondes"] / 86400.0)
         sim.vol.position = tuple(place)
         sim.vol._vitesse(tuple(vitesse))
+    elif solaire.get("spirale"):
+        _tourner(c, solaire, sim, float(secondes))
     elif solaire.get("entraine"):
         _entrainer(c, solaire, sim.vol, float(secondes))
     solaire["position"] = list(sim.vol.position)
@@ -437,7 +443,7 @@ def _transfert(c, solaire, vers, a):
     def essai(arrivee):
         """(poussée au départ, poussée à l'arrivée, élan à donner, écart de place et de vitesse au port si l'on ne pousse plus)."""
         port, vport = but(arrivee)
-        un, deux, dv, _coup = TF.lancer(pos, vit, tuple(port), tuple(vport), arrivee - t, a, elan)
+        un, deux, dv, _coup, _ = TF.lancer(pos, vit, tuple(port), tuple(vport), arrivee - t, a, elan)
         return un, deux, dv, tuple(port), tuple(vport)
 
     if "arrivee" not in solaire:
@@ -490,6 +496,65 @@ def _transfert(c, solaire, vers, a):
         solaire["arrivee"] += max(60.0, 0.01 * max(reste, 0.0))
     ecart = sub(tuple(but(t)[1]), vit)
     return ("transfert", mul(unit(ecart), a)) if norme(ecart) > 1e-6 else None
+
+
+def _terre_et_lune(c, solaire):
+    jour = float(solaire.get("jour0") or c.jour) + float(solaire.get("secondes") or 0.0) / 86400.0
+    return _port(c, "Terre", jour), _port(c, "Lune", jour)
+
+
+def _monter(c, solaire, vers, a):
+    """De la Terre à la Lune avec un moteur faible : pousser vers l'avant, en tournant autour de la Terre. Voir puits.py.
+    Même réponse que _guidage, ou None si l'on n'y va pas ainsi."""
+    de = c.mission["contenu"].get("de")
+    x = solaire.get("spirale")
+    if "plan" not in c.mission or solaire.get("passage"):
+        return None
+    if x is None:
+        dv = c.mission["plan"].get("spirale") if "arrivee" not in solaire and not float(solaire.get("secondes") or 0.0) else None
+        if dv is None:
+            return None
+        x = solaire["spirale"] = {"de": de, "vers": vers, "reste": dv, "acceleration": a}
+    elif not c.mission["plan"].get("spirale"):   # un moteur fort a pris le relais : il va droit au port
+        solaire.pop("spirale")
+        solaire.pop("arrivee", None)
+        return None
+    solaire["arrivee"] = float(solaire.get("secondes") or 0.0) + x["reste"] / (PR.PLEIN_ROUTE * a)
+    vitesse = PU.place(x["de"], x["vers"], x["reste"], x["acceleration"], *_terre_et_lune(c, solaire))[1]
+    avant = sub(vitesse, tuple(_terre_et_lune(c, solaire)[0][1]))
+    return "transfert", mul(unit(avant), a if PU.orbitale(vers) < PU.orbitale(de) else -a)
+
+
+def _rotation_de_route(c):
+    """Rotation que la route demande, dans le repère du vaisseau : en spirale, l'axe de poussée fait un tour par orbite.
+
+    Tournant à ce rythme, le vaisseau garde son cap tout seul. Sans cela, il le reprenait sans cesse, et chaque reprise se calcule."""
+    solaire = c.vie.get("solaire") or {}
+    if not solaire.get("spirale") or not c.mission:
+        return (0.0, 0.0, 0.0)
+    terre = _terre_et_lune(c, solaire)[0]
+    loin, vite = sub(tuple(solaire["position"]), tuple(terre[0])), sub(tuple(solaire["vitesse"]), tuple(terre[1]))
+    w, x, y, z = c.bord3d.vol.attitude
+    return qrot((w, -x, -y, -z), mul(cross(loin, vite), 1.0 / max(dot(loin, loin), 1.0)))
+
+
+def _tourner(c, solaire, sim, dt):
+    """Après un pas : ce que les moteurs ont vraiment donné fait monter le vaisseau d'autant sur sa spirale."""
+    x, vol = solaire["spirale"], sim.vol
+    terre, lune = _terre_et_lune(c, solaire)
+    # Le vol en volume n'a compté que le Soleil : le reste du changement de vitesse vient des moteurs.
+    donne = sub(sub(tuple(vol.vitesse), tuple(solaire["vitesse"])), mul(TF.soleil().acceleration(tuple(solaire["position"])), dt))
+    _, vitesse = PU.place(x["de"], x["vers"], x["reste"], x["acceleration"], terre, lune)
+    avant = unit(sub(vitesse, tuple(terre[1])))
+    x["reste"] = max(0.0, x["reste"] - dot(donne, avant) * (1 if PU.orbitale(x["vers"]) < PU.orbitale(x["de"]) else -1))
+    if x["reste"] > 0:
+        lieu, vitesse = PU.place(x["de"], x["vers"], x["reste"], x["acceleration"], terre, lune)
+    else:
+        lieu, vitesse = lune if x["vers"] == "Lune" else terre
+        solaire.pop("spirale")
+        solaire["finit"] = solaire["entraine"] = True   # à quai, le vaisseau suit son port autour de la Terre
+    vol.position = tuple(lieu)
+    vol._vitesse(tuple(vitesse))
 
 
 def _entrainer(c, solaire, vol, dt):
@@ -562,7 +627,9 @@ def _guidage(c):
         # Dans l'enveloppe, on annule la vitesse relative.
         return ("maintien", mul(vel, -1 / 20.0)) if vitesse > 0.2 else None
     a = min(acceleration_disponible(c), _supportable(c))
-    return _transfert(c, solaire, vers, a) if a > 1e-5 else None
+    if a <= 1e-5:
+        return None
+    return _monter(c, solaire, vers, a) or _transfert(c, solaire, vers, a)
 
 
 def _supportable(c):
@@ -635,7 +702,7 @@ def _pas_de_vol(c, reste):
     """Durée du prochain pas : fine en manœuvre et en approche, longue quand le cap est tenu."""
     sim = c.bord3d
     pousse = any(p.gaz > 0 for p in sim.vol.propulseurs) or any(norme(e.force()) > 1e-12 for e in sim.vol.efforts)
-    cap, omega = _cap_a_prendre(c), norme(sim.vol.omega)
+    cap, omega = _cap_a_prendre(c), norme(sub(tuple(sim.vol.omega), _rotation_de_route(c)))
     if float((c.vie.get("solaire") or {}).get("escale") or 0.0) > float((c.vie.get("solaire") or {}).get("secondes") or 0.0):
         return min(PAS_LARGE if omega <= 2e-4 else PAS_CALME, reste)
     lent = (c.vie.get("solaire") or {}).get("arrivee") is not None   # un moteur faible tourne le vaisseau en un quart d'heure
@@ -659,7 +726,7 @@ def _pas_de_vol(c, reste):
     if etat and arrivee is not None:   # moteur faible : le pas suit le temps qui reste
         fin, part = (60.0, 0.06) if "passage" in c.vie["solaire"] else (2.0, 0.02)   # on s'arrête à côté d'une épave, on ne s'y amarre pas
         h = min(h, max(fin, part * (arrivee - float(c.vie["solaire"].get("secondes") or 0.0))))
-        if pousse and not c.vie["solaire"].get("finit"):   # ni plus long que la poussée qui reste à donner
+        if pousse and not c.vie["solaire"].get("finit") and not c.vie["solaire"].get("spirale"):   # ni plus long que la poussée qui reste à donner
             h = min(h, max(10.0, 0.5 * float(c.vie["solaire"].get("pousse") or h)))
     elif etat and (etat[0] < 20000.0 or etat[1] < 40.0):
         h = min(h, 2.0)
@@ -1449,6 +1516,7 @@ def _commander(c, pas):
     sim._approche = bool(etat and etat[0] < 20000.0)
     direction = direction_poussee(c)
     omega, align = _omega_attitude(sim, direction, sim.plan.axe, pas=pas) if direction is not None else ((0.0, 0.0, 0.0), 1.0)
+    omega = add(omega, _rotation_de_route(c))
     # Même allocateur que le combat et le banc : la carrière demande une accélération et une rotation.
     # Les propulseurs placés produisent la force ; on ne règle pas chaque tuyère à la main.
     # Tant que l'axe n'est pas à peu près pris, on tourne sans pousser. Ensuite on pousse et on corrige ensemble.

@@ -45,7 +45,7 @@ Quelques chiffres, à vide de tout dégât : 2 083 t chargée, dont 710 t d'ergo
   |---|---|---|---|
   | chimique, sans fission | 14 000 t | 6 900 t | 4 600 t |
   | nucléaire thermique : le réacteur chauffe de l'hydrogène | 2 640 t | 1 650 t | 1 250 t |
-  | nucléaire électrique : il alimente des moteurs ioniques | poussée trop faible | poussée trop faible | 502 t |
+  | nucléaire électrique : il alimente des moteurs ioniques | poussée trop faible | poussée trop faible | poussée trop faible ; 496 t en 275 jours |
 
   La fission thermique va donc plus vite, mais demande deux à quatre fois le poids des ergols embarqués, en hydrogène, vingt fois plus encombrant. L'électrique tient dans la coque et peut corriger son cap tout du long. Un vaisseau plus gros ou plus pressé ferait l'autre choix : le moteur nucléaire thermique est au chantier.
 - **Coque et ponts sont en aluminium** (`contenu.ACIER_DEPART` garde les exceptions). C'est plus de mille tonnes de moins, sans quoi Mars reste hors d'atteinte. En échange, une paroi résiste deux fois moins qu'en acier, et des bottes magnétiques n'y tiendraient pas : changer un pont se fait au chantier.

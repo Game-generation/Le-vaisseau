@@ -31,7 +31,7 @@ def moteur_vif(cas):
     Pour les essais qui portent sur les règles du vol ou sur la vie à bord, pas sur les durées :
     les vrais chiffres du moteur ont leurs propres essais, dans test_trajets.
     """
-    for quoi in (patch.dict(C.TUILES["moteur"], {"poussee": 20, "ejection": 10000, "debit": 10}),
+    for quoi in (patch.dict(C.TUILES["moteur"], {"poussee": 20, "ejection": 10000}),
                  patch.dict(F._plans, clear=True)):   # les modèles composés avec ce moteur ne servent pas aux essais suivants
         quoi.start()
         cas.addCleanup(quoi.stop)

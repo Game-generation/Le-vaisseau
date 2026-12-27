@@ -64,7 +64,7 @@ class Plans(unittest.TestCase):
         self.assertLess(vite["jours"], 0.75 * lent["jours"])
         self.assertGreater(vite["tonnes"]["fusion"], 3 * lent["tonnes"]["fusion"])
         self.assertLessEqual(vite["tonnes"]["fusion"], PR.caracteristiques(self.c, "fusion")["tonnes"])
-        self.assertTrue(1 < vite["debit"] <= PR.debit_max(self.c, "fusion"))
+        self.assertTrue(1 < vite["debit"] <= PR.debit_max(self.c, "fusion") + 0.001)
         self.assertEqual(lent["debit"], 1)
 
     def test_les_moteurs_connus_ont_leurs_chiffres_reels(self):

@@ -1428,6 +1428,7 @@ class Pesanteur(unittest.TestCase):
         c.choisie = c.mission_suivante()
         c.partir()
         B3.synchroniser(c)
+        c.mission["duree"] = 3   # le plan laisse un jour de plus que le vol le plus rapide
         c.mission["jours"] = 2
         solaire = c.vie["solaire"]
         port, vport = B3._port(c, "Lune", float(solaire["jour0"]) + solaire["secondes"] / 86400.0)

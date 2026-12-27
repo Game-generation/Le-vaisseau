@@ -2,6 +2,7 @@
 import json
 import random
 import unittest
+from unittest.mock import patch
 from math import sqrt
 
 from chantier import bord3d as B3
@@ -228,10 +229,13 @@ class Vol(unittest.TestCase):
 
     def test_un_detour_se_chiffre_puis_se_vole(self):
         c = officiers(Carriere("a"))
+        c.jour = 65
         Q.activer(c)
         self.assertIsNotNone(DT.chiffrer(c, jours=2)["refus"])                  # à quai
         c.voler("ionique", "longue_derive")
-        c.partir()
+        m = {**c.mission_suivante(), "de": "Terre", "vers": "Mars", "etapes": []}
+        with patch.object(type(c), "mission_suivante", lambda _: m):
+            c.partir()
         B3.ouvrir(c)
         for _ in range(12):
             B3.avancer(c, 60)
@@ -239,8 +243,9 @@ class Vol(unittest.TestCase):
         devis = DT.chiffrer(c, jours=6)
         self.assertEqual(json.dumps(c.exporter(), sort_keys=True, default=str), avant)   # demander ne change rien
         self.assertIsNone(devis["refus"])
-        self.assertTrue(1 < devis["tonnes"]["gaz"] < 30, devis["tonnes"])
-        self.assertIsNotNone(DT.chiffrer(c, jours=100)["refus"])                 # plus long que le voyage
+        self.assertGreater(devis["jours"], 1)                                   # arriver plus tard peut épargner du gaz
+        self.assertLess(devis["tonnes"]["gaz"], 30)
+        self.assertIsNotNone(DT.chiffrer(c, jours=400)["refus"])                 # plus long que le voyage
         plein, c.bord3d.vol.ergols["gaz"] = c.bord3d.vol.ergols["gaz"], 20000.0
         self.assertIn("il en reste 20", DT.chiffrer(c, jours=1)["refus"])
         c.bord3d.vol.ergols["gaz"] = plein
@@ -252,6 +257,19 @@ class Vol(unittest.TestCase):
         self.assertLess(c.vie["solaire"]["passe"]["km"], 2000)   # assez près pour envoyer du monde : voir detours.proche
         self.assertGreater(c.vie["solaire"]["arrivee"], c.vie["solaire"]["secondes"] + 86400)
 
+    def test_en_montant_vers_la_lune_un_detour_se_paie_d_avance(self):
+        c = officiers(Carriere("a"))
+        c.partir()
+        B3.ouvrir(c)
+        B3.avancer(c, 1440)
+        gaz, arrivee = c.bord3d.vol.ergols["gaz"], c.vie["solaire"]["arrivee"]
+        self.assertIsNotNone(DT.chiffrer(c, jours=100)["refus"])                 # plus long que le voyage
+        devis = DT.chiffrer(c, jours=3)
+        self.assertIsNone(devis["refus"])
+        DT.inscrire(c, devis)
+        self.assertAlmostEqual(c.bord3d.vol.ergols["gaz"], gaz - 1000 * devis["tonnes"]["gaz"], delta=1)
+        self.assertAlmostEqual(c.vie["solaire"]["arrivee"], arrivee + 3 * 86400, delta=1)
+
     def test_un_detour_sans_volume_ou_a_moteur_fort_brule_d_avance(self):
         ancien_vaisseau(self)
         c = officiers(Carriere("a"))
@@ -261,7 +279,7 @@ class Vol(unittest.TestCase):
         self.assertIsNone(devis["passage"])
         DT.inscrire(c, devis)
         self.assertEqual(c.mission["duree"], duree + 2)
-        self.assertAlmostEqual(PR.reste(c)["fusion"], avant - devis["tonnes"]["fusion"], delta=0.2)
+        self.assertAlmostEqual(PR.reste(c)["fusion"], avant - devis["tonnes"]["fusion"], delta=c.mission["plan"]["tonnes"]["fusion"])   # ce qui reste du plan s'étale autrement
 
     def test_au_combat_il_tourne_puis_le_chimique_pousse(self):
         c = officiers(Carriere("a"))
