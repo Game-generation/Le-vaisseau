@@ -1,6 +1,7 @@
 """Ce que l'attraction d'une planète coûte ou fait gagner."""
 
 import unittest
+from unittest.mock import patch
 
 from chantier import bord3d as B3
 from chantier import detours as DT
@@ -78,6 +79,15 @@ class Montee(unittest.TestCase):
             vus.append(self.terre())
         self.assertEqual(vus, sorted(vus))
         self.assertTrue(1.0e8 < vus[0] < vus[-1] < 3.844e8)
+
+    def test_le_vaisseau_tourne_avec_son_orbite(self):
+        """Il garde son cap sans le reprendre sans cesse : le calcul avance par grands pas."""
+        B3.avancer(self.c, 1440)
+        with patch.object(B3, "_pas_de_vol", wraps=B3._pas_de_vol) as pas:
+            for _ in range(12):
+                B3.avancer(self.c, 30)
+        self.assertLessEqual(pas.call_count, 15)
+        self.assertLess(B3._cap_a_prendre(self.c), 0.05)
 
     def test_moteurs_coupes_on_ne_monte_plus(self):
         c = self.c

@@ -525,6 +525,19 @@ def _monter(c, solaire, vers, a):
     return "transfert", mul(unit(avant), a if PU.orbitale(vers) < PU.orbitale(de) else -a)
 
 
+def _rotation_de_route(c):
+    """Rotation que la route demande, dans le repère du vaisseau : en spirale, l'axe de poussée fait un tour par orbite.
+
+    Tournant à ce rythme, le vaisseau garde son cap tout seul. Sans cela, il le reprenait sans cesse, et chaque reprise se calcule."""
+    solaire = c.vie.get("solaire") or {}
+    if not solaire.get("spirale") or not c.mission:
+        return (0.0, 0.0, 0.0)
+    terre = _terre_et_lune(c, solaire)[0]
+    loin, vite = sub(tuple(solaire["position"]), tuple(terre[0])), sub(tuple(solaire["vitesse"]), tuple(terre[1]))
+    w, x, y, z = c.bord3d.vol.attitude
+    return qrot((w, -x, -y, -z), mul(cross(loin, vite), 1.0 / max(dot(loin, loin), 1.0)))
+
+
 def _tourner(c, solaire, sim, dt):
     """Après un pas : ce que les moteurs ont vraiment donné fait monter le vaisseau d'autant sur sa spirale."""
     x, vol = solaire["spirale"], sim.vol
@@ -689,7 +702,7 @@ def _pas_de_vol(c, reste):
     """Durée du prochain pas : fine en manœuvre et en approche, longue quand le cap est tenu."""
     sim = c.bord3d
     pousse = any(p.gaz > 0 for p in sim.vol.propulseurs) or any(norme(e.force()) > 1e-12 for e in sim.vol.efforts)
-    cap, omega = _cap_a_prendre(c), norme(sim.vol.omega)
+    cap, omega = _cap_a_prendre(c), norme(sub(tuple(sim.vol.omega), _rotation_de_route(c)))
     if float((c.vie.get("solaire") or {}).get("escale") or 0.0) > float((c.vie.get("solaire") or {}).get("secondes") or 0.0):
         return min(PAS_LARGE if omega <= 2e-4 else PAS_CALME, reste)
     lent = (c.vie.get("solaire") or {}).get("arrivee") is not None   # un moteur faible tourne le vaisseau en un quart d'heure
@@ -713,7 +726,7 @@ def _pas_de_vol(c, reste):
     if etat and arrivee is not None:   # moteur faible : le pas suit le temps qui reste
         fin, part = (60.0, 0.06) if "passage" in c.vie["solaire"] else (2.0, 0.02)   # on s'arrête à côté d'une épave, on ne s'y amarre pas
         h = min(h, max(fin, part * (arrivee - float(c.vie["solaire"].get("secondes") or 0.0))))
-        if pousse and not c.vie["solaire"].get("finit"):   # ni plus long que la poussée qui reste à donner
+        if pousse and not c.vie["solaire"].get("finit") and not c.vie["solaire"].get("spirale"):   # ni plus long que la poussée qui reste à donner
             h = min(h, max(10.0, 0.5 * float(c.vie["solaire"].get("pousse") or h)))
     elif etat and (etat[0] < 20000.0 or etat[1] < 40.0):
         h = min(h, 2.0)
@@ -1503,6 +1516,7 @@ def _commander(c, pas):
     sim._approche = bool(etat and etat[0] < 20000.0)
     direction = direction_poussee(c)
     omega, align = _omega_attitude(sim, direction, sim.plan.axe, pas=pas) if direction is not None else ((0.0, 0.0, 0.0), 1.0)
+    omega = add(omega, _rotation_de_route(c))
     # Même allocateur que le combat et le banc : la carrière demande une accélération et une rotation.
     # Les propulseurs placés produisent la force ; on ne règle pas chaque tuyère à la main.
     # Tant que l'axe n'est pas à peu près pris, on tourne sans pousser. Ensuite on pousse et on corrige ensemble.
