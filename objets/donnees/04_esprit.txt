@@ -40,7 +40,7 @@ M | arret_ia | Levier d'arrêt | arret_urgence, +ia_bridee, +logiciel_prouve | u
 M | veilleuse | IA veilleuse | ia_veilleuse, +ia_specialisee | tient le quart de nuit, sans rien décider [fatigue-6 ia+3] dans=pilotage
 M | borne_langage | Interphone naturel | interface_naturelle, +langue_bord | on lui parle comme à quelqu'un [heures-2 moral+1] dans=salle_commune
 M | detecteur_faux | Détecteur de faux | detection_synthese, +marquage_images, +faux_adaptatifs, +verite_statistique, +faux_temoins_parfaits | toujours une année de retard [temoignage+6] dans=transmissions
-M | laser_com | Laser de liaison | liaison_laser, +codes_correcteurs, +emission_furtive | un fil de lumière que l'on n'intercepte pas [transmission+10 discretion+4] dans=transmissions
+M | laser_com | Laser de liaison | liaison_laser, +codes_correcteurs, +emission_furtive, +steganographie | un fil de lumière que l'on n'intercepte pas [transmission+10 discretion+4] dans=transmissions
 M | grande_oreille | Antenne dépliable | grande_antenne, +antenne_reseau, +interception_optique, +ecoute_totale | entend un murmure depuis Jupiter [transmission+12 capteurs+4 discretion-3] dans=transmissions
 M | cadre_holo | Cadre de présence | transmission_holographique, +presence_reelle, +accuse_reception | presque là, et c'est le problème [moral+4 appuis+2] dans=salle_commune
 M | radar_q | Radar quantique | radar_quantique, +capteurs_quantiques, +source_photons | un écho que l'on ne peut pas imiter [capteurs+14] dans=capteur

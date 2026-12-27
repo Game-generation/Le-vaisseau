@@ -26,3 +26,14 @@ peinture_absorbante | Peinture absorbante | 1 | films_minces, traitement_signal 
 revetement_large_bande | Revêtement à large bande | 2 | peinture_absorbante, metamateriaux | Radar, maser et laser y perdent presque tout [discretion+11 entretien+4] | Une course entre les yeux et les ombres [conflits+2]
 module_furtif | Module de furtivité | 3 | revetement_large_bande, camouflage_thermique, silence_total | Un seul ordre : radiateurs, moteurs, antennes et coque se taisent ensemble [discretion+22 energie-5 masse+4] | Personne ne sait plus qui est passé [verite+2 conflits+3]
 blindage_en_ombre | Blindage réduit à son ombre | 2 | blindage_gamma, tungstene | On ne protège que le côté où l'on vit : derrière le réacteur, personne ne passe [reacteur_fission.masse-12 moteur_nucleaire.masse-10 heures+4] | Des zones où l'on n'entre plus [couts-1]
+# --- Propositions système de combat : défense (paramètres physiques : épaisseur, conduction, chaleur)
+blindage_epais | Blindage épais | 1 | metallurgie, tungstene | cent millimètres de plus là où il faut [resistance+6 masse+8] | Coques qui pèsent [couts+2]
+repartition_blindage | Répartition du blindage | 2 | blindage_gradue, jumeau_structure | le blindage migre là où le tir vient [resistance+8 heures+3] | Coques adaptatives [conflits+2]
+conduction_isolante | Isolation conductrice | 1 | aerogel, isolation_multicouche | l'impulsion ne traverse plus la paroi [piratage+5 securite+3] | Câbles protégés [securite+2]
+surtension_absorbee | Surtension absorbée | 1 | durcissement, redondance | la mort d'un réacteur fait moins de dégâts [securite+6 energie+3] | Réseaux stables [prosperite+1]
+feu_controle | Feu sous contrôle | 1 | controle_avaries, section_sans_air | l'incendie reste dans sa pièce [securite+7 sante+2] | Moins de pertes civiles [sante+2]
+recuperation_chaleur | Récupération de chaleur | 2 | echangeurs_compacts, refroidissement_sacrificiel | tirer sans surchauffer le bord [chaleur+8 energie+4] | Industries sobres [ecologie+2]
+antimissile_rapide | Réaction antimissile rapide | 2 | antimissile, interception_relativiste, detection_precoce | la fenêtre de tir défensif s'allonge [antimissile+8 capteurs+3] | Ciels mieux gardés [conflits-2]
+essaim_defense_dense | Essaim de défense dense | 3 | essaim_garde, microrobotique | plus de robots entre la salve et la coque [antimissile+10 entretien+4] | Nuées de gardes [couts-1]
+survie_modulaire | Survie modulaire | 3 | survivabilite, coque_modulaire | sacrifier un module sauve le reste [securite+10 masse+4] | Équipages qui rentrent [demographie+1]
+

@@ -545,3 +545,160 @@ par pas:
 ---
 
 *Annexes vivantes : catalogues dans `objets/donnees/` (armes, détection, combat) et `technologies/donnees/` (branches 20–22) ; code dans `vaisseau/` (espace, combat, veille, regards, escadrille, adversaires, arsenal, abordage, assaut, section, missiles). Toute modification de ces fichiers met à jour ce document.*
+
+---
+
+## 17. Modèle de dégâts fondé sur la physique (matériaux × cinétique × conduction)
+
+**Règle** : une technologie ne fait jamais « +30 % de dégâts ». Elle modifie des **paramètres physiques** — température de la zone thermique de l'explosion (`zone_thermique_large`), vitesse du souffle (`souffle_rapide`), pénétration cinétique (`penetration_kinetique`), conduction de l'impulsion (`conduction_emp`), divergence du faisceau (`divergence_reduite`), pression du jet (`pression_plasma`) — et les dégâts se **calculent** depuis les propriétés des matériaux et la cinétique. Les moyennes sont des raccourcis de jeu, pas une modélisation atome par atome.
+
+### 17.1 Propriétés réelles des matériaux (`chantier/contenu.py` MATERIAUX)
+| Matériau | densité | résistance | conduction |
+|---|---|---|---|
+| acier | 7,85 | 500 | 0,6 |
+| aluminium | 2,7 | 250 | 1,0 |
+| régolithe fritté | 2,4 | 300 | 0,2 |
+| titane | 4,5 | 700 | 0,5 |
+| composite carbone | 1,6 | 600 | 1,3 |
+| alliage magnétique | 7,9 | 450 | 0,6 |
+
+Chaque paroi a aussi `blindage_kg` (plaques 10–200 mm), une plage de température et une **surtension supportée** (`chantier/pieces.txt`), et chaque objet a `inflammable`, `craint=eau/chaud/rayons`, `cat=electronique`, `usure` (`objets/donnees/physique.txt`). Les parois peuvent être **conductrices** ou **isolantes** (propositions : `paroi_conductrice`, `paroi_isolante`) — la conduction décide par où passe une EMP ou une surtension.
+
+### 17.2 Calcul de la perforation d'une paroi
+```
+E = ½·m·|v_rel|² + énergie_propre(charge)          # cinétique + thermique de la charge
+# la famille de l'arme choisit le canal de dépôt (FAMILLES: perce, bouclier, vise)
+resistance_effective = materiau.resistance × epaisseur_mm/10 + blindage_kg × 2
+                    + bonus blindage réactif/ablatif (une fois)
+perforation = E / resistance_effective            # > 1 : la paroi cède
+restant = max(0, E - resistance_effective)         # énergie qui traverse vers l'intérieur
+si famille vise "electronique" et paroi.conduction > 0,5 : dégâts EMP se propagent aux salles voisines
+si paroi incendiée (temperature > seuil et inflammable des objets) : feu dans la pièce
+si objet cat=electronique et surtension > sa surtension supportée : objet détruit
+```
+Pseudo-code de l'impact sur la coque :
+```
+impact(coque, case, E, famille):
+  paroi = fiche_face(sorte, materiau, blindage_kg)
+  if E > paroi.resistance:  breach(case)          # trou, perte d'air, dépressurisation
+      propager_air(case)                             # l'air fuit vers les salles reliées
+  else:  etat[case] -= E / paroi.resistance × 1000    # état 0..1000, fissures
+  objets = objets_de_la_case
+  for o in objets: si o.inflammable et E thermique > seuil: feu(o)
+  for o in objets: si o.cat=="electronique" et E_emp > o.surtension: detruire(o)
+  reseaux = reseaux_qui_passent(case)               # courant, données, eau
+  for r in reseaux: couper(r, case)                   # un câble coupé isole la salle
+```
+
+### 17.3 Dégâts au vaisseau : ce qui se propage
+Un impact ne touche pas « la coque » en général : brèche → perte d'air → tenues EVA (8 h) → fermeture des portes (condamne peut-être ceux derrière) ; câble coupé → courant/données/eau interrompus → machines hors plage → rendement nul ; surtension (réacteur qui lâche) → dégâts dans toute la salle selon `surtension supportée` ; feu → chaleur locale → circuit d'eau → radiateurs. Tout cela existe déjà (`docs/pieces.md`, `chantier/courant.py`, `chantier/reseaux.py`, `chantier/climat.py`) et le combat y écrit directement.
+
+---
+
+## 18. Le corps réel : anatomie, lésions, psyché
+
+Pas de « PV ». Le modèle existe dans `chantier/sante.py` (2271 lignes) et `chantier/psyche.py` :
+
+### 18.1 Anatomie (`ANATOMIE`, 28 parties)
+tête, thorax, abdomen, bras/jambes G/D, yeux G/D, cœur, poumons G/D, foie, reins G/D, estomac, intestin, cou, colonne, mâchoire, voies respiratoires, oreilles G/D, mains G/D, pieds G/D, pancréas, rate, gonades, organe reproducteur. Chaque partie a des **couches** (`PROFONDEURS` = épiderme, derme, hypoderme, muscle, os, organe), un volume de **sang**, et éventuellement `membre: True` (garrot possible, prothèse possible).
+
+### 18.2 Mécanismes de blessure (`MECANISMES`)
+| Mécanisme | ouvert | hémorragie externe | interne | contamination | nécrose | douleur |
+|---|---|---|---|---|---|---|
+| contondant | 0 | 0 | 0,20 | 0 | 0,08 | 0,90 |
+| tranchant | 1 | 1,0 | 0,12 | 0,28 | 0,04 | 0,85 |
+| perforant | 1 | 0,65 | 0,55 | 0,42 | 0,12 | 0,95 |
+| écrasement | 1 | 0,45 | 0,60 | 0,45 | 0,58 | 1,00 |
+| brûlure | 0 | 0 | 0 | 0,12 | 0,72 | 1,00 |
+| chimique | 0 | 0 | 0 | 0 | 0,65 | 0,95 |
+| froid | 0 | 0 | 0 | 0 | 0,70 | 0,55 |
+| irradiation | 0 | 0 | 0,02 | 0 | 0,38 | 0,20 |
+
+Correspondance arme → mécanisme : cinétique/perforant → `perforant` ; explosion/souffle → `contondant`/`écrasement` ; laser/plasma/thermique → `brulure` ; chimique → `chimique` ; cryo → `froid` ; rayonnement/EMP → `irradiation` ; abordage au corps à corps → `tranchant`/`contondant`.
+
+### 18.3 Lésion, guérison, infections, cerveau
+```
+lesion = {partie, mecanisme, profondeur (couche atteinte), tissus: {couche: {vivant, necrose}},
+          hemorragie_externe, hemorragie_interne, douleur, ...}
+guérison par couche (/jour): epiderme 1/4, derme 1/7, hypoderme 1/10, muscle 1/21, os 1/42, organe: jamais
+infections (AGENTS: bacterie/virus/champignon, croissance, traitement antibiotique/antiviral/antifongique)
+cerveau: 13 regions, connexions, ischemies, necrose irreversibles, deconnexion axonale diffuse
+fonctions: coeur (volémie × choc), poumons (commande × voies respiratoires) -> asphyxie si voies atteintes
+```
+Une blessure à la tête peut léser des **régions cérébrales** (nécrose irréversible, ischémies) avec perte de fonctions (connectivité × fonction). L'**asphyxie** vient des voies respiratoires ou du sang (cœur) ; les **saignements** tuent par perte de sang (thorax 80, abdomen 70, cœur 60…).
+
+### 18.4 Psyché (`chantier/psyche.py`)
+Trois choses distinctes : **moral** (confiance, humeur), **équilibre** (ce que l'on peut), **maladies** (panique, dépression, bipolarité, schizophrénie, traumatisme…). En combat : `psyche.choc(c, noms, force=4+3×min(4, nb_blessés), "combat")` — chance de **traumatisme** apparaissant 30–90 jours plus tard, probabilité × chocs précédents, × (1,5 − équilibre/100), × moral. `solidite` (traits de personnalité) et `moral` modulent. Conséquence en combat : stress → réflexes allongés, ordres retardés, refus possibles dans les cas limites.
+
+### 18.5 Pseudo-code d'un impact sur une personne
+```
+blessure(personne, partie, mecanisme, gravite, profondeur):
+  tissus = tissus_atteints(partie, profondeur)          # jusqu'à la couche atteinte
+  lesion.tissus[couche] = {vivant: -gravite, necrose: gravite × MECANISMES[mecanisme].necrose}
+  lesion.hemorragie_externe = sang[partie] × externe × gravite
+  lesion.hemorragie_interne  = sang[partie] × interne × profondeur_relative
+  si partie == "tete" et profondeur >= os: leser_region_aleatoire(cerveau, gravite)
+  si voies_respiratoires atteintes: asphyxie(personne)
+  psyche.choc(c, [personne], gravite/100, "combat")
+```
+
+---
+
+## 19. Guidage et capteurs embarqués des munitions et drones
+
+Un missile ou un drone n'a pas un seul mode de guidage. Combinaisons possibles (vaisseau → drone relais → missile, etc.) :
+
+| Mode | Propriété | Non piratable ? | Coût |
+|---|---|---|---|
+| Défaut (autonome) | se guide seul, piratable | non | — |
+| `guidage_radio_humain` | contrôle strictement humain par radio/laser | **oui** | poste dédié, canal saturable |
+| `contre_mesures_logicelles` | logiciel embarqué anti-piratage | résiste, pas invulnérable | masse, kW |
+| `centrale_inertielle` | vole sans émettre, **insensible au brouillage radio** | oui (pas de canal) | dérive lente |
+| `guidage_laser_montee` | monte sur le faisceau du vaisseau | oui si liaison laser | exige le faisceau allumé |
+| `relais_drone_guide` | guidé par drone, lui-même guidé par le vaisseau | chaîne de confiance | relais piratable au milieu |
+| capteurs propres (`nez_passif_propre`, `nez_actif_propre`, `capteur_propre_dimensionnable`) | actif (s'annonce) ou passif (silencieux), **dimensionnables** : plus le nez est gros/lourd, plus `vue`/`precision`/`portee` sont hauts — à la Aurora 4X | non | masse, kW, place dans le corps |
+| `etages_programmes` | plusieurs étages/allumages/manœuvres à heures dites | selon liaison | programmation limitée |
+
+Technologies associées (plus de technologies que d'items ; plusieurs prérequis par item, d'autres renforcent) : `guidage_radio_souverain`, `contre_mesures_embarquees`, `centrale_inertielle`, `guidage_par_drone`, `etages_programmes`, `capteurs_miniatures`, `autonomie_etendue` — voir `technologies/donnees/21_armement.txt`.
+
+---
+
+## 20. Interdépendance et fonctionnement indirect du vaisseau
+
+Le jeu fonctionne **indirectement** : le joueur ne « clique pas des dégâts », il subit des cascades. Chaînes réelles (déjà dans le code, le combat les déclenche) :
+
+```
+énergie:  réacteur -> courant -> machines/pompes/brouilleurs/bouclier -> armes
+          si réacteur touché: choix d'alimentation; batterie 40 kWh; centrale moteurs en secours (-15 %)
+          si surtension (source qui lâche): dégâts selon "surtension supportée" de chaque machine
+chaleur:  machines + personnes + feux -> salle -> circuit d'eau -> radiateurs -> vide
+          si radiateurs insuffisants: armes et réacteur bridés, machines s'usent (20 pts/1000/h au-delà de 100)
+air:      brèche -> dépressurisation -> tenues EVA (8 h) -> portes étanches -> survie
+          feu -> fumées -> voies respiratoires -> asphyxie
+réseaux:  câble/data coupé -> salle isolée (capteurs, postes, piratage local)
+équipage: blessure/stress/moral -> efficacité = compétence × min(santé, fatigue, eau, oxygène, moral)
+          -> postes tenus moins bien -> ordres retardés, tirs moins bons, réparations plus lentes
+          -> relève de poste (40 s), ou pupitre en mode "valider"
+munitions/ergols: soute et réservoirs physiques; lanceur détruit = munitions perdues; dv = f(ergol restant)
+```
+
+Pseudo-code de propagation par pas (déjà effectif dans `chantier/`) :
+```
+par pas:
+  pour chaque salle: bilan_chaleur(salle) -> circuit -> radiateurs; si surchauffe: usure machines, maladies
+  pour chaque réseau (courant, air, eau, données): si tronçon coupé: isoler la branche
+  pour chaque personne: besoins, fatigue, stress, lésions (saignement -> volémie -> coeur), guerison
+  pour chaque poste: operateur = max(efficacite); si absent: passerelle à 650, sinon rien ne tire
+```
+
+---
+
+## 21. Résumé des ajouts concrets sur cette branche
+
+Entrées de catalogue ajoutées (format natif, testées par la suite du dépôt) :
+- `objets/donnees/08_armes.txt` : 24 armes offensives (missiles perceur/antibouclier/viral/chimique/biologique/EMP/lourd… , canons flechettes/électrostatique/thermique/sonique/plasma dense/antiblindage, lasers bleu/vert/IR/balayage, maser de combat, canon à ondes de gravité), 16 composants de drones (moteurs ionique/plasma, nez optiques/radar, charges, réservoirs, batteries, canons, mitrailleuse, lance-torpille, veto, relais quantique), 10 pièces de munitions + 9 modes de guidage/capteurs embarqués.
+- `objets/donnees/05_combat.txt` : 25 défenses (contre-missiles lourd/essaim, drone intercepteur, filet, leurres chaud/actif/sillage/neutrino/armé, boucliers électrostatique/ondes/frontal, blindages céramique/composite/ablatif/double coque, parois conductrice/isolante, brouilleurs omni/sillage/antinuke/IA/drones, parasurtenseur, filtre EMP, réseau mailles, garde IA, coupe-circuit), 16 salles/matériels, 14 personnels spécialisés, 8 outils personnels.
+- `objets/donnees/07_detection.txt` : 16 détecteurs (lidar multispectral, radar SAR, interféromètre, ondes de gravité, UV, X, écoute profonde, gonio HF, champ magnétique, spectromètre de sillage, hyperspectral, radar passif avancé, qubits, sonar spatial, maser silencieux, IR haute résolution) et 8 furtivités.
+- `technologies/donnees/20/21/22` : 38 technologies, toutes comme **paramètres physiques** (zone thermique, vitesse du souffle, pénétration, conduction, divergence, pression, guidage, miniaturisation…) — jamais de pourcentage de dégâts.
+
+Voir aussi la section 13 pour les game changers et la section 17 pour le modèle de dégâts.
